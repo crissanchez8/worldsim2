@@ -21,6 +21,7 @@
     "@ws/history": "workspace:*",
     "@ws/i18n": "workspace:*",
     "@ws/sim": "workspace:*",
+    "@ws/ui": "workspace:*",
     "@ws/worldgen": "workspace:*",
     "i18next": "catalog:",
     "react": "catalog:",

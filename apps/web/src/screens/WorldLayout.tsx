@@ -113,8 +113,8 @@ export function WorldLayout() {
             live = new LiveSession(
               world,
               {
-                onFrame: (frame) => {
-                  map.showFrame(frame);
+                onFrame: (frame, _k, political) => {
+                  map.showFrame(frame, political);
                 },
                 onStatus: (status) => {
                   useUi.getState().patch({ status });

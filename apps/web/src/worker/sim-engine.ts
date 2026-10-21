@@ -3,7 +3,7 @@
 // Entre tandas cede el control para atender objetivos nuevos, pedidos de estado y de guardado.
 import { ENGINE_VERSION, time } from '@ws/core';
 import { batchTransferables, canContinue, decodeWsim, encodeWsim, History } from '@ws/history';
-import { explainPolity, explainProvince, Sim } from '@ws/sim';
+import { explainPolity, explainProvince, Sim, type SimState } from '@ws/sim';
 import type { WorldStatic } from '@ws/worldgen';
 import { LIVE } from '../live/config';
 import type { RegistryDelta } from '../live/registry';
@@ -48,6 +48,8 @@ export class SimEngine {
   private simYears = 0;
   private readonly tracker = new RegistryTracker();
   private lastRegistryAt = -Infinity;
+  /** Polities cuya semilla de color ya se mandó (los ids no se reutilizan). */
+  private readonly seedsSent = new Set<number>();
   /** Último estado completo reconstruido (varias entidades del mismo año no re-simulan). */
   private cached: { readonly k: number; readonly sim: Sim } | null = null;
 
@@ -120,6 +122,7 @@ export class SimEngine {
       canContinue: continues,
       engineVersion,
       registry: sim ? this.tracker.delta(sim.ctx.state) : EMPTY_REGISTRY,
+      seeds: sim ? this.newSeeds(sim.ctx.state) : new Uint32Array(0),
     });
     this.lastRegistryAt = this.now();
   }
@@ -164,6 +167,7 @@ export class SimEngine {
         const delta = this.tracker.delta(sim.ctx.state);
         if (!isEmptyDelta(delta)) registry = delta;
       }
+      const seeds = this.newSeeds(sim.ctx.state);
       this.deps.post(
         {
           type: 'batch',
@@ -171,11 +175,23 @@ export class SimEngine {
           head: run.history.years,
           msPerYear: this.simMs / this.simYears,
           ...(registry ? { registry } : {}),
+          seeds,
         },
-        batchTransferables(batch),
+        [...batchTransferables(batch), seeds.buffer as ArrayBuffer],
       );
     }
     this.wake();
+  }
+
+  /** Semillas del color político (`colorSeed`) de las polities que todavía no se mandaron. */
+  private newSeeds(state: SimState): Uint32Array {
+    const out: number[] = [];
+    for (const [id, rec] of state.polity.entries()) {
+      if (this.seedsSent.has(id)) continue;
+      this.seedsSent.add(id);
+      out.push(id, rec.colorSeed);
+    }
+    return Uint32Array.from(out);
   }
 
   private fullState(id: number, k: number): void {

@@ -40,6 +40,10 @@ test('vivo: reproduce, simula por delante, muestra polities y asentamientos', as
   expect(frame?.polities ?? 0).toBeGreaterThan(0);
   expect(frame?.owned ?? 0).toBeGreaterThan(0);
   expect(frame?.settlements ?? 0).toBeGreaterThan(0);
+  // Color político (P2.4, D63): ningún par de vecinas en choque, todas con su semilla.
+  const political = await page.evaluate((k) => (window as Win).__live?.political(k), K_POLITIES);
+  expect(political?.polities ?? 0).toBeGreaterThan(0);
+  expect([political?.clashes, political?.unresolved, political?.missingSeeds]).toEqual([0, 0, 0]);
   // Rebobinar con la línea de tiempo: clic al principio.
   const timeline = page.getByRole('slider');
   const box = await timeline.boundingBox();
@@ -173,6 +177,16 @@ async function openShared(page: Page, link: string): Promise<string> {
   return text.replace(/.*Huella final: /, '').trim();
 }
 
+/** Huella del color político de toda la corrida (P2.4): la misma en vivo, con link y en otro navegador. */
+async function politicalPrint(page: Page): Promise<string> {
+  const print = await page.evaluate(
+    (k) => (window as Win).__live?.political(k)?.fingerprint ?? '',
+    END_K,
+  );
+  expect(print).toMatch(/^[0-9a-f]{8}$/);
+  return print;
+}
+
 test('compartir: el link regenera el mundo, simula a máx. y da la misma huella final', async ({
   page,
 }) => {
@@ -191,8 +205,10 @@ test('compartir: el link regenera el mundo, simula a máx. y da la misma huella 
     WAIT,
   );
   const reference = await page.evaluate((k) => (window as Win).__live?.hash(k) ?? '', END_K);
+  const colors = await politicalPrint(page);
   const fromLink = await openShared(page, link);
   expect(fromLink).toBe(reference);
+  expect(await politicalPrint(page)).toBe(colors);
   // Queda en pausa al principio, lista para reproducir.
   const s = await page.evaluate(() => (window as Win).__live?.status());
   expect([s?.k, s?.speed, s?.fastForward]).toEqual([0, 0, 'done']);
@@ -210,10 +226,13 @@ test('compartir: el mismo link en otro navegador da la misma huella', async ({
   await live(page);
   const link = await shareLink(page);
   const here = await openShared(page, link);
+  const colors = await politicalPrint(page);
   const other = await firefox.launch();
   try {
-    const there = await openShared(await other.newPage(), link);
+    const firefoxPage = await other.newPage();
+    const there = await openShared(firefoxPage, link);
     expect(there).toBe(here);
+    expect(await politicalPrint(firefoxPage)).toBe(colors);
   } finally {
     await other.close();
   }
