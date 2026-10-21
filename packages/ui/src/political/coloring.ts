@@ -15,9 +15,7 @@
 // Cada cambio de slot queda registrado con su paso k (años completados, como `History`), así que
 // rebobinar consulta el registro y da exactamente lo mismo que la reproducción hacia adelante.
 import { type ClashMatrix, validateClashMatrix } from './clash';
-
-/** Sin slot: provincia sin dueño, o polity que todavía no nació a esa fecha. */
-export const NO_SLOT = 255;
+import { NO_SLOT } from './slot';
 
 /** Grafo de provincias en CSR por id (como `WorldStatic.graph`), sin depender del motor. */
 export interface ProvinceGraphInput {

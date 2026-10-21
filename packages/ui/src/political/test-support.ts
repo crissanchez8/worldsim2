@@ -1,7 +1,8 @@
 // Apoyo de los tests del coloreo político: grafos chicos en CSR y un verificador de choques por
 // fuerza bruta, independiente de los contadores incrementales del algoritmo.
 import type { ClashMatrix } from './clash';
-import { NO_SLOT, type PoliticalColoring, type ProvinceGraphInput } from './coloring';
+import type { PoliticalColoring, ProvinceGraphInput } from './coloring';
+import { NO_SLOT } from './slot';
 
 /** Tipos de arista de los grafos de prueba (como `EdgeKind` del motor, sin importarlo). */
 export const LAND = 0;

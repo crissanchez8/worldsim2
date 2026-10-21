@@ -2,7 +2,8 @@
 // una sola regla: si la regla se afloja, el caso falla (validado con mutaciones, L-004).
 import { describe, expect, it } from 'vitest';
 import { clashMatrix } from './clash';
-import { NO_SLOT, PoliticalColoring, type ProvinceGraphInput } from './coloring';
+import { PoliticalColoring, type ProvinceGraphInput } from './coloring';
+import { NO_SLOT } from './slot';
 import { clashesNow, graphOf, STRAIT } from './test-support';
 
 /** Coloreo con K slots, pares extra en choque y semillas por polity (por defecto, el id). */

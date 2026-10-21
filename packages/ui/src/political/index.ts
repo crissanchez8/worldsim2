@@ -5,8 +5,8 @@ export { clashMatrix, type ClashMatrix, clashPairsOf, validateClashMatrix } from
 export {
   type ColoringOptions,
   type ColoringStats,
-  NO_SLOT,
   PoliticalColoring,
   type ProvinceGraphInput,
 } from './coloring';
 export { type PoliticalPalette, PROVISIONAL_POLITICAL_PALETTE } from './palette';
+export { NO_SLOT } from './slot';

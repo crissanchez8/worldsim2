@@ -5,7 +5,8 @@
 import fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 import { clashMatrix, type ClashMatrix } from './clash';
-import { NO_SLOT, PoliticalColoring, type ProvinceGraphInput } from './coloring';
+import { PoliticalColoring, type ProvinceGraphInput } from './coloring';
+import { NO_SLOT } from './slot';
 import { clashesNow, graphOf, LAND, STRAIT } from './test-support';
 
 // Cientos de corridas por propiedad: holgado bajo `pnpm check` (L-017).
