@@ -229,6 +229,24 @@ export class PoliticalColoring {
     return out.sort((a, b) => a - b);
   }
 
+  /**
+   * Huella del registro completo de slots (FNV-1a de 32 bits sobre id, paso y slot de cada cambio,
+   * por id ascendente; 8 hex): dos coloreos con la misma huella mostraron lo mismo en todos los años.
+   */
+  fingerprint(): string {
+    let h = 0x811c9dc5;
+    const mix = (v: number) => {
+      for (let b = 0; b < 4; b++) {
+        h = Math.imul(h ^ ((v >>> (8 * b)) & 0xff), 0x01000193) >>> 0;
+      }
+    };
+    for (const id of this.colored()) {
+      mix(id);
+      for (const v of this.polities.get(id)?.history ?? []) mix(v);
+    }
+    return h.toString(16).padStart(8, '0');
+  }
+
   stats(): ColoringStats {
     let polities = 0;
     let changed = 0;

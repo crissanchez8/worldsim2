@@ -236,6 +236,12 @@ describe('coloreo político · historia y consultas', () => {
     expect([...coloring.provinceSlots(atTwo, 2)]).toEqual([NO_SLOT, 1, NO_SLOT, 1]);
     expect([...coloring.provinceSlots(owner, 3)]).toEqual([NO_SLOT, 2, 1, 1]);
     expect(coloring.colored()).toEqual([1, 2]);
+    // La huella cambia con cualquier cambio del registro (acá, el año del cambio de A).
+    const other = make(path(3), 4, { 1: 1, 2: 1 });
+    other.step([1, 1]);
+    other.step([3, 2], [2, 2]);
+    expect(other.coloring.fingerprint()).toMatch(/^[0-9a-f]{8}$/);
+    expect(other.coloring.fingerprint()).not.toBe(coloring.fingerprint());
     expect(coloring.stats()).toEqual({
       step: 3,
       polities: 2,

@@ -172,6 +172,7 @@ describe('coloreo político · propiedades', () => {
         for (const b of runs) {
           expect(b.coloring.colored()).toEqual(ids);
           expect(b.coloring.stats()).toEqual(a.coloring.stats());
+          expect(b.coloring.fingerprint()).toBe(a.coloring.fingerprint());
           for (const id of ids) {
             for (let k = 0; k <= s.years.length; k++) {
               expect(b.coloring.slotAt(id, k)).toBe(a.coloring.slotAt(id, k));
