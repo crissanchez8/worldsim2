@@ -5,10 +5,10 @@
 
 | | |
 |---|---|
-| **Última actualización** | 2026-10-21 |
+| **Última actualización** | 2026-12-27 |
 | **Fase actual** | P2 — Dirección de diseño y Design System |
-| **Estado** | 🟢 P2 en curso: BRIEF aprobado el 2026-10-21 (D58–D67) · P2.1 y P2.2 hechas · 🎨 checkpoint 1 esperando a Cristian |
-| **Próximo paso** | Cristian mira las 3 direcciones (preview `/tools/design/` o `docs/phases/P02/img/`) y elige dirección o mezcla (P2.3) → nombres (Q5) → P2.4 tokens. Integrar la rama de la sesión de la paleta política (D63) cuando termine |
+| **Estado** | 🟢 P2 en curso · dirección elegida: **C · Atlas suizo** (D68) · P2.1–P2.4 hechas · sigue P2.5 |
+| **Próximo paso** | P2.5–P2.7 (componentes, gráficos, íconos) con la galería P2.9 a la par → P2.8 → 🎨 checkpoint 2 |
 | **Bloqueos** | Ninguno |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0 y P1 mergeadas (PR #1 y #2) · rama `phase/p02-diseno` · producción en https://worldsim2.pages.dev |
 
@@ -34,6 +34,18 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2026-12-27 (sesión P2-1, P2.3 y P2.4 hechas):**
+  - **decisiones de Cristian:** C · Atlas suizo (D68), el nombre sigue siendo worldSim2 (D69), plugin `ui-ux-pro-max` completo + `frontend-design` para toda la UI (D70), merge de la paleta política (D71);
+  - **merge** de `claude/p02-paleta-politica-504a22`: coloreo de grafo en vivo, al rebobinar, con archivo y con link; chequeo en `ws health`;
+  - **tokens** en `packages/ui/src/tokens/` → `tokens.css` generado (`pnpm --filter @ws/ui tokens`): color con todos los pares AA probados, rampas y biomas aptos para daltonismo, tipografía con jerarquía de rótulos, espacio, capas y movimiento. Tests validados con 7 mutaciones;
+  - **paleta política final** K = 12 (D72), medida sobre la tierra ya pintada: 0 choques en 30 mundos, 91,0% nunca cambia de color;
+  - **mapa:** `?look=suizo` lee los tokens; los looks A y B se sacaron. Por defecto sigue el de P1 hasta P2.11;
+  - **`docs/design-system.md`** v0.1;
+  - **verificación:** `pnpm check` y E2E de Chromium en verde. El Firefox de Playwright no arranca en macOS 27.2 (L-012): lo cubre el CI;
+  - LEARNINGS L-028 (medir la paleta como se ve) y L-029 (caché de Vitest);
+  - **pendiente de P2.4:** la guardia de colores literales en `apps/web` va con P2.11, porque hoy `base.css` y `map/config.ts` están llenos;
+  - **próximo:** P2.5. Fuentes a instalar: `@fontsource-variable/schibsted-grotesk` y `newsreader` 5.3.1 (46 kB en la primera carga).
+
 - **2026-10-21 (sesión P2-1, P2.1 y P2.2 hechas):**
   - **P2.1:** `docs/design/research.md` (inventario de superficies, moodboard enlazado, anti-referencias con su regla, escenas, requisitos) y `docs/PRODUCT.md` (contexto estratégico que pide la skill `impeccable`);
   - **P2.2:**

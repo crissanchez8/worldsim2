@@ -4,6 +4,10 @@
 > Estado: algoritmo, integración en la web y chequeo en `ws health` listos; **la paleta es
 > PROVISORIA** y la reemplazan los tokens del DS después del checkpoint 1.
 
+> **Paleta final (2026-12-27, D72): K = 12**, en `packages/ui/src/tokens/political.ts`. La sección
+> "Paleta PROVISORIA: K = 14" y las tablas de los 30 mundos de abajo son de la provisoria; los
+> resultados con la final están en "Verificación con la paleta final", al final.
+
 ## Qué resuelve
 El relleno político salía de `colorFromSeed(id)`: dos reinos vecinos podían quedar casi iguales.
 Ahora cada polity tiene un **slot** (un color de una paleta de K) elegido por coloreo de grafo:
@@ -254,3 +258,32 @@ real no cambia ningún color en 4000 años: hizo falta una historia sintética).
   slots distintos pueden caer en el mismo color y **se pierde la garantía**. Al integrar hay que
   pintar por slot (`paletaDelLook[slot]`) con una paleta de al menos K colores.
 - Volver a correr `pnpm ws health --seeds 30` con la paleta final (y el E2E).
+
+## Verificación con la paleta final (2026-12-27, D72)
+![Atlas en el 1000 d.C. con la paleta final de la dirección C](img/paleta-final-atlas.jpg)
+
+- **Se mide como se ve:** cada color mezclado con la tierra (`#ebe8cf`) al 75% de opacidad, en luz
+  lineal. Umbral ΔE00 < 7. Mínimo entre pares: 7,7 (0 en choque).
+
+  | Paleta, mezclada al 75% | ΔE00 mínimo en las 4 visiones |
+  |---|---|
+  | **Final (K = 12)** | **7,7** |
+  | Provisoria (K = 14) | 5,1 |
+  | La de las maquetas de P2.2 | 1,1 |
+
+- **30 mundos medianos** (`pnpm ws health --seeds 30`, reporte en `health-paleta.md`):
+
+  | Criterio | Final (K = 12) | Provisoria (K = 14) | Objetivo |
+  |---|---|---|---|
+  | Vecinas con colores en choque, en todos los años | **0** | 0 | 0 |
+  | Nunca cambian de color | **91,0%** | 92,6% | ≥ 90% |
+  | Peor seed | 87,1% | 90,0% | |
+  | Máximo de cambios de una polity | 4 | 3 | |
+  | Sin slot libre / sin resolver | 0 / 0 | 0 / 0 | 0 sin resolver |
+
+  Con 12 colores en lugar de 14 cambian un poco más de polities: es el precio de que los colores se
+  distingan de verdad en el mapa.
+- **De cerca** el relleno baja al 35% para mostrar el relieve y la diferencia entre colores se
+  achica: ahí distinguen la frontera oscura y el halo.
+- **Pendiente:** el mapa por defecto sigue siendo el de P1 (relleno al 78% sobre biomas) hasta
+  P2.11; la garantía de D72 vale para `?look=suizo`.

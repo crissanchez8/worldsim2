@@ -1,7 +1,10 @@
 # P2.2 · Tres direcciones de diseño (checkpoint 🎨 1)
 
 > Registro en el repo de lo que se presenta en el preview (`/tools/design/`). Las direcciones son
-> las de D58. Elección pendiente: P2.3.
+> las de D58. 
+>
+> **Resultado (2026-12-27): Cristian eligió C · Atlas suizo (D68).** Los looks A y B del mapa se
+> sacaron de `apps/web` (quedan en f93a43b); sus maquetas y capturas se conservan acá.
 
 ## Cómo se hicieron
 - **Datos reales:** semilla 1, mundo mediano, continentes, k = 13000 (1000 d.C.). El protagonista

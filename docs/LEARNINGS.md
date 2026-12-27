@@ -161,6 +161,7 @@
 - **Qué pasó:** `webkit.launch()` + `newPage()` termina en *segmentation fault* (headless y con ventana, dentro y fuera del sandbox) con el build `webkit-mac-26-arm64` v2370 en macOS 26.0 (25A354).
 - **Causa raíz:** incompatibilidad del build de WebKit de Playwright con esta versión de macOS (no es del proyecto: falla un `setContent` mínimo).
 - **Regla:** WebKit se prueba en el CI sobre Linux; Safari real lo verifica Cristian a mano. Los scripts de medición toleran que un navegador no arranque y lo reportan.
+- **Recurrencia (2026-12-27, P2):** en macOS 27.2 tampoco arranca el Firefox de Playwright 1.64.1 ("Could not find profile folder", también con otro `TMPDIR`). El E2E local queda en Chromium; Firefox lo cubre el CI.
 - **Cómo detectarlo antes:** probar un arranque mínimo de cada navegador apenas se instala Playwright.
 - **Promovido a CLAUDE.md:** no.
 
@@ -331,6 +332,26 @@
 - **Causa raíz:** `map/params.ts` (pantalla de entrada) importa `colors.ts`, y el empaquetador reparte módulos enteros entre chunks, no partes de un módulo.
 - **Regla:** las constantes que usa la pantalla de entrada viven en un módulo mínimo propio; después de sumar un import en `apps/web` se compara el tamaño de `index-*.js` con el anterior.
 - **Cómo detectarlo antes:** buscar en `dist/assets/index-*.js` un texto propio del módulo pesado.
+- **Promovido a CLAUDE.md:** no.
+
+### L-028 · Una paleta se valida como se ve, no como se escribe
+- **Fecha / fase:** 2026-12-27 · P2
+- **Origen:** observación propia (P2.4)
+- **Contexto:** la paleta política se elegía y validaba con sus colores puros, pero el mapa los pinta traslúcidos sobre la tierra.
+- **Qué pasó:** la paleta de las maquetas de la dirección C tenía pares con ΔE00 1,1 (indistinguibles con daltonismo) y la provisoria bajaba de 10,6 a 5,1 al mezclarla.
+- **Causa raíz:** la opacidad acerca todos los colores entre sí, y eso no estaba en la medición.
+- **Regla:** el contraste y la distinguibilidad se miden sobre el resultado compuesto (color + opacidad + fondo, en luz lineal como el shader), en las 4 visiones y sobre el hex final.
+- **Cómo detectarlo antes:** un token de color que se usa siempre con una opacidad y cuyo test no la menciona.
+- **Promovido a CLAUDE.md:** no.
+
+### L-029 · Varios Vitest a la vez chocan borrando su caché compartida
+- **Fecha / fase:** 2026-12-27 · P2
+- **Origen:** observación propia (P2.4)
+- **Contexto:** `pnpm check` con el build de la web en paralelo.
+- **Qué pasó:** un paquete sin tests rotos falló con `Startup Error … ENOTEMPTY … node_modules/.vitest-cache`, y Turborepo canceló los otros 12.
+- **Causa raíz:** los 13 procesos comparten la carpeta de caché de la raíz y, si está vieja, todos intentan borrarla al arrancar.
+- **Regla:** ante `ENOTEMPTY` sobre `.vitest-cache`, se repite `pnpm check` (la carpeta ya quedó recreada); cualquier otro fallo se investiga, no se reintenta (L-017).
+- **Cómo detectarlo antes:** `Startup Error` en vez de `FAIL`, y "0 successful".
 - **Promovido a CLAUDE.md:** no.
 
 ---
