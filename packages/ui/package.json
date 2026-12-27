@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Design System (desde P2)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./political": "./src/political/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
@@ -13,6 +14,8 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "culori": "catalog:",
+    "fast-check": "catalog:",
     "vitest": "catalog:"
   }
 }

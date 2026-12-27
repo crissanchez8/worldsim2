@@ -55,8 +55,8 @@ export class MapSession {
   private colorMode: ColorMode;
   private readonly look: MapLook;
   private markers: boolean;
-  /** Dueño por provincia del último marco mostrado (relleno político). */
-  private owner: Uint32Array | undefined;
+  /** Slot político por provincia del último marco mostrado (relleno político). */
+  private political: Uint8Array | undefined;
   /** Último marco pedido (se dibuja cuando el mapa termina de prepararse). */
   private lastFrame: VisualFrame | null = null;
   private visible = true;
@@ -171,7 +171,7 @@ export class MapSession {
     report.load.gpuBuildMs = performance.now() - t1;
     await view.start();
     if (this.isDisposed()) return;
-    if (this.lastFrame) this.showFrame(this.lastFrame);
+    if (this.lastFrame) this.showFrame(this.lastFrame, this.political);
     view.setPaused(!this.visible);
     cb.onReady({
       backend: handle.backend,
@@ -188,7 +188,7 @@ export class MapSession {
   setColorMode(mode: ColorMode): void {
     this.colorMode = mode;
     if (this.view && this.world) {
-      const rgba = provinceColors(mode, this.world.provinces, this.owner);
+      const rgba = provinceColors(mode, this.world.provinces, this.political);
       this.view.setProvinceColors(
         mode === 'political' ? lookPoliticalColors(rgba, this.look) : rgba,
       );
@@ -211,16 +211,19 @@ export class MapSession {
     );
   }
 
-  /** Muestra un año de la historia: relleno político y asentamientos (P1.5). */
-  showFrame(frame: VisualFrame): void {
+  /**
+   * Muestra un año de la historia: relleno político (el slot de cada provincia a esa fecha, de
+   * `PoliticalTrack.slotsAt`) y asentamientos (P1.5).
+   */
+  showFrame(frame: VisualFrame, political?: Uint8Array): void {
     this.lastFrame = frame;
+    this.political = political;
     const view = this.view;
     const world = this.world;
     if (!view || !world) return;
-    this.owner = frame.owner;
     if (this.colorMode === 'political') {
       view.setProvinceColors(
-        lookPoliticalColors(provinceColors('political', world.provinces, frame.owner), this.look),
+        lookPoliticalColors(provinceColors('political', world.provinces, political), this.look),
       );
     }
     if (!this.markers) return;

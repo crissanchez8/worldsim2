@@ -39,6 +39,9 @@ catalogs:
     '@vitejs/plugin-react':
       specifier: 6.1.2
       version: 6.1.2
+    culori:
+      specifier: 4.0.2
+      version: 4.0.2
     dependency-cruiser:
       specifier: 18.6.0
       version: 18.6.0
@@ -191,6 +194,9 @@ importers:
       '@ws/sim':
         specifier: workspace:*
         version: link:../../packages/sim
+      '@ws/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@ws/worldgen':
         specifier: workspace:*
         version: link:../../packages/worldgen
@@ -341,6 +347,12 @@ importers:
 
   packages/ui:
     devDependencies:
+      culori:
+        specifier: 'catalog:'
+        version: 4.0.2
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.10.2
       vitest:
         specifier: 'catalog:'
         version: 5.0.5(@types/node@24.19.2)(vite@8.3.4(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.6.1)(tsx@4.23.15)(yaml@2.9.1))
@@ -372,6 +384,9 @@ importers:
       '@ws/sim':
         specifier: workspace:*
         version: link:../../packages/sim
+      '@ws/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@ws/worldgen':
         specifier: workspace:*
         version: link:../../packages/worldgen
@@ -1303,6 +1318,10 @@ packages:
 
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
+
+  culori@4.0.2:
+    resolution: {integrity: sha512-1+BhOB8ahCn4O0cep0Sh2l9KCOfOdY+BXJnKMHFFzDEouSr/el18QwXEMRlOj9UY5nCeA8UN3a/82rUWRBeyBw==}
+    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
@@ -3002,6 +3021,8 @@ snapshots:
       which: 2.0.2
 
   csstype@3.2.3: {}
+
+  culori@4.0.2: {}
 
   debug@4.4.3:
     dependencies:

@@ -11,14 +11,27 @@
 // (`window.__map`), la corrida completa hasta 1900, las tareas largas del hilo principal durante
 // la corrida (solo Chromium), rebobinar (director + espejo + mapa, síncrono) y el estado completo
 // exacto a una fecha (Worker). Imprime un JSON. Presupuestos: BRIEF P1 §8 y D45.
-/* global window */
+//
+// Color político (P2.4): `political` = coloreo en vivo (total por lotes), choques al final y costo
+// de rebobinar; con `--load` además guarda, abre el mundo guardado (`?load=`) y mide colorear la
+// corrida entera de una vez (`politicalLoaded`). `--shot x.png [--shot-k k]` rebobina a k (por
+// defecto, 400 años antes del final) y captura la página.
+/* global window, requestAnimationFrame */
 import { chromium, firefox } from '@playwright/test';
 
-const [browserName, url] = process.argv.slice(2);
+const [browserName, url, ...flags] = process.argv.slice(2);
 if (!['chrome', 'chromium', 'firefox'].includes(browserName ?? '') || !url) {
-  console.error('Uso: node measure-live.mjs chrome|chromium|firefox <url de un link compartido>');
+  console.error(
+    'Uso: node measure-live.mjs chrome|chromium|firefox <url de un link compartido> [--load] [--shot x.png [--shot-k k]]',
+  );
   process.exit(1);
 }
+const flag = (name) => {
+  const i = flags.indexOf(name);
+  return i >= 0 ? (flags[i + 1] ?? '') : null;
+};
+const shotPath = flag('--shot');
+const shotK = flag('--shot-k');
 /** Espera máxima de la corrida completa (ms): el presupuesto es 3 min. */
 const RUN_TIMEOUT_MS = 600_000;
 /** Muestras de rebobinado y de estado completo (k en el peor caso: k ≡ 99 mod 100). */
@@ -87,6 +100,7 @@ const result = await page.evaluate(
     const loadTasks = during(0, from);
     const runTasks = during(from, runEnd);
     return {
+      political: live.political(endK),
       map: window.__map?.load ?? null,
       backend: window.__map?.backend ?? null,
       msPerYearWorker: status.msPerYear,
@@ -107,6 +121,38 @@ const result = await page.evaluate(
     from: liveAtPage,
   },
 );
+if (shotPath) {
+  const k = await page.evaluate((at) => {
+    const status = window.__live.status();
+    const target = at === null ? status.endK - 400 : Number(at);
+    window.__live.setSpeed(0);
+    window.__live.scrub(target);
+    return target;
+  }, shotK);
+  // Dos cuadros para que el mapa pinte el año rebobinado.
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: shotPath });
+  result.shot = {
+    path: shotPath,
+    k,
+    political: await page.evaluate((at) => window.__live.political(at), k),
+  };
+}
+if (flags.includes('--load')) {
+  const id = await page.evaluate(() => window.__live.save());
+  const loadUrl = new URL(url);
+  loadUrl.searchParams.delete('v');
+  loadUrl.searchParams.set('load', String(id));
+  await page.goto(loadUrl.toString());
+  await page.waitForFunction(() => window.__live?.political() != null, null, {
+    timeout: RUN_TIMEOUT_MS,
+  });
+  result.politicalLoaded = await page.evaluate(() => window.__live.political());
+  await page.evaluate((saved) => window.__live.remove(saved), id);
+}
 console.log(
   JSON.stringify(
     {

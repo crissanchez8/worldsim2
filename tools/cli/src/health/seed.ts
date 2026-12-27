@@ -1,10 +1,12 @@
 // Una corrida de salud: genera el mundo de una seed, lo simula con los invariantes activos y
-// junta métricas (muestras periódicas del mundo, hitos, eventos, guerras, reinados).
+// junta métricas (muestras periódicas del mundo, hitos, eventos, guerras, reinados) y el chequeo
+// de la paleta política (P2.4).
 import { performance } from 'node:perf_hooks';
 import { Innovations, SettlementLevels } from '@ws/content';
 import { playbackSeconds } from '@ws/history';
 import { dominantEra, Sim, summarize, type WorldSummary, yearHash } from '@ws/sim';
 import { generateWorld, type WorldParams } from '@ws/worldgen';
+import { PaletteCheck, paletteErrors, type PaletteResult } from './palette';
 
 export interface SeedResult {
   readonly params: WorldParams;
@@ -27,6 +29,8 @@ export interface SeedResult {
   readonly polities: { readonly formed: number; readonly ended: number };
   /** Duración de la reproducción a 1× con el ritmo por era (s; D48). */
   readonly playbackSeconds: number;
+  /** Paleta política (P2.4, D63): choques entre vecinas, cambios de color y costos. */
+  readonly palette: PaletteResult;
   /** Errores de invariantes o del motor (vacío = sano). */
   readonly errors: readonly string[];
   readonly finalHash: string;
@@ -39,6 +43,17 @@ export function runSeed(params: WorldParams, sample: number, years?: number): Se
   const world = generateWorld(params);
   const worldgenMs = performance.now() - g0;
   const sim = Sim.create(world, {}, { invariants: true });
+  const palette = new PaletteCheck(
+    world,
+    (id) => {
+      const rec = sim.ctx.state.polity.get(id);
+      if (!rec) throw new Error(`paleta política: la polity ${id} no está en el estado`);
+      return rec.colorSeed;
+    },
+    sample,
+  );
+  /** Tiempo del chequeo de la paleta (ms): no cuenta en el costo por año de la simulación. */
+  let paletteMs = 0;
   const samples: WorldSummary[] = [];
   const milestones: Record<string, number | null> = {};
   for (const row of Innovations.rows) milestones[row.key] = null;
@@ -59,6 +74,9 @@ export function runSeed(params: WorldParams, sample: number, years?: number): Se
       const result = sim.step();
       done++;
       lastYear = result.year;
+      const p0 = performance.now();
+      palette.step(sim.ctx.state.province.column('owner'));
+      paletteMs += performance.now() - p0;
       eras.push(dominantEra(sim.ctx));
       for (const e of result.events) {
         events[e.type] = (events[e.type] ?? 0) + 1;
@@ -87,7 +105,9 @@ export function runSeed(params: WorldParams, sample: number, years?: number): Se
   } catch (error) {
     errors.push(error instanceof Error ? `${error.name}: ${error.message}` : String(error));
   }
-  const simMs = performance.now() - t0;
+  const simMs = performance.now() - t0 - paletteMs;
+  const paletteResult = palette.result();
+  errors.push(...paletteErrors(paletteResult));
   const last = samples.at(-1);
   if (last?.year !== lastYear) samples.push(summarize(sim.ctx, lastYear));
 
@@ -123,6 +143,7 @@ export function runSeed(params: WorldParams, sample: number, years?: number): Se
     reigns: { count: reignCount, meanYears: reignCount ? reignSum / reignCount : 0 },
     polities: { formed: polity.size, ended },
     playbackSeconds: playbackSeconds(eras, done),
+    palette: paletteResult,
     errors,
     finalHash,
   };

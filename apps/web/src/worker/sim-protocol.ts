@@ -93,6 +93,11 @@ export type SimResponse =
       readonly engineVersion: string;
       /** Registro completo de entidades (vacío si la historia es de otra versión). */
       readonly registry: RegistryDelta;
+      /**
+       * Semillas del color político de todas las polities: pares planos (id, `colorSeed`). Vacío si
+       * la historia es de otra versión (el hilo principal usa el id).
+       */
+      readonly seeds: Uint32Array;
     }
   | {
       readonly type: 'batch';
@@ -103,6 +108,11 @@ export type SimResponse =
       readonly msPerYear: number;
       /** Registros nuevos o cambiados (como mucho cada LIVE.registryMs). */
       readonly registry?: RegistryDelta;
+      /**
+       * Semillas del color político de las polities nuevas desde el lote anterior: pares planos
+       * (id, `colorSeed`). Viajan SIEMPRE con el lote en que aparecen (el registro va con demora).
+       */
+      readonly seeds: Uint32Array;
     }
   | {
       readonly type: 'inspected';

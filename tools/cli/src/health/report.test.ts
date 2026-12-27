@@ -33,6 +33,23 @@ function fake(seed: number, scale: number, pop1: number, agriculture: number | n
     reigns: { count: 100, meanYears: 22 },
     polities: { formed: 50, ended: 30 },
     playbackSeconds: 540 + seed * 30,
+    palette: {
+      slots: 14,
+      clashPairYears: 0,
+      clashYears: 0,
+      polities: 40,
+      changed: seed,
+      changes: seed + 1,
+      maxChanges: 2,
+      histogram: [40 - seed, seed - 1, 1, 0],
+      fallbacks: 0,
+      unresolved: 0,
+      maxNeighbors: 7,
+      coloringMs: 10 * seed,
+      rewindMs: 0.01,
+      rewindMismatches: 0,
+      fingerprint: '0'.repeat(8),
+    },
     errors: [],
     finalHash: '',
   };
@@ -82,6 +99,8 @@ describe('ws health · evaluación', () => {
     expect(md).toContain('❌ 1 seed(s) con errores');
     expect(md).toContain('| Métrica | Ahora | Antes |');
     expect(md).toContain('## Ritmo de reproducción (D48)');
+    expect(md).toContain('## Paleta política (P2.4, D63)');
+    expect(md).toContain('Paleta: polities que nunca cambian de color');
     const html = toHtml(report);
     expect(html).toContain('<svg');
     expect(html).toContain('<table>');
