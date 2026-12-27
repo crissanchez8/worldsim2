@@ -20,7 +20,8 @@ import {
   normalizePose,
 } from './camera';
 import { CAMERA, LOD_BASE_DISTANCE, MAX_LAND_M, MEASURE, scaleForWidth } from './config';
-import { LOOKS, type LookId, type MapLook } from './looks';
+import type { LookId } from './look-id';
+import { LOOKS, type MapLook } from './looks';
 import { RiverLayer, MarkerLayer } from './layers';
 import type { MapData } from './map-data';
 import {

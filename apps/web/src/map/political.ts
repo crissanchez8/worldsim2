@@ -9,7 +9,7 @@ import {
   NO_SLOT,
   PoliticalColoring,
   type PoliticalPalette,
-  PROVISIONAL_POLITICAL_PALETTE,
+  POLITICAL_PALETTE,
 } from '@ws/ui/political';
 import { EdgeKind, type WorldStatic } from '@ws/worldgen';
 
@@ -41,7 +41,7 @@ export class PoliticalTrack {
   private missing = 0;
   private advanceMs = 0;
 
-  constructor(world: WorldStatic, history: History, palette = PROVISIONAL_POLITICAL_PALETTE) {
+  constructor(world: WorldStatic, history: History, palette = POLITICAL_PALETTE) {
     this.world = world;
     this.palette = palette;
     this.clash = clashMatrix(palette.colors.length, palette.clashPairs);

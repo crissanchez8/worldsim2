@@ -2,7 +2,7 @@
 // grilla no forman polities solos): sin choques en ningún año, todo dueño con color, la lectura de
 // los deltas igual a la del espejo, y en vivo por lotes = de una vez (archivo o link).
 import { History, type HistoryData } from '@ws/history';
-import { NO_SLOT, PROVISIONAL_POLITICAL_PALETTE } from '@ws/ui/political';
+import { NO_SLOT, POLITICAL_PALETTE } from '@ws/ui/political';
 import { createGridWorld } from '@ws/worldgen';
 import { describe, expect, it, vi } from 'vitest';
 import { PoliticalTrack } from './political';
@@ -11,7 +11,7 @@ import { lcg, syntheticHistory } from './political-fixture';
 // 1500 años verificados uno por uno: holgado bajo `pnpm check` (L-017).
 vi.setConfig({ testTimeout: 60_000 });
 
-const K = PROVISIONAL_POLITICAL_PALETTE.colors.length;
+const K = POLITICAL_PALETTE.colors.length;
 
 const world = createGridWorld({ seed: 11, width: 24, height: 12 });
 const YEARS = 1500;
@@ -91,6 +91,7 @@ describe('color político de la vista', () => {
     const history = History.fromData(world, h.data);
     const all = new PoliticalTrack(world, history, {
       colors: ['#000000', '#ffffff'],
+      over: { land: '#ffffff', opacity: 1 },
       thresholdDeltaE2000: 10,
       clashPairs: [[0, 1]],
     });

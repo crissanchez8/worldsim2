@@ -3,7 +3,7 @@
 // coloreo de grafo de `map/political.ts`, pintado con la paleta política) y modos de prueba
 // (bioma dominante, id).
 import { Biomes } from '@ws/content';
-import { NO_SLOT, PROVISIONAL_POLITICAL_PALETTE } from '@ws/ui/political';
+import { NO_SLOT, POLITICAL_PALETTE } from '@ws/ui/political';
 import type { ProvinceStatic } from '@ws/worldgen';
 import { PALETTE } from './config';
 
@@ -80,8 +80,8 @@ export function hexToRgb(hex: string): Rgb {
   return [parseInt(m[1] ?? '', 16), parseInt(m[2] ?? '', 16), parseInt(m[3] ?? '', 16)];
 }
 
-/** Color de cada slot de la paleta política (PROVISORIA hasta los tokens del DS). */
-export const POLITICAL_RGB: readonly Rgb[] = PROVISIONAL_POLITICAL_PALETTE.colors.map(hexToRgb);
+/** Color de cada slot de la paleta política (token del Design System). */
+export const POLITICAL_RGB: readonly Rgb[] = POLITICAL_PALETTE.colors.map(hexToRgb);
 
 /** Relleno político: el color del slot de la polity dueña de cada provincia; sin dueño, sin relleno. */
 export function politicalColors(

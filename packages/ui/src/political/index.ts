@@ -8,5 +8,6 @@ export {
   PoliticalColoring,
   type ProvinceGraphInput,
 } from './coloring';
-export { type PoliticalPalette, PROVISIONAL_POLITICAL_PALETTE } from './palette';
+export type { PoliticalPalette } from './palette';
+export { POLITICAL_PALETTE } from '../tokens/political';
 export { NO_SLOT } from './slot';

@@ -9,7 +9,7 @@ import { rng } from '@ws/core';
 import { MapTypes, WorldSizes } from '@ws/content';
 import { LAND_FRACTION_RANGE, type WorldParams } from '@ws/worldgen';
 import { type ColorMode, isColorMode } from './colors';
-import { isLookId, type LookId } from './looks';
+import { isLookId, type LookId } from './look-id';
 import {
   DEFAULT_VERTICAL_EXAGGERATION,
   LOD_STEPS,

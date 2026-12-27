@@ -1,10 +1,10 @@
-// La paleta política provisoria y la utilidad que arma su matriz de choques. Los casos de la
+// La paleta política y la utilidad que arma su matriz de choques. Los casos de la
 // utilidad son canónicos y propios (L-004): pares elegidos a mano que solo colapsan en una visión,
 // independientes de la paleta que se prueba después.
 import { describe, expect, it } from 'vitest';
 import { clashMatrix, clashPairsOf } from './clash';
-import { buildClashPairs, pairDistances } from './clash-build';
-import { PROVISIONAL_POLITICAL_PALETTE } from './palette';
+import { POLITICAL_PALETTE } from '../tokens/political';
+import { blendOver, buildClashPairs, pairDistances } from './clash-build';
 
 describe('matriz de choques desde colores (culori)', () => {
   const only = (a: string, b: string) => {
@@ -43,8 +43,18 @@ describe('matriz de choques desde colores (culori)', () => {
   });
 });
 
-describe('paleta política PROVISORIA', () => {
-  const p = PROVISIONAL_POLITICAL_PALETTE;
+describe('mezcla sobre la tierra', () => {
+  it('opacidad 1 = el color; 0 = la tierra; 0,5 en luz lineal (no en sRGB)', () => {
+    expect(blendOver(['#c4262e'], { land: '#ebe8cf', opacity: 1 })).toEqual(['#c4262e']);
+    expect(blendOver(['#c4262e'], { land: '#ebe8cf', opacity: 0 })).toEqual(['#ebe8cf']);
+    // Mitad de luz entre negro y blanco = 188 en sRGB (mezclar en sRGB daría 128).
+    expect(blendOver(['#000000'], { land: '#ffffff', opacity: 0.5 })).toEqual(['#bcbcbc']);
+  });
+});
+
+describe('paleta política', () => {
+  const p = POLITICAL_PALETTE;
+  const seen = blendOver(p.colors, p.over);
 
   it('K entre 12 y 16 colores hex distintos', () => {
     expect(p.colors.length).toBeGreaterThanOrEqual(12);
@@ -54,14 +64,14 @@ describe('paleta política PROVISORIA', () => {
   });
 
   it('los pares guardados son los que da culori con su umbral (si cambian, actualizar la paleta)', () => {
-    const now = buildClashPairs(p.colors, p.thresholdDeltaE2000);
+    const now = buildClashPairs(seen, p.thresholdDeltaE2000);
     expect(now, `pares en choque actuales: ${JSON.stringify(now)}`).toEqual(p.clashPairs);
     // La matriz que recibe el algoritmo sale de esos pares.
     expect(clashPairsOf(clashMatrix(p.colors.length, p.clashPairs))).toEqual(now);
   });
 
   it('el par más parecido queda por encima del umbral en las 4 visiones', () => {
-    const closest = pairDistances(p.colors).reduce((a, b) => (b.deltaE < a.deltaE ? b : a));
+    const closest = pairDistances(seen).reduce((a, b) => (b.deltaE < a.deltaE ? b : a));
     expect(closest.deltaE).toBeGreaterThanOrEqual(p.thresholdDeltaE2000);
   });
 });

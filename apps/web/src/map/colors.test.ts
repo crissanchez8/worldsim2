@@ -1,7 +1,7 @@
 import { Biomes } from '@ws/content';
 import { describe, expect, it } from 'vitest';
 import { PALETTE } from './config';
-import { NO_SLOT, PROVISIONAL_POLITICAL_PALETTE } from '@ws/ui/political';
+import { NO_SLOT, POLITICAL_PALETTE } from '@ws/ui/political';
 import {
   biomeColors,
   COLOR_STRIDE,
@@ -35,20 +35,21 @@ describe('colores por provincia', () => {
   });
 
   it('modo político: el color del slot de cada provincia; sin dueño, sin relleno', () => {
-    expect(POLITICAL_RGB).toHaveLength(PROVISIONAL_POLITICAL_PALETTE.colors.length);
+    expect(POLITICAL_RGB).toHaveLength(POLITICAL_PALETTE.colors.length);
     expect(hexToRgb('#d1ac01')).toEqual([0xd1, 0xac, 0x01]);
+    const last = POLITICAL_RGB.length - 1;
     expect(() => hexToRgb('rojo')).toThrow(/inválido/);
-    const slots = Uint8Array.from([NO_SLOT, 0, NO_SLOT, 13, 0]);
+    const slots = Uint8Array.from([NO_SLOT, 0, NO_SLOT, last, 0]);
     const rgba = provinceColors('political', provinces, slots);
     expect([...rgba.subarray(4, 8)]).toEqual([...(POLITICAL_RGB[0] ?? []), 255]);
     expect([...rgba.subarray(8, 12)]).toEqual([0, 0, 0, 0]);
-    expect([...rgba.subarray(12, 16)]).toEqual([...(POLITICAL_RGB[13] ?? []), 255]);
+    expect([...rgba.subarray(12, 16)]).toEqual([...(POLITICAL_RGB[last] ?? []), 255]);
     // Antes del primer año (sin slots) no hay relleno.
     expect([...provinceColors('political', provinces)].every((v) => v === 0)).toBe(true);
     // Un slot fuera de la paleta es un error de K, no un hueco silencioso.
-    expect(() => provinceColors('political', provinces, Uint8Array.from([0, 14, 0, 0, 0]))).toThrow(
-      /fuera de la paleta/,
-    );
+    expect(() =>
+      provinceColors('political', provinces, Uint8Array.from([0, last + 1, 0, 0, 0])),
+    ).toThrow(/fuera de la paleta/);
   });
 
   it('modo sin relleno: alfa 0 en todas (no hay relleno ni fronteras políticas)', () => {

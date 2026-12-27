@@ -1,6 +1,7 @@
 // Chequeo de la paleta de `ws health` sobre un mundo de grilla con dueños sintéticos (los de grilla
-// no forman polities solos): sin choques ni diferencias al rebobinar con la paleta provisoria, y el
+// no forman polities solos): sin choques ni diferencias al rebobinar con la paleta del Design System, y el
 // verificador SÍ cuenta choques cuando la paleta no alcanza (L-004).
+import { POLITICAL_PALETTE } from '@ws/ui/political';
 import { createGridWorld } from '@ws/worldgen';
 import { describe, expect, it } from 'vitest';
 import { PaletteCheck, paletteErrors, paletteMarkdown, summarizePalette } from './palette';
@@ -37,11 +38,11 @@ function run(check: PaletteCheck, years: number) {
 }
 
 describe('ws health · paleta política', () => {
-  it('con la paleta provisoria: 0 choques, rebobinar = adelante, cambios contados', () => {
+  it('con la paleta del Design System: 0 choques, rebobinar = adelante, cambios contados', () => {
     const check = new PaletteCheck(world, (id) => Math.imul(id, 2654435761) >>> 0, 50);
     const created = run(check, 600);
     const r = check.result();
-    expect(r.slots).toBe(14);
+    expect(r.slots).toBe(POLITICAL_PALETTE.colors.length);
     expect(r.polities).toBe(created);
     expect(r.clashPairYears).toBe(0);
     expect(r.rewindMismatches).toBe(0);
@@ -55,6 +56,7 @@ describe('ws health · paleta política', () => {
     // K = 2 y los dos colores chocan: toda frontera entre polities distintas es un choque.
     const check = new PaletteCheck(world, () => 0, 50, {
       colors: ['#000000', '#ffffff'],
+      over: { land: '#ffffff', opacity: 1 },
       thresholdDeltaE2000: 10,
       clashPairs: [[0, 1]],
     });

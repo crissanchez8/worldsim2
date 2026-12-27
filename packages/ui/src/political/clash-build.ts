@@ -32,6 +32,26 @@ export interface PairDistance {
   readonly byVision: Readonly<Record<Vision, number>>;
 }
 
+/** sRGB 0–1 → luz lineal y vuelta (IEC 61966-2-1). */
+const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const toGamma = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+
+/** Los colores como se ven en el atlas: sobre `land`, a `opacity`, mezclados en luz lineal. */
+export function blendOver(
+  colors: readonly string[],
+  over: { readonly land: string; readonly opacity: number },
+): string[] {
+  const channels = (hex: string) =>
+    [1, 3, 5].map((i) => toLinear(parseInt(hex.slice(i, i + 2), 16) / 255));
+  const land = channels(over.land);
+  return colors.map((hex) => {
+    const mixed = channels(hex).map((v, i) =>
+      Math.round(toGamma(v * over.opacity + (land[i] ?? 0) * (1 - over.opacity)) * 255),
+    );
+    return `#${mixed.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+  });
+}
+
 /** ΔE2000 de todos los pares (a < b), con el mínimo entre la visión normal y las 3 simuladas. */
 export function pairDistances(colors: readonly string[]): PairDistance[] {
   const de = differenceCiede2000();

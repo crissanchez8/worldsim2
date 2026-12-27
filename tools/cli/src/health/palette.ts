@@ -10,7 +10,7 @@ import {
   NO_SLOT,
   PoliticalColoring,
   type PoliticalPalette,
-  PROVISIONAL_POLITICAL_PALETTE,
+  POLITICAL_PALETTE,
 } from '@ws/ui/political';
 import { EdgeKind, type WorldStatic } from '@ws/worldgen';
 
@@ -70,7 +70,7 @@ export class PaletteCheck {
     world: WorldStatic,
     seedOf: (polity: number) => number,
     sample: number,
-    palette: PoliticalPalette = PROVISIONAL_POLITICAL_PALETTE,
+    palette: PoliticalPalette = POLITICAL_PALETTE,
   ) {
     const n = world.provinces.count;
     const g = world.graph;
@@ -282,7 +282,7 @@ export function paletteMarkdown(
   lines.push('');
   lines.push(
     s.clashPairYears === 0
-      ? `**Choques:** ✅ ningún par de polities vecinas por tierra con colores en choque, en ningún año de ninguna seed (K = ${s.slots}, paleta provisoria).`
+      ? `**Choques:** ✅ ningún par de polities vecinas por tierra con colores en choque, en ningún año de ninguna seed (K = ${s.slots}).`
       : `**Choques:** ❌ ${s.clashPairYears} pares vecinos en choque (sumados por año) en ${s.seedsWithClashes} seed(s).`,
   );
   lines.push('');

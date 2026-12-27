@@ -9,7 +9,6 @@ import {
   type WorldgenResult,
 } from '../worker/worldgen-client';
 import { type ColorMode, provinceColors } from './colors';
-import { LOOKS, lookPoliticalColors, type MapLook } from './looks';
 import { buildMapData } from './map-data';
 import { createRenderer, type Backend, type MapPick, MapView } from './map-view';
 import { type SettlementMarker, testMarkers } from './markers';
@@ -53,7 +52,6 @@ export class MapSession {
   private view: MapView | null = null;
   private world: WorldStatic | null = null;
   private colorMode: ColorMode;
-  private readonly look: MapLook;
   private markers: boolean;
   /** Slot político por provincia del último marco mostrado (relleno político). */
   private political: Uint8Array | undefined;
@@ -72,7 +70,6 @@ export class MapSession {
   ) {
     window.__map = this.report;
     this.colorMode = params.colors;
-    this.look = LOOKS[params.look];
     this.markers = params.markers;
     this.report.antialias = params.antialias;
     void this.run(container, params, callbacks, world).catch((error: unknown) => {
@@ -188,10 +185,7 @@ export class MapSession {
   setColorMode(mode: ColorMode): void {
     this.colorMode = mode;
     if (this.view && this.world) {
-      const rgba = provinceColors(mode, this.world.provinces, this.political);
-      this.view.setProvinceColors(
-        mode === 'political' ? lookPoliticalColors(rgba, this.look) : rgba,
-      );
+      this.view.setProvinceColors(provinceColors(mode, this.world.provinces, this.political));
     }
   }
 
@@ -222,9 +216,7 @@ export class MapSession {
     const world = this.world;
     if (!view || !world) return;
     if (this.colorMode === 'political') {
-      view.setProvinceColors(
-        lookPoliticalColors(provinceColors('political', world.provinces, political), this.look),
-      );
+      view.setProvinceColors(provinceColors('political', world.provinces, political));
     }
     if (!this.markers) return;
     const { centroidX, centroidY } = world.provinces;

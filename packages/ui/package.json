@@ -6,16 +6,21 @@
   "description": "Design System (desde P2)",
   "exports": {
     ".": "./src/index.ts",
-    "./political": "./src/political/index.ts"
+    "./political": "./src/political/index.ts",
+    "./tokens": "./src/tokens/index.ts",
+    "./tokens.css": "./src/tokens.css"
   },
   "scripts": {
+    "tokens": "tsx scripts/build-tokens.ts",
     "typecheck": "tsc --noEmit -p .",
     "lint": "eslint --max-warnings=0 .",
     "test": "vitest run"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "culori": "catalog:",
     "fast-check": "catalog:",
+    "tsx": "catalog:",
     "vitest": "catalog:"
   }
 }
