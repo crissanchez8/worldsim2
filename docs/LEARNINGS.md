@@ -64,6 +64,7 @@
 - **Causa raíz:** el oráculo del test era el mismo código bajo prueba (autorreferencia).
 - **Regla:** los tests de reglas de seguridad/determinismo usan **listas canónicas propias** (independientes de la config) + una aserción de igualdad exacta sobre la allowlist; y se valida cada test nuevo de este tipo con **una mutación manual** (aflojar la regla → el test debe fallar).
 - **Recurrencia (P0.9):** el test "orden de alta no importa" de los modificadores tampoco detectaba la mutación: el rango del stat acotaba los resultados y los topes aleatorios aplanaban las diferencias. Ampliación de la regla: el caso de prueba tiene que hacer **observable** la propiedad (sin acotar, sin operaciones que la oculten, permutaciones reales).
+- **Recurrencia (P2.4):** dos reglas del coloreo político tenían test y la mutación pasaba igual: otra regla corregía el error después (nacer sin mirar vecinos lo "arreglaba" la regla de expansión), o el mundo de prueba no tenía el caso (ningún cambio de color en 4000 años). La mutación se corre por regla y hay que mirar **qué** test falla: si no es el de esa regla, falta un caso.
 - **Cómo detectarlo antes:** si el test importa la lista que define qué está prohibido y solo itera sobre ella, sospechar.
 - **Promovido a CLAUDE.md:** no (si se repite, sí).
 
@@ -300,6 +301,26 @@
 - **Causa raíz:** dependencias de un efecto caro que no son estables entre idiomas.
 - **Regla:** los efectos con montaje caro (mundo, Workers, renderer) no dependen de `t` ni de `i18n` de `useTranslation`; si necesitan traducir, usan la instancia de la app (`ui/i18n.ts`). El E2E de la UI verifica que cambiar de idioma no regenera el mundo.
 - **Cómo detectarlo antes:** un efecto con limpieza costosa que lista `t` o `i18n` entre sus dependencias.
+- **Promovido a CLAUDE.md:** no.
+
+### L-026 · Una paleta optimizada hasta el umbral deja de cumplirlo al pasarla a hex
+- **Fecha / fase:** 2026-10-21 · P2
+- **Origen:** observación propia (P2.4)
+- **Contexto:** un optimizador buscaba K colores con ΔE2000 ≥ 10 (o 12) en visión normal y con las 3 simulaciones de daltonismo.
+- **Qué pasó:** el optimizador informaba 0 o 1 pares en choque y la matriz calculada desde los hex daba entre 5 y 9 (y 25–31 con el umbral en 12).
+- **Causa raíz:** el optimizador deja muchos pares clavados en el umbral, y medía colores sin cuantizar; al redondear a 8 bits por canal, varios caen por debajo.
+- **Regla:** los colores se optimizan y se validan sobre el **hex final**, con margen sobre el umbral; la matriz de choques versionada se recalcula en un test.
+- **Cómo detectarlo antes:** el mínimo informado es exactamente el umbral.
+- **Promovido a CLAUDE.md:** no.
+
+### L-027 · Importar una constante arrastra su módulo entero al chunk inicial
+- **Fecha / fase:** 2026-10-21 · P2
+- **Origen:** observación propia (P2.4)
+- **Contexto:** `map/colors.ts` usaba `NO_SLOT`, definida en el módulo del algoritmo de coloreo.
+- **Qué pasó:** el chunk de "Crear" pasó de 298 a 305 kB: el algoritmo completo viajaba en la primera carga, aunque solo se usa con el mundo abierto.
+- **Causa raíz:** `map/params.ts` (pantalla de entrada) importa `colors.ts`, y el empaquetador reparte módulos enteros entre chunks, no partes de un módulo.
+- **Regla:** las constantes que usa la pantalla de entrada viven en un módulo mínimo propio; después de sumar un import en `apps/web` se compara el tamaño de `index-*.js` con el anterior.
+- **Cómo detectarlo antes:** buscar en `dist/assets/index-*.js` un texto propio del módulo pesado.
 - **Promovido a CLAUDE.md:** no.
 
 ---

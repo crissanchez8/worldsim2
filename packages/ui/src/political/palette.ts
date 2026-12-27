@@ -16,9 +16,9 @@ export interface PoliticalPalette {
 }
 
 /**
- * PROVISORIA: ver el encabezado. K = 14, el mayor K para el que se encontró (en OKLCH con
- * L 0,52–0,88 y C 0,05–0,16, tonos repartidos en 3 luminosidades) una paleta SIN pares en choque
- * a ΔE00 ≥ 10 en las 4 visiones (mínimo 10,6 después de cuantizar a hex). Con la matriz identidad,
+ * PROVISORIA: ver el encabezado. K = 14: de los K probados (12, 14 y 16), el mayor con una paleta de
+ * tonos repartidos y SIN pares en choque a ΔE00 ≥ 10 en las 4 visiones (mínimo 10,6 ya cuantizada
+ * a hex). Con la matriz identidad,
  * la probabilidad de que dos reinos que se encuentran choquen es 1/K: en 16 mundos medianos, K = 14
  * dejó sin cambios al 92,6 % de las polities (K = 12: 91,1 %) y el grado máximo de una polity fue
  * 12 < K. Detalle y números: docs/phases/P02/paleta-politica.md.
