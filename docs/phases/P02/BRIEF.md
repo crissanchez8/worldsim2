@@ -121,73 +121,73 @@ En paralelo (opcional): el algoritmo de coloreo de P2.4 no depende de la direcci
 ```
 
 **P2.1 Investigación y anti-referencias**
-- [ ] **Moodboard** de referencias, analizadas (qué tomar y qué no de cada una):
+- [x] **Moodboard** de referencias, analizadas (qué tomar y qué no de cada una):
   - cartografía histórica: atlas grabados de los siglos XVIII y XIX, cartas náuticas, la
     cartografía suiza (Imhof, swisstopo) y la de National Geographic;
   - juegos: Paradox (EU, CK, Victoria), DF Legends, Civ VI, Humankind;
   - visualización editorial de datos (FT, NYT, The Economist, Our World in Data);
   - interfaces de instrumentos científicos.
-- [ ] **Δ derechos:** el repo es público, así que el moodboard **enlaza** las referencias y solo
+- [x] **Δ derechos:** el repo es público, así que el moodboard **enlaza** las referencias y solo
   embebe imágenes de dominio público o CC0 (mapas antiguos de bibliotecas públicas). Las capturas
   de juegos no se suben al repo.
-- [ ] **Anti-referencias "AI slop"** con ejemplos concretos (§15.5): gradientes violetas,
+- [x] **Anti-referencias "AI slop"** con ejemplos concretos (§15.5): gradientes violetas,
   glassmorphism por defecto, emojis como íconos, tarjetas SaaS, tipografía de siempre sin razón
   (Inter, Space Grotesk…), sombras difusas por todos lados, animación decorativa, "pergamino" de
   disfraz y "dashboard sci-fi" neón.
-- [ ] **Inventario de superficies** de la UI, de P1 y de las que agrega el plan hasta P11, con su
+- [x] **Inventario de superficies** de la UI, de P1 y de las que agrega el plan hasta P11, con su
   necesidad dominante:
   - densidad de datos (inspector, tablas);
   - lectura larga (ficha, crónica);
   - control en tiempo real (tiempo, modos de mapa);
   - lectura del mapa a distancia (atlas).
-- [ ] Salida: `docs/design/research.md`.
+- [x] Salida: `docs/design/research.md`.
 
 **P2.2 Tres direcciones de diseño** 🎨 (conceptos candidatos en D02-a)
 
 Cada dirección incluye:
-- [ ] **Concepto:** una frase, un párrafo y qué contesta a "¿qué es worldSim2?".
-- [ ] **Color:**
+- [x] **Concepto:** una frase, un párrafo y qué contesta a "¿qué es worldSim2?".
+- [x] **Color:**
   - paleta de UI;
   - **paleta política** de K colores, mutuamente distinguibles también bajo protanopia,
     deuteranopia y tritanopia simuladas;
   - rampas secuenciales y divergentes de los modos de mapa.
-- [ ] **Tipografía:** fuentes OFL para UI, lectura larga, números (cifras tabulares) y rótulos del
+- [x] **Tipografía:** fuentes OFL para UI, lectura larga, números (cifras tabulares) y rótulos del
   mapa, con muestra en es/en.
-- [ ] **Íconos y símbolos:** estilo de íconos y símbolos cartográficos (asentamiento por nivel,
+- [x] **Íconos y símbolos:** estilo de íconos y símbolos cartográficos (asentamiento por nivel,
   capital, batalla).
-- [ ] **Lenguaje del atlas:** relieve, fronteras, relleno, rótulos y decoración, con **qué es
+- [x] **Lenguaje del atlas:** relieve, fronteras, relleno, rótulos y decoración, con **qué es
   barato y qué es caro** en el mapa y en qué fase llegaría cada cosa (P2, P3.13 o P12).
-- [ ] **Movimiento:** principios, duraciones y curvas.
-- [ ] **Emblema:** cómo se ve el emblema procedural de una polity en esa dirección (escudo,
+- [x] **Movimiento:** principios, duraciones y curvas.
+- [x] **Emblema:** cómo se ve el emblema procedural de una polity en esa dirección (escudo,
   insignia o bandera).
-- [ ] **Maquetas** sobre renders reales, con datos reales de una corrida (nombres, eventos, porqué):
+- [x] **Maquetas** sobre renders reales, con datos reales de una corrida (nombres, eventos, porqué):
   - vista en vivo a pantalla completa;
   - ficha de enciclopedia;
   - recorte del atlas;
   - inspector con el "por qué".
-- [ ] **Δ renders reales por dirección:** un parámetro de desarrollo `?look=<dirección>` en el
+- [x] **Δ renders reales por dirección:** un parámetro de desarrollo `?look=<dirección>` en el
   mapa (`apps/web/src/map`) cambia colores, paleta política, fronteras y opacidades, y las capturas
   salen con `measure-map.mjs --shot` sobre el build. Lo que el shader todavía no hace (hachures,
   bandas de frontera, rótulos) se superpone en la maqueta, marcado como aproximación.
-- [ ] **Δ dónde se ven:** las maquetas son HTML con las fuentes reales, en un workspace
+- [x] **Δ dónde se ven:** las maquetas son HTML con las fuentes reales, en un workspace
   `tools/design`. Se publican en el preview del PR (`/tools/design/`) y quedan como PNG en
   `docs/phases/P02/img/`.
-- [ ] **Antes de mostrártelas:** crítica anti-slop de cada una con `impeccable`.
-- [ ] **Presentación lado a lado** con pros y contras, mi recomendación y qué no recomiendo.
+- [x] **Antes de mostrártelas:** crítica anti-slop de cada una con `impeccable`.
+- [x] **Presentación lado a lado** con pros y contras, mi recomendación y qué no recomiendo.
 
 **P2.3 Elección** 🔶
-- [ ] Elegís una dirección o una mezcla explícita (qué se toma de cada una); se registra en
+- [x] Elegís una dirección o una mezcla explícita (qué se toma de cada una); se registra en
   `decisions.md`.
-- [ ] **Nombre (Q5):** 5–8 candidatos que encajen con la dirección, con la disponibilidad
+- [x] **Nombre (Q5):** 5–8 candidatos que encajen con la dirección, con la disponibilidad
   verificada (repo en GitHub, subdominio `*.pages.dev`, búsqueda de marcas obvias). Elegís uno, o
   seguimos con `worldSim2`. Cómo y cuándo se aplica: D02-h.
 
 **P2.4 Tokens** (`packages/ui/src/tokens/`, fuente única en TS; D02-d)
-- [ ] **Color:**
+- [x] **Color:**
   - neutros, acentos y semánticos (éxito, alerta, error, info);
   - estados (hover, foco, activo, deshabilitado, seleccionado);
   - colores del mapa: agua por profundidad, tierra, ríos, fronteras, selección y marcadores.
-- [ ] **Paleta política** (D02-f):
+- [x] **Paleta política** (D02-f):
   - K colores del DS con matriz de conflictos: dos colores "chocan" si su ΔE2000 queda bajo el
     umbral en la visión normal o en alguna de las 3 simuladas;
   - asignación por **coloreo del grafo de polities vecinas**: cada polity recibe al nacer un slot
@@ -198,37 +198,37 @@ Cada dirección incluye:
     al rebobinar, con un archivo o con un link;
   - **test sobre 30 mundos** medianos (con `ws health`): 0 pares de vecinos con colores en
     choque en ningún año, y se reportan los cambios de color por polity.
-- [ ] **Rampas de modos de mapa:**
+- [x] **Rampas de modos de mapa:**
   - 2 secuenciales, 1 divergente y 1 categórica (para los biomas, que hoy son provisorios);
   - test de luminosidad monótona y de distinguibilidad bajo las 3 simulaciones.
-- [ ] **Tipografía:**
+- [x] **Tipografía:**
   - escala, pesos, interlineados y cifras tabulares;
   - jerarquía de rótulos del mapa por zoom (reino, provincia, ciudad, mar, cordillera), como
     tokens para P3.13.
-- [ ] **Espacio y forma:** espaciado, radios, elevación, z-index y grosor de fronteras por zoom
+- [x] **Espacio y forma:** espaciado, radios, elevación, z-index y grosor de fronteras por zoom
   (política y provincia).
-- [ ] **Movimiento:** duraciones y curvas, con `prefers-reduced-motion`.
-- [ ] **Validación AA programática:**
+- [x] **Movimiento:** duraciones y curvas, con `prefers-reduced-motion`.
+- [x] **Validación AA programática:**
   - tabla de todos los pares de texto permitidos (≥ 4,5:1; ≥ 3:1 para texto grande) y no-texto
     (bordes de controles, foco y marcadores, ≥ 3:1);
   - el test se valida con una mutación (L-004);
   - la tabla va documentada en el DS.
-- [ ] **Δ generación:** `tokens.css` (custom properties) se genera desde los tokens en TS y se
+- [x] **Δ generación:** `tokens.css` (custom properties) se genera desde los tokens en TS y se
   versiona. Un test verifica que el archivo versionado coincide con lo generado, y el mapa lee los
   mismos tokens como números.
-- [ ] **Δ guardia:** un test que falla si aparece un color literal en el CSS o el TS de `apps/web`
+- [x] **Δ guardia:** un test que falla si aparece un color literal en el CSS o el TS de `apps/web`
   fuera de los tokens.
 
 **P2.5 Componentes base (`packages/ui`)**
 Solo lo que usa la rebanada o una fase cercana del plan (D02-g); cada componente con sus estados
 (hover, foco visible, activo, deshabilitado, cargando, error).
-- [ ] **Primitivos:** Button, IconButton, ToggleGroup y RadioGroup (velocidades, modos), Slider,
+- [x] **Primitivos:** Button, IconButton, ToggleGroup y RadioGroup (velocidades, modos), Slider,
   Select, Tabs, Tooltip, Popover, Dialog, Panel (inspector), Badge, Kbd, Toast ("Guardado hasta…"),
   Skeleton, EmptyState, ErrorState, Breadcrumb, Field (rótulo, ayuda y error) y Progress.
-- [ ] **Datos:** Table (ordenable, sobre la lista virtualizada actual), StatBlock y Facts (el patrón
+- [x] **Datos:** Table (ordenable, sobre la lista virtualizada actual), StatBlock y Facts (el patrón
   de `entity/Facts.tsx`, sin separadores en el JSX), **ModifierBreakdown** (el porqué: base +
   innovaciones + modificadores, con su fuente), Legend y Sparkline.
-- [ ] **Dominio:**
+- [x] **Dominio:**
   - TimeControls y Timeline (bandas de eras, marcadores, cabeza y franja simulada por delante);
   - EventTickerItem;
   - EntityLink, con tarjeta al pasar el mouse que lee del registro de entidades;
@@ -236,25 +236,25 @@ Solo lo que usa la rebanada o una fase cercana del plan (D02-g); cada componente
   - MapModeSwitcher;
   - **Emblem v1** para polities: heráldica procedural determinista por `colorSeed`, con la forma
     de la dirección elegida. Las casas lo usan en P7.
-- [ ] **Solo especificados** en el DS (anatomía, tokens, estados; sin código): GenealogyNode (P7,
+- [x] **Solo especificados** en el DS (anatomía, tokens, estados; sin código): GenealogyNode (P7,
   P11), MiniMap (P11) y SearchField (P11).
-- [ ] **Arquitectura:**
+- [x] **Arquitectura:**
   - `packages/ui` recibe datos derivados por props y no importa el motor;
   - textos solo por props o claves i18n, nunca sueltos;
   - los primitivos accesibles se arman sobre la librería de D02-c.
-- [ ] **Δ peso:** se mide lo que suma cada pieza a "Crear" (presupuesto en §8).
+- [x] **Δ peso:** se mide lo que suma cada pieza a "Crear" (presupuesto en §8).
 
 **P2.6 Gráficos**
-- [ ] Wrappers sobre uPlot (línea, área apilada y barras) con los tokens del DS.
-- [ ] Reglas de visualización con la skill `dataviz` (títulos que dicen algo, etiquetas directas,
+- [x] Wrappers sobre uPlot (línea, área apilada y barras) con los tokens del DS.
+- [x] Reglas de visualización con la skill `dataviz` (títulos que dicen algo, etiquetas directas,
   ejes con unidad, tooltips, sin chartjunk).
-- [ ] Los 3 gráficos del resumen migrados.
+- [x] Los 3 gráficos del resumen migrados.
 
 **P2.7 Íconos y símbolos**
-- [ ] **Set base:** los íconos que se usan, copiados como SVG a `packages/ui/icons`, sin
+- [x] **Set base:** los íconos que se usan, copiados como SVG a `packages/ui/icons`, sin
   dependencia en runtime. Salen de un set libre (Lucide ISC, Phosphor MIT o Tabler MIT, según la
   dirección), se ajustan al estilo y se acredita la licencia.
-- [ ] **Símbolos propios del mapa:**
+- [x] **Símbolos propios del mapa:**
   - asentamiento por nivel, capital, templo, puerto, ruina y maravilla;
   - batalla, sitio, ejército, flota y epidemia.
 
@@ -262,10 +262,10 @@ Solo lo que usa la rebanada o una fase cercana del plan (D02-g); cada componente
   asentamiento y batalla (P2.11); los demás, en la fase de su sistema.
 
 **P2.8 Layout shell**
-- [ ] Vista en vivo (§13.2) y páginas del resumen y la ficha, con la estructura de D57, en
+- [x] Vista en vivo (§13.2) y páginas del resumen y la ficha, con la estructura de D57, en
   escritorio de 1280 a 2560 px.
-- [ ] Paneles que se pliegan sin tapar el mapa.
-- [ ] **Mapa de atajos:**
+- [x] Paneles que se pliegan sin tapar el mapa.
+- [x] **Mapa de atajos:**
   - los de P1 (espacio, ←/→, 1–4, Esc);
   - `?` abre la ayuda de atajos;
   - atajos para los modos de mapa.
@@ -273,15 +273,15 @@ Solo lo que usa la rebanada o una fase cercana del plan (D02-g); cada componente
   Nada choca con los atajos de los lectores de pantalla.
 
 **P2.9 Galería de componentes** 🎨 (D02-e)
-- [ ] Cada componente × cada estado, más 2 composiciones completas (inspector con porqué y barra
+- [x] Cada componente × cada estado, más 2 composiciones completas (inspector con porqué y barra
   de tiempo).
-- [ ] Navegable por teclado.
-- [ ] **Δ axe en el CI:** Playwright + `@axe-core/playwright` recorre cada historia en Chromium,
+- [x] Navegable por teclado.
+- [x] **Δ axe en el CI:** Playwright + `@axe-core/playwright` recorre cada historia en Chromium,
   con 0 violaciones.
-- [ ] Desplegada en el preview (`/tools/gallery/`).
+- [x] Desplegada en el preview (`/tools/gallery/`).
 
 **P2.10 Documentación**
-- [ ] `docs/design-system.md`:
+- [x] `docs/design-system.md`:
   - concepto y principios;
   - tokens y reglas de uso;
   - **guía cartográfica:** paleta política, rampas, fronteras, símbolos y jerarquía de rótulos;
@@ -289,23 +289,23 @@ Solo lo que usa la rebanada o una fase cercana del plan (D02-g); cada componente
   - reglas de accesibilidad, con la tabla AA;
   - **checklist anti-slop**;
   - cómo agregar un componente.
-- [ ] Al cerrar, `docs/design/research.md` queda enlazado desde el DS.
+- [x] Al cerrar, `docs/design/research.md` queda enlazado desde el DS.
 
 **P2.11 Re-vestir la rebanada**
-- [ ] Todas las pantallas de P1 migradas a `packages/ui`, con paridad funcional. `base.css`
+- [x] Todas las pantallas de P1 migradas a `packages/ui`, con paridad funcional. `base.css`
   desaparece o queda reducido a los tokens y al reset.
-- [ ] **Mapa:**
+- [x] **Mapa:**
   - colores de los tokens (agua, tierra, ríos, fronteras y selección);
   - paleta política con coloreo de grafo en lugar de `colorFromSeed`;
   - grosores de frontera por zoom;
   - asentamientos y batallas con los símbolos del DS (sprites instanciados), si su costo medido
     entra en el presupuesto. Si no, en P3.13.
-- [ ] **Microcopy** revisado con la guía de voz. Si cambia un nombre accesible, se cambia el E2E
+- [x] **Microcopy** revisado con la guía de voz. Si cambia un nombre accesible, se cambia el E2E
   en el mismo commit.
-- [ ] La ficha vuelve a las dos columnas del wireframe aprobado (pregunta 4).
-- [ ] **Δ axe en el E2E de la web:** crear, vivo, resumen y ficha sin violaciones serias ni
+- [x] La ficha vuelve a las dos columnas del wireframe aprobado (pregunta 4).
+- [x] **Δ axe en el E2E de la web:** crear, vivo, resumen y ficha sin violaciones serias ni
   críticas (el canvas del mapa queda excluido).
-- [ ] **Mediciones:** `measure-live.mjs chrome` antes y después; el bench del motor no cambia.
+- [x] **Mediciones:** `measure-live.mjs chrome` antes y después; el bench del motor no cambia.
 
 **P2.12 Cierre (Δ explícita)**
 - [ ] QA gate con evidencia, auditoría `impeccable` y checklist anti-slop marcada.

@@ -404,6 +404,16 @@
 - **Cómo detectarlo antes:** cambia algo que la tarea no tocó (acá, el tiempo de worldgen).
 - **Promovido a CLAUDE.md:** no.
 
+### L-035 · Antes de cerrar una pantalla: zoom al 200 %, sin mouse y leyendo cada dato
+- **Fecha / fase:** 2026-12-28 · P2
+- **Origen:** observación propia (auditoría de P2.12)
+- **Contexto:** la app re-vestida tenía axe en 0, el E2E en verde y dos checkpoints aprobados.
+- **Qué pasó:** con el zoom del navegador al 200 % se cortaban el inspector, los gráficos y "Importar"; no se podía acercar el mapa con teclado; una ficha decía "Muerte: vive" y un rey figuraba como heredero de su propio estado.
+- **Causa raíz:** las capturas se revisaron solo a 1280, 1440 y 2560 px y mirando el aspecto. axe no prueba el zoom, ni si falta un atajo, ni si el dato tiene sentido.
+- **Regla:** cada pantalla nueva se prueba a 640 × 400 px (1280 × 800 al 200 %), se recorre sin mouse y se lee fila por fila preguntando "¿esto puede ser cierto?".
+- **Cómo detectarlo antes:** `fitsAt200` en el E2E, que ahora corre en crear, vivo, resumen y ficha.
+- **Promovido a CLAUDE.md:** no (está en la checklist de `design-system.md` §10).
+
 ---
 
 ## Herencia del proyecto anterior (`human-history-simulator`)

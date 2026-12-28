@@ -27,7 +27,32 @@ Trabajás como ingeniero principal y diseñador de producto con **Cristian** (Pr
 5. `docs/DEVELOPMENT_PLAN.md`: §12 (planeta), §16 · P3, Apéndice A
 6. `docs/phases/P02/REPORT.md`
 7. `docs/model.md` (mundo físico y provincias)
-8. `docs/design-system.md` (tokens cartográficos)
+8. `docs/design-system.md`: §5 (guía cartográfica), §9 (voz) y §10 (checklist)
+
+## Estado de partida (lo que dejó P2)
+- **Motor sin cambios:** 0.1.3, worldgen mediano en 3,7 s (M1 Pro) contra un límite de 20 s. Hay
+  margen para la erosión, pero es lo primero que se mide.
+- **Design System:** `packages/ui` (tokens, componentes, gráficos, íconos, estructura) y su galería
+  (`pnpm --filter @ws/gallery dev`). Toda pantalla nueva, como la génesis o los presets de "Crear",
+  se arma con esas piezas. "Crear" no baja Base UI ni el mapa: 299 kB de JS sobre un límite de 340.
+- **Mapa** (`apps/web/src/map`): un solo aspecto, con los colores desde `@ws/ui/tokens`; un test
+  prohíbe colores literales en la app.
+- **Ya listo para P3.13:**
+  - `MAP_LABEL`: estilos y prioridad de los rótulos (estado, mar, capital, cordillera, ciudad,
+    provincia) por nivel de zoom;
+  - `BIOME_COLOR`: 9 biomas. Al pasar a unas 14 clases hay que sumar colores que pasen los tests de
+    daltonismo;
+  - `RAMP`: rampas para relieve, fertilidad y otros modos de mapa.
+- **Lo que se ve mal y es de esta fase:**
+  - fronteras y costas escalonadas de lejos, porque siguen la grilla;
+  - ríos en diagonales rectas, con tramos que cruzan medio continente;
+  - provincias sin nombre: "provincia 128". P3.10 trae nombres provisorios; al sumarlos, revisá
+    `live.entity.province` y `live.entity.fallback.province` en los textos.
+- **Sin explicar desde P1:** en Safari, recargar un mundo mediano tardó 19 s de worldgen contra 3,6 s
+  en frío. Se re-mide acá.
+- **Pruebas que tienen que seguir verdes:** el E2E de la web (axe, zoom al 200 %, mismo hash) y la
+  galería. El color político depende del grafo de provincias: después de P3.10, `ws health
+  --seeds 30` tiene que seguir en 0 choques.
 
 ## Objetivo de la fase
 Un planeta creíble por **procesos físicos** —tectónica, erosión, clima con vientos y sombra de
@@ -79,6 +104,10 @@ Es la base de la que dependen recursos, movimiento, cultura y fronteras.
   línea, "gusanos" de tierra cruzando el océano, demasiados lagos chicos. Revisá contra esa lista.
 - **Validá el clima contra mapas reales de precipitación** (patrones, no valores exactos).
 - **La erosión es cara:** medila temprano, no al final.
+- **Una medición de "antes" sirve si se toma en las mismas condiciones** (L-034): guardá el build o el
+  commit de partida y medí los dos seguidos, sin nada más corriendo.
+- **Antes de cada checkpoint visual** (L-032, L-035): mirá las capturas vos, probá al 200 % de zoom y
+  sin mouse, y leé los datos.
 - **El worldgen corre en su propio worker** y debe seguir siendo determinista (mismo lint que el
   motor).
 - **El cambio de costas en el tiempo** afecta el grafo de provincias: definí las provincias sobre
@@ -110,7 +139,8 @@ Es la base de la que dependen recursos, movimiento, cultura y fronteras.
    - seguí con lo que no depende de esa decisión;
    - registrala en `docs/decisions.md`.
 5. **Checkpoints 🎨.** Toda superficie de UI nueva importante se muestra como maqueta antes de
-   cablearla.
+   cablearla. En toda la UI se usan `ui-ux-pro-max`, `frontend-design` e `impeccable` (D70); manda el
+   Design System.
 6. **LEARNINGS.** Cada problema, retrabajo, corrección de Cristian o fricción de proceso va como
    entrada en `docs/LEARNINGS.md` (formato del archivo).
 7. **Fin de cada sesión.** Actualizá `docs/STATUS.md` (handoff: qué se hizo, dónde quedó, próximo

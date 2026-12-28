@@ -7,9 +7,9 @@
 |---|---|
 | **Última actualización** | 2026-12-28 |
 | **Fase actual** | P2 — Dirección de diseño y Design System |
-| **Estado** | 🟢 P2 en curso · dirección elegida: **C · Atlas suizo** (D68) · P2.1–P2.9 y P2.11 hechas · 🎨 checkpoint 3 presentado |
-| **Próximo paso** | Aprobación de Cristian del 🎨 checkpoint 3 (recorrido de la app en Chrome, Firefox y Safari) → P2.10 (voz, cómo agregar un componente) → P2.12 (REPORT y cierre) |
-| **Bloqueos** | Espera la aprobación del checkpoint 3 |
+| **Estado** | 🧪 P2 en QA · P2.1–P2.11 hechas, checkpoints 🎨 1, 2 y 3 aprobados · [REPORT](phases/P02/REPORT.md) escrito · espera el OK de cierre |
+| **Próximo paso** | OK de cierre de Cristian (incluye D74, la voz) → registrarlo en `decisions.md` → su revisión y merge del PR #3 → P3 con `docs/prompts/P03-planeta.md` en una sesión nueva |
+| **Bloqueos** | Espera el OK de cierre de P2 |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0 y P1 mergeadas (PR #1 y #2) · rama `phase/p02-diseno` · producción en https://worldsim2.pages.dev |
 
 ## Fases
@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | P0 Fundaciones de arquitectura | ✅ cerrada | [BRIEF](phases/P00/BRIEF.md) | [REPORT](phases/P00/REPORT.md) | 2026-10-16 |
 | P1 Rebanada vertical | ✅ cerrada | [BRIEF](phases/P01/BRIEF.md) | [REPORT](phases/P01/REPORT.md) | 2026-10-19 |
-| P2 Dirección de diseño y DS | 🟢 | [BRIEF](phases/P02/BRIEF.md) | — | — |
+| P2 Dirección de diseño y DS | 🧪 | [BRIEF](phases/P02/BRIEF.md) | [REPORT](phases/P02/REPORT.md) | — |
 | P3 El planeta físico | ⚪ | — | — | — |
 | P4 Gente y sustento | ⚪ | — | — | — |
 | P5 Conocimiento | ⚪ | — | — | — |
@@ -34,6 +34,16 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2026-12-28 (sesión P2-1, P2.10 hecha y P2.12 lista para el OK):**
+  - Cristian aprobó el 🎨 checkpoint 3;
+  - **`docs/design-system.md` v1.0:** voz es/en (D74: voseo e inglés de Estados Unidos), tabla AA y cómo agregar un componente;
+  - **auditoría** con `impeccable`, `ui-ux-pro-max` y `frontend-design`: 8 problemas encontrados y corregidos (tabla en el REPORT §6). Los que más se notan: la app se puede usar con el zoom del navegador al 200 %, el mapa se acerca con + y −, y un gobernante ya no figura como heredero de sí mismo;
+  - **QA:** `pnpm check` en verde (684 tests), E2E 11 de 11 en Chromium y Firefox, galería 25 de 25, bench sin regresiones, salud de 30 semillas igual a la línea base;
+  - **hallazgo del motor, sin tocar:** hay el doble de finales de hambruna que de comienzos, porque los dos eventos usan umbrales de importancia distintos (P4);
+  - **sin verificar:** Safari;
+  - LEARNINGS L-035;
+  - la rama `claude/p02-paleta-politica-504a22` sigue con un commit de docs sin integrar (044f2f7): espera el OK de Cristian.
+
 - **2026-12-28 (sesión P2-1, P2.11 hecha):**
   - **toda la app usa el Design System:** crear, vista en vivo, inspector, resumen y ficha en dos columnas; `base.css` y los looks de prueba del mapa se borraron;
   - **mapa:** un solo aspecto (suizo) desde los tokens, frontera por zoom, y capitales, asentamientos y batallas con los símbolos del DS;
