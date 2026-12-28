@@ -1,9 +1,9 @@
 # Design System de worldSim2
 
-> Versión 0.3 (P2.11): concepto, tokens, guía cartográfica, reglas y componentes, aplicados en la app. La voz se suma en
-> P2.10. **Verlo funcionando:** la galería, `pnpm --filter @ws/gallery dev` o `/tools/gallery/` en el
-> preview. **Fuente de verdad de los valores:** `packages/ui/src/tokens/*.ts`;
-> este documento explica cuándo usar cada cosa.
+> Versión 1.0 (P2.10). **Verlo funcionando:** la galería, `pnpm --filter @ws/gallery dev` o
+> `/tools/gallery/` en el preview. **Fuente de verdad de los valores:** `packages/ui/src/tokens/*.ts`;
+> este documento explica cuándo usar cada cosa. **De dónde sale:** [`design/research.md`](design/research.md)
+> (referencias y anti-referencias) y [`PRODUCT.md`](PRODUCT.md) (para quién es).
 
 ## 1. Concepto: Atlas suizo (D68)
 worldSim2 es una **obra de consulta**: un atlas escolar suizo con un anuario editorial al lado. El
@@ -35,6 +35,20 @@ mapa pone el color; la interfaz es blanca, tipográfica y precisa.
 
 **Contraste.** `CONTRAST_PAIRS` lista todos los pares permitidos (texto ≥ 4,5:1; bordes y foco
 ≥ 3:1) y cada uno tiene su test. Un par que no está en la lista no se usa: primero se agrega.
+
+| Color | Sobre (contraste) |
+|---|---|
+| `ink` | `surface` 16,5 · `surfaceSunken` 14,8 · `accentSubtle` 14,4 · `surfaceHover` 13,7 · `surfaceActive` 12,2 |
+| `inkSecondary` | `surface` 8,9 · `surfaceSunken` 8,0 · `surfaceHover` 7,4 |
+| `inkMuted` | `surface` 6,2 · `surfaceSunken` 5,6 · `accentSubtle` 5,4 · `surfaceHover` 5,1 |
+| `onInk` (botón primario) | `ink` 16,5 · `inkHover` 11,2 |
+| `accent` | `surface` 5,7 · `surfaceSunken` 5,2 · `accentSubtle` 5,0 |
+| `onAccent` | `accent` 5,7 |
+| `success` · `warning` | `surface` 6,5 · 6,8; sobre su fondo tenue, 5,7 · 6,1 |
+| `error` · `info` | `surface` 7,6 · 7,1; sobre su fondo tenue, 6,7 · 6,2 |
+| No textual (≥ 3:1) | `controlBorder` 3,9 en `surface` y 3,5 en `surfaceSunken` · `focus` 16,5 y 14,8 · marca de lo actual en `surfaceHover` 4,8 |
+
+La tabla viva, calculada de los tokens, está en la galería (página "Color").
 
 ## 4. Tipografía
 | Estilo | Fuente | Tamaño / línea (px) | Uso |
@@ -90,6 +104,11 @@ Comunica un cambio de estado o no existe. Entrar 160 ms, salir 110 ms, mapa 200 
 - El color nunca es la única señal: los semánticos llevan ícono y texto; las series de un gráfico,
   leyenda, lectura con el cursor y vista de tabla; los modos de mapa, leyenda.
 - Lo que aparece al pasar el mouse también aparece con el foco y se cierra con Escape.
+- Todo lo del mapa se puede hacer con teclado: mover, girar y acercar. Seleccionar, desde los eventos,
+  las listas del resumen y los enlaces.
+- Con el zoom del navegador al 200 % (1.4.4) nada se corta ni se encima: por debajo de 1000 px los
+  bloques van uno debajo del otro y la página se desplaza. No es una versión para teléfono. El E2E lo
+  verifica en crear, vivo, resumen y ficha.
 
 ## 8. Componentes
 Se importan de `@ws/ui/components`, `/charts`, `/icons` y `/layout`. Reciben datos ya formateados y
@@ -118,14 +137,88 @@ ninguno; lo que trae Base UI va en su propio archivo (L-033).
 **Teclado de la vista en vivo:** espacio (pausa), 1–4 (velocidad), M (modo de mapa), ←/→ (100 años;
 con ⇧, 1.000), `[` (plegar el riel), Esc (cerrar la ficha), `?` (ayuda). Con un diálogo abierto, Esc
 cierra solo el diálogo. Los de una sola tecla se apagan en la ayuda (WCAG 2.1.4). En las
-páginas no corren: ahí el teclado es del navegador. La cámara usa W, A, S, D, Q y E.
+páginas no corren: ahí el teclado es del navegador. La cámara usa W, A, S, D (mover), Q y E (girar), + y − (zoom).
 
 **Solo especificados** (sin código hasta su fase, D64):
 - `GenealogyNode` (P7, P11): emblema, nombre y años; filete fuerte en la línea que reinó.
 - `MiniMap` (P11): el mapa del atlas a 240 × 120, sin rótulos, con el recuadro de la vista en tinta.
 - `SearchField` (P11): `TextField` con resultados agrupados por tipo; flechas y Enter.
 
-## 9. Checklist anti-slop
+### Agregar un componente
+1. **¿Hace falta?** Buscá en la tabla de arriba y en la galería. Un componente nuevo necesita datos
+   reales del motor con qué probarlo (D64); si es una variante, va como prop del que ya existe.
+2. **Nativo primero** (D73). Base UI solo si flota o si el teclado es difícil.
+3. **Archivos** en `packages/ui/src/components/`: `Nombre.tsx` + `Nombre.module.css`, exportado en
+   `index.ts`. Si trae Base UI, en su propio archivo (L-033). Los cálculos van aparte, en un
+   `nombre-model.ts` con tests.
+4. **Props:** datos ya formateados y todos los textos. Sin motor, sin i18n, sin texto suelto.
+5. **Estilo:** solo tokens. Si falta un valor, se agrega en `tokens/*.ts` con su test y se corre
+   `pnpm --filter @ws/ui tokens`. Un par de colores nuevo entra en `CONTRAST_PAIRS`.
+6. **Galería:** una historia por estado en `tools/gallery/src/stories/`: normal, vacío, cargando,
+   error, deshabilitado y texto largo, los que apliquen. axe recorre la página sola.
+7. **Teclado:** si se opera, sumá su prueba en `tools/gallery/tests/gallery.spec.ts`.
+8. **Verificación:** `pnpm check`, el E2E de la galería y una mirada a 1280, 1440 y 2560 px.
+9. **Documentación:** una fila en la tabla de §8, con cuándo **no** usarlo.
+
+## 9. Voz y textos
+La voz es la de un buen atlas: sobria, precisa y curiosa. Da el dato, la causa y la fecha; no
+dramatiza ni felicita. Los textos viven en `packages/i18n/src/locales/{es,en}.ts`.
+
+**Tono y persona (D74)**
+- **Español:** rioplatense con voseo ("Elegí un planeta", "podés mirarla"). Nunca "tú" ni "usted".
+- **Inglés:** ortografía de Estados Unidos ("color", "plow"), con "you" cuando haga falta.
+- La app habla en primera persona solo si algo falla de su lado ("No encontramos el mundo…").
+- De un personaje no se supone el género: "Hereda: Oju", no "Heredero de: Oju"; en inglés, "Heir to".
+
+**Cómo se escribe cada cosa**
+| Qué | Regla | Sí | No |
+|---|---|---|---|
+| Botón | Verbo que dice qué va a pasar | "Generar mundo", "Sí, borrar" | "Aceptar", "OK" |
+| Título de gráfico | La conclusión, con el dato | "Quedan 73 estados; llegó a haber 112, en 1511 a.C." | "Estados en el tiempo" |
+| Evento | Presente, sujeto primero, sin adjetivos | "Ichoha y Moja combaten en la provincia 128" | "¡Épica batalla!" |
+| Error | Qué falló + la causa; si se puede, qué hacer | "No se pudo copiar. Seleccioná el link y copialo a mano." | "Ups, algo salió mal" |
+| Vacío | Qué falta + cómo llenarlo | "Todavía no hay mundos guardados. Guardá uno desde la vista en vivo…" | "Sin datos" |
+| Dato que no aplica | Se cambia la fila, no se rellena | "Edad: 16 años" | "Muerte: vive" |
+| Ayuda de un campo | Una oración, debajo del campo | "La misma semilla genera siempre el mismo mundo." | Texto dentro del campo |
+
+**Mayúsculas:** solo la inicial de la oración o del rótulo y los nombres propios. En inglés también
+("Saved worlds", no "Saved Worlds").
+
+**Puntuación:** las oraciones completas llevan punto; los rótulos, botones y títulos, no. Sin
+exclamaciones, sin emojis y sin rayas largas.
+
+**Números, fechas y unidades**
+| Qué | Español | Inglés | Con |
+|---|---|---|---|
+| Año | 12.000 a.C. · 1900 d.C. | 12,000 BC · 1900 AD | `formatYear`; no hay año 0 |
+| Cantidad | 26.396.097 | 26,396,097 | `formatNumber` |
+| Cantidad en un gráfico | 420,7 M | 420.7M | `formatCompact` |
+| Porcentaje | 6,3 % | 6.3% | Espacio duro en español |
+
+- Toda cifra lleva unidad: en el valor, en el rótulo de la columna o en el subtítulo del gráfico.
+- El número no se separa de su era ni de su %: `\u00a0` en la plantilla.
+- Singular y plural con las claves `_one` y `_other` de i18next: `count` elige la forma y `total` es
+  el número ya formateado. "Queda un solo estado", no "Quedan 1 estados".
+
+**Una palabra por cosa**
+| Español | Inglés | No |
+|---|---|---|
+| mundo | world | partida, mapa |
+| semilla | seed | código |
+| estado | state | reino, imperio, polity |
+| asentamiento | settlement | ciudad (es un nivel) |
+| personaje | character | persona, héroe |
+| ficha | card | perfil, detalle |
+| huella | fingerprint | hash |
+| historia | history | partida, log |
+| motor | engine | versión de la app |
+
+**Al sumar un texto:** la clave va en `es` y en `en` en el mismo commit (el tipo lo exige). Las
+entidades sin nombre llevan artículo dentro de una oración ("en la provincia 128") y no en una tabla
+("provincia 128"). Leelo en la pantalla más angosta: en la lista de eventos entran unos 40
+caracteres.
+
+## 10. Checklist anti-slop
 Se marca en cada pantalla nueva y en el REPORT de la fase.
 - [ ] Ningún gradiente que no sea una rampa de datos
 - [ ] Ningún panel translúcido ni desenfoque sobre el mapa
@@ -137,6 +230,7 @@ Se marca en cada pantalla nueva y en el REPORT de la fase.
 - [ ] Sombra solo en lo que flota (popover, diálogo)
 - [ ] Cada gráfico titula con su conclusión, verificada contra los datos
 - [ ] Datos reales del motor, con unidad; nada inventado
+- [ ] Al 200 % de zoom nada se corta; todo se puede hacer sin mouse; cada dato leído tiene sentido (L-035)
 - [ ] Revisada con `ui-ux-pro-max`, `frontend-design` e `impeccable` (D70)
 
 Detalle de las anti-referencias: [`design/research.md`](design/research.md) §4.

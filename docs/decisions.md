@@ -79,6 +79,7 @@
 | D71 | 2026-12-27 | Merge de la rama `claude/p02-paleta-politica-504a22` en `phase/p02-diseno` | OK de Cristian; D63 con sus precisiones en `docs/phases/P02/paleta-politica.md` | P2 |
 | D72 | 2026-12-27 | Paleta política final: **K = 12**, choque = ΔE00 < 7 medido sobre el color **ya mezclado con la tierra** (75% de opacidad de lejos, luz lineal), en visión normal y las 3 simuladas; 0 pares en choque (mínimo 7,7) | Precisa D63: medida así, la provisoria (K = 14) daba 5,1 y la de las maquetas 1,1. Decisión técnica de Claude, a la vista en el checkpoint 🎨 2 | P2 |
 | D73 | 2026-12-28 | Compuerta de D60 aplicada: radios, deslizador y campo de texto pasan a controles **nativos**; Base UI queda para lo que flota, select, pestañas, toast y progreso | Con Base UI en todo, "Crear" sumaba 76 kB de JS (≈ 375, sobre el límite de 340); con nativos suma 22 (≈ 320, estimado: se confirma al re-vestir). Mismo teclado y 0 violaciones de axe | P2 |
+| D74 | 2026-12-28 | Voz de la UI: español rioplatense con **voseo** e inglés de Estados Unidos; sobria, con el dato, la causa y la fecha; reglas en `docs/design-system.md` §9 | Es como ya hablaba la app que Cristian recorrió y aprobó en los checkpoints 2 y 3. Decisión técnica de Claude, a confirmar en el OK de cierre. Descartado el español neutro con "tú": se pierde la voz propia sin ganar claridad | P2 |
 
 ## Aprobaciones de fase
 
@@ -95,3 +96,4 @@
 | 2026-10-21 | P2 | BRIEF aprobado tal cual | D58–D67 (D02-a…h como se recomendaron, dependencias nuevas, ficha en dos columnas); sesión paralela para la paleta política (D02-f) aprobada |
 | 2026-12-27 | P2 | 🎨 Checkpoint 1 cerrado | Dirección C · Atlas suizo (D68); el nombre sigue siendo worldSim2 (D69) |
 | 2026-12-28 | P2 | 🎨 Checkpoint 2 aprobado ("Apruebo, seguí") | Tokens, componentes y galería (D72, D73); se habilita P2.11 |
+| 2026-12-28 | P2 | 🎨 Checkpoint 3 aprobado ("Apruebo, seguí") | App re-vestida con el Design System (P2.11). No detalló en qué navegadores la recorrió. Se habilitan P2.10 y P2.12 |

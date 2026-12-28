@@ -34,8 +34,8 @@ estadísticas y árboles. Es una web pública y gratuita.
 ## Brand Personality
 Creíble, explicable, viva. La voz es la de un buen atlas o un buen instrumento: sobria, precisa,
 sin exagerar, con curiosidad. No dramatiza la historia: muestra datos, causas y fechas, y deja que
-el mundo cuente. En español usa voseo rioplatense en la UI solo si la guía de voz lo confirma
-(P2.10); los textos de eventos guardan datos, no frases.
+el mundo cuente. En español usa voseo rioplatense (D74); las reglas están en
+`docs/design-system.md` §9. Los eventos guardan datos, no frases.
 
 Emoción buscada: asombro tranquilo frente al mapa, confianza en los números, ganas de seguir un
 link más.
