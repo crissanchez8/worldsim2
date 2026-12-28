@@ -7,9 +7,9 @@
 |---|---|
 | **Última actualización** | 2026-12-28 |
 | **Fase actual** | P2 — Dirección de diseño y Design System |
-| **Estado** | 🟢 P2 en curso · dirección elegida: **C · Atlas suizo** (D68) · P2.1–P2.9 hechas · 🎨 checkpoint 2 presentado |
-| **Próximo paso** | Aprobación de Cristian del 🎨 checkpoint 2 (galería y vista en vivo) → P2.11 (re-vestir la app) → P2.10 → P2.12 |
-| **Bloqueos** | Espera la aprobación del checkpoint 2 |
+| **Estado** | 🟢 P2 en curso · dirección elegida: **C · Atlas suizo** (D68) · P2.1–P2.9 y P2.11 hechas · 🎨 checkpoint 3 presentado |
+| **Próximo paso** | Aprobación de Cristian del 🎨 checkpoint 3 (recorrido de la app en Chrome, Firefox y Safari) → P2.10 (voz, cómo agregar un componente) → P2.12 (REPORT y cierre) |
+| **Bloqueos** | Espera la aprobación del checkpoint 3 |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0 y P1 mergeadas (PR #1 y #2) · rama `phase/p02-diseno` · producción en https://worldsim2.pages.dev |
 
 ## Fases
@@ -34,6 +34,19 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2026-12-28 (sesión P2-1, P2.11 hecha):**
+  - **toda la app usa el Design System:** crear, vista en vivo, inspector, resumen y ficha en dos columnas; `base.css` y los looks de prueba del mapa se borraron;
+  - **mapa:** un solo aspecto (suizo) desde los tokens, frontera por zoom, y capitales, asentamientos y batallas con los símbolos del DS;
+  - **accesibilidad:** axe en el E2E con 0 violaciones serias o críticas en crear, vivo, resumen y ficha; los atajos de una tecla se apagan en la ayuda;
+  - **mediciones** (semilla 1 mediano, Chrome, los dos builds seguidos): corrida completa 18,84 → 19,07 s (+1,2%), 0 tareas largas en la corrida, misma huella política (56a799bc). Cuadro a 2560×1440: 1,1 → 1,7 ms; los símbolos no se distinguen del ruido;
+  - **peso de "Crear":** archivo principal 299 kB (límite 340); todo el JS que baja, 499 → 518 kB; fuentes 47 kB (límite 120);
+  - **pruebas:** E2E 11 de 11 en Chromium y Firefox (una omitida a propósito en Firefox), galería 25 de 25;
+  - **cambia respecto de P1:** las listas de gobernantes y guerras pasan del inspector a la ficha; "Al final" se habilita con la historia ya vista entera; borrar un mundo pide confirmación; ←/→ mueven solo el tiempo;
+  - **falta en P2:** Safari a mano (checkpoint 3), `ws health --seeds 30` y bench del cierre, P2.10 y P2.12;
+  - **visto y no tocado:** de lejos las fronteras se ven escalonadas, porque siguen la grilla del mundo (P3.13 / P12); ríos en diagonal (P3);
+  - LEARNINGS L-033 y L-034; L-029 arreglada de raíz;
+  - la rama de la paleta (`claude/p02-paleta-politica-504a22`) tiene un commit de docs sin integrar (044f2f7), que choca en LEARNINGS: espera el OK de Cristian.
+
 - **2026-12-28 (sesión P2-1, P2.5 a P2.9 hechas):**
   - **componentes** en `packages/ui` (`/components`, `/charts`, `/icons`, `/layout`): primitivos, datos, dominio, 3 gráficos sobre uPlot, íconos (Lucide), símbolos propios del mapa, emblema v1 y estructura de pantalla;
   - **galería** en `tools/gallery` (`pnpm --filter @ws/gallery dev`, `/tools/gallery/` en el preview): 17 páginas con datos reales de la semilla 1, tabla AA, 3 mundos en 3 fechas y dos pantallas completas (vista en vivo y ficha en dos columnas);

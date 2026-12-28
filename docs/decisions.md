@@ -94,3 +94,4 @@
 | 2026-10-19 | P1 | **Fase cerrada** (OK de Cristian: "Hagamos el cierre de la fase") | REPORT en `docs/phases/P01/REPORT.md`; checkpoint 1 medido por Cristian; simulación "ok para empezar, aunque aún le queda"; la duración a 1× queda abierta (D56). El merge del PR #2 a `main` espera su revisión. Próxima fase: P2 con `docs/prompts/P02-diseno.md` |
 | 2026-10-21 | P2 | BRIEF aprobado tal cual | D58–D67 (D02-a…h como se recomendaron, dependencias nuevas, ficha en dos columnas); sesión paralela para la paleta política (D02-f) aprobada |
 | 2026-12-27 | P2 | 🎨 Checkpoint 1 cerrado | Dirección C · Atlas suizo (D68); el nombre sigue siendo worldSim2 (D69) |
+| 2026-12-28 | P2 | 🎨 Checkpoint 2 aprobado ("Apruebo, seguí") | Tokens, componentes y galería (D72, D73); se habilita P2.11 |

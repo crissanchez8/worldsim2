@@ -351,6 +351,7 @@
 - **Qué pasó:** un paquete sin tests rotos falló con `Startup Error … ENOTEMPTY … node_modules/.vitest-cache`, y Turborepo canceló los otros 12.
 - **Causa raíz:** los 13 procesos comparten la carpeta de caché de la raíz y, si está vieja (por ejemplo, después de cambiar `pnpm-lock.yaml`: volvió a pasar el 2026-12-28), todos intentan borrarla al arrancar.
 - **Regla:** ante `ENOTEMPTY` sobre `.vitest-cache`, se repite `pnpm check` (la carpeta ya quedó recreada); cualquier otro fallo se investiga, no se reintenta (L-017).
+- **Arreglo (2026-12-28, tercera vez):** `pnpm test` borra la carpeta antes de lanzar las suites (`scripts/clean-test-cache.mjs`). Si vuelve a aparecer, la causa es otra.
 - **Cómo detectarlo antes:** `Startup Error` en vez de `FAIL`, y "0 successful".
 - **Promovido a CLAUDE.md:** no.
 
@@ -382,6 +383,25 @@
 - **Causa raíz:** axe revisa el DOM; ni la composición ni la secuencia de teclas.
 - **Regla:** cada componente se mira en captura (cerrado, abierto y a 1280, 1440 y 2560) y cada capa que se cierra con Escape tiene un test que verifica que la de atrás sigue abierta. Un atajo global escucha en captura y no actúa si hay un diálogo.
 - **Cómo detectarlo antes:** "0 violaciones" como único argumento de que algo está listo.
+- **Promovido a CLAUDE.md:** no.
+
+### L-033 · Un módulo no se parte entre archivos: lo pesado va en el suyo
+- **Fecha / fase:** 2026-12-28 · P2
+- **Origen:** observación propia (P2.11)
+- **Contexto:** "Crear" usa controles nativos (D73) justamente para no bajar Base UI.
+- **Qué pasó:** igual la bajaba: `Button.tsx` exportaba también `IconButton`, que trae el tooltip.
+- **Causa raíz:** el empaquetador reparte módulos enteros entre los archivos finales; un `import` pesado arrastra a todos los que usan cualquier cosa de ese módulo.
+- **Regla:** en `packages/ui`, un componente que trae una librería va en su propio archivo (`IconButton`, `Toast`, `LiveShell`). El peso se mide con lo que la página baja en el navegador, no con el tamaño de un solo archivo.
+- **Cómo detectarlo antes:** sumar los `.js` que pide la página al cargar.
+- **Promovido a CLAUDE.md:** no.
+
+### L-034 · Una medición de "antes" vale solo si se tomó en las mismas condiciones
+- **Fecha / fase:** 2026-12-28 · P2
+- **Origen:** observación propia (P2.11)
+- **Contexto:** comparar la vista en vivo antes y después de re-vestirla.
+- **Qué pasó:** la corrida parecía 34% más rápida. El motor no había cambiado: la primera medición se había hecho con la máquina cargada. Repetida al lado, la diferencia real era +1,2%.
+- **Regla:** se guarda el **build** de antes, no solo sus números, y se miden los dos seguidos y sin nada más corriendo.
+- **Cómo detectarlo antes:** cambia algo que la tarea no tocó (acá, el tiempo de worldgen).
 - **Promovido a CLAUDE.md:** no.
 
 ---

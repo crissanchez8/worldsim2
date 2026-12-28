@@ -1,6 +1,6 @@
 # Design System de worldSim2
 
-> Versión 0.2 (P2.9): concepto, tokens, guía cartográfica, reglas y componentes. La voz se suma en
+> Versión 0.3 (P2.11): concepto, tokens, guía cartográfica, reglas y componentes, aplicados en la app. La voz se suma en
 > P2.10. **Verlo funcionando:** la galería, `pnpm --filter @ws/gallery dev` o `/tools/gallery/` en el
 > preview. **Fuente de verdad de los valores:** `packages/ui/src/tokens/*.ts`;
 > este documento explica cuándo usar cada cosa.
@@ -21,7 +21,7 @@ mapa pone el color; la interfaz es blanca, tipográfica y precisa.
 - **CSS:** `@ws/ui/tokens.css` (custom properties). **Mapa y tests:** `@ws/ui/tokens` (números).
 - Se editan en TS y se regeneran con `pnpm --filter @ws/ui tokens`. Un test falla si `tokens.css` no
   está al día.
-- Ningún color literal fuera de los tokens (la guardia automática entra al re-vestir, P2.11).
+- Ningún color literal fuera de los tokens (en la app lo vigila `apps/web/src/no-literal-colors.test.ts`).
 
 ## 3. Color de la interfaz
 | Token | Para qué |
@@ -55,6 +55,11 @@ se mide sobre el color ya mezclado con la tierra (D72).
 
 **Fronteras.** La política es el tono del propio relleno, oscurecido, con halo blanco de 4 px. La de
 provincia es gris y aparece solo de cerca.
+
+**Símbolos.** Cuadrado negro, la capital; círculos, los asentamientos, del aro chico (aldea) al círculo
+con aro (metrópoli); espadas rojas, una batalla de los últimos 12 años, que se apagan con el tiempo.
+Los geométricos dicen el nivel por la forma, no solo por el tamaño. De lejos se ven capitales y
+ciudades grandes; al acercarse aparecen los demás.
 
 **Relieve y agua.** Tintes por elevación, apagados, con sombra violácea. El agua se oscurece con la
 profundidad.
@@ -107,13 +112,13 @@ estados.
 | Una serie | `Chart` (`line`, `area`, `bars`), hasta 6 series | Doble eje, torta |
 
 **Nativo primero (D73).** Radios, deslizador y campo de texto son controles del navegador. Base UI
-queda para diálogo, popover, tooltip, tarjeta, select, pestañas, toast y progreso. "Crear" no debe
-importar ninguno de los que flotan.
+queda para diálogo, popover, tooltip, tarjeta, select, pestañas y toast. "Crear" no debe importar
+ninguno; lo que trae Base UI va en su propio archivo (L-033).
 
 **Teclado de la vista en vivo:** espacio (pausa), 1–4 (velocidad), M (modo de mapa), ←/→ (100 años;
 con ⇧, 1.000), `[` (plegar el riel), Esc (cerrar la ficha), `?` (ayuda). Con un diálogo abierto, Esc
-cierra solo el diálogo. WCAG 2.1.4 pide poder apagar los atajos de una sola tecla: el interruptor va
-en la ayuda, en P2.11.
+cierra solo el diálogo. Los de una sola tecla se apagan en la ayuda (WCAG 2.1.4). En las
+páginas no corren: ahí el teclado es del navegador. La cámara usa W, A, S, D, Q y E.
 
 **Solo especificados** (sin código hasta su fase, D64):
 - `GenealogyNode` (P7, P11): emblema, nombre y años; filete fuerte en la línea que reinó.
