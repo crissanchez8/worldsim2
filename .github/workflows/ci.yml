@@ -24,10 +24,11 @@ env:
   # la completa (12.000 a.C. → 1900). Vacío = completa.
   DETERMINISM_YEARS: ${{ github.event_name == 'pull_request' && '3000' || '' }}
 
+# Imagen fija (L-030): `ubuntu-latest` pasó a 26.04 y el WebKit de Playwright 1.64.1 no arranca ahí.
 jobs:
   check:
     name: check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -96,7 +97,7 @@ jobs:
     name: determinism
     # Suite permanente (P1.0, tools/determinism): mismo hash por año en Chromium, Firefox y WebKit
     # que en Node, con el motor real; además contenido, mundo estático, core/math y RNG.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Horizonte: DETERMINISM_YEARS (arriba): 3.000 años en los PR, completa en main y en el cron
     # (BRIEF P1.0: el PR tiene que entrar en ~5 min).
@@ -147,7 +148,7 @@ jobs:
     name: health
     # Salud histórica (P1.8): 10 seeds del mundo mediano contra el Apéndice A. Falla solo si una
     # seed rompe un invariante; las métricas son informativas en P1 y van al artefacto.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -177,7 +178,7 @@ jobs:
     needs: check
     # Los PRs desde forks no tienen acceso a los secretos: no se despliegan.
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read

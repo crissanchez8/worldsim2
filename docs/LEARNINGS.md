@@ -354,6 +354,16 @@
 - **Cómo detectarlo antes:** `Startup Error` en vez de `FAIL`, y "0 successful".
 - **Promovido a CLAUDE.md:** no.
 
+### L-030 · El CI se rompe y se apaga solo si nadie mira el repo
+- **Fecha / fase:** 2026-12-28 · P2
+- **Origen:** observación propia (retomar P2 después de dos meses)
+- **Contexto:** se subieron commits a `phase/p02-diseno` y el PR mostraba "sin fallos".
+- **Qué pasó:** el CI no había corrido. GitHub desactiva los workflows con `schedule` a los 60 días sin actividad, y el job nocturno venía fallando antes: `ubuntu-latest` pasó a 26.04 y el WebKit de Playwright 1.64.1 no arranca ahí.
+- **Causa raíz:** una imagen flotante en el CI, y leer "0 fallos" como "pasó".
+- **Regla:** los jobs fijan la versión de la imagen (`ubuntu-24.04`). Después de cada push se confirma que hay una corrida **para ese commit** (`gh run list --branch`), no solo que no hay fallos. Al retomar tras una pausa larga: `gh workflow list --all`.
+- **Cómo detectarlo antes:** el PR muestra menos chequeos que de costumbre.
+- **Promovido a CLAUDE.md:** no.
+
 ---
 
 ## Herencia del proyecto anterior (`human-history-simulator`)
