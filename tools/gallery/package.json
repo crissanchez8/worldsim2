@@ -1,0 +1,33 @@
+{
+  "name": "@ws/gallery",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Galería del Design System (P2.9, D62): cada componente con sus estados y las composiciones completas",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "eslint --max-warnings=0 .",
+    "e2e": "playwright test",
+    "data": "tsx scripts/extract-world.ts"
+  },
+  "dependencies": {
+    "@ws/ui": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "catalog:",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "@ws/core": "workspace:*",
+    "@ws/history": "workspace:*",
+    "tsx": "catalog:",
+    "vite": "catalog:"
+  }
+}

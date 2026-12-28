@@ -136,6 +136,10 @@ jobs:
       - name: E2E de la web (vivo, guardar y continuar)
         run: pnpm --filter @ws/web build && pnpm --filter @ws/web e2e
 
+      # P2.9: axe (0 violaciones) y teclado sobre cada página de la galería del Design System.
+      - name: Accesibilidad de la galería
+        run: pnpm --filter @ws/gallery build && pnpm --filter @ws/gallery e2e
+
       - name: Resultados del E2E de la web (si falla)
         if: failure()
         uses: actions/upload-artifact@v7
