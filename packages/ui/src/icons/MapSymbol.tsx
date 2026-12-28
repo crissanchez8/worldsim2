@@ -1,6 +1,13 @@
 // Símbolos cartográficos propios (P2.7): tinta con filete blanco, dibujados en 16 × 16 para leerse
 // a tamaño real sobre cualquier relleno. Los usan la leyenda, el teletipo y el mapa (P2.11).
 import type { ReactNode } from 'react';
+import {
+  BATTLE_SEGMENTS,
+  BATTLE_STROKE,
+  CAPITAL_BANDS,
+  SETTLEMENT_BANDS,
+  type SymbolBands,
+} from '../tokens/symbol';
 
 const INK = 'var(--map-symbol-ink)';
 const HALO = 'var(--map-symbol-halo)';
@@ -24,30 +31,38 @@ const line = (d: string, color = INK, width = 1.6) => (
     <path d={d} stroke={color} strokeWidth={width} />
   </g>
 );
-const dot = (r: number, open = false) => (
-  <circle
-    cx={8}
-    cy={8}
-    r={r}
-    fill={open ? HALO : INK}
-    stroke={open ? INK : HALO}
-    strokeWidth={open ? 1.2 : 1.4}
-  />
-);
+/** Asentamientos y capital: los mismos anillos que dibuja el shader del mapa. */
+const bands = (b: SymbolBands | undefined) => {
+  if (!b) return null;
+  const disc = (r: number, fill: string) =>
+    r > 0 &&
+    (b.shape === 'circle' ? (
+      <circle cx={8} cy={8} r={r} fill={fill} />
+    ) : (
+      <path d={`M${8 - r} ${8 - r}h${2 * r}v${2 * r}h${-2 * r}z`} fill={fill} />
+    ));
+  return (
+    <>
+      {disc(b.outer, HALO)}
+      {disc(b.ring, INK)}
+      {b.inner < b.ring && disc(b.inner, HALO)}
+      {b.inner < b.ring && disc(b.core, INK)}
+    </>
+  );
+};
+const [VILLAGE, TOWN, CITY, GREAT_CITY, METROPOLIS] = SETTLEMENT_BANDS;
+
+const mirror = ([x0, y0, x1, y1]: (typeof BATTLE_SEGMENTS)[number]) =>
+  `M${8 + x0} ${8 + y0}L${8 + x1} ${8 + y1}M${8 - x0} ${8 + y0}L${8 - x1} ${8 + y1}`;
 
 const SYMBOLS = {
   /** Asentamientos: crecen y pasan de círculo abierto a lleno; la metrópolis suma un anillo. */
-  village: dot(1.9, true),
-  town: dot(2.7, true),
-  city: dot(3),
-  greatCity: dot(4),
-  metropolis: (
-    <>
-      <circle cx={8} cy={8} r={6} fill={HALO} stroke={INK} strokeWidth={1.2} />
-      <circle cx={8} cy={8} r={3.4} fill={INK} />
-    </>
-  ),
-  capital: solid('M4 4h8v8H4z'),
+  village: bands(VILLAGE),
+  town: bands(TOWN),
+  city: bands(CITY),
+  greatCity: bands(GREAT_CITY),
+  metropolis: bands(METROPOLIS),
+  capital: bands(CAPITAL_BANDS),
   temple: solid(
     'M8 2.2 13.6 6v1.4H2.4V6zM3.8 8.4h1.9v3.4H3.8zM7 8.4h2v3.4H7zM10.3 8.4h1.9v3.4h-1.9zM2.6 12.6h10.8v1.6H2.6z',
   ),
@@ -62,7 +77,7 @@ const SYMBOLS = {
     1.5,
   ),
   wonder: solid('m8 1.8 1.9 4 4.3.5-3.2 3 .9 4.4L8 11.5l-3.9 2.2.9-4.4-3.2-3 4.3-.5z'),
-  battle: line('M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2M2.8 9.8l3.4 3.4M13.2 9.8l-3.4 3.4', BATTLE, 1.5),
+  battle: line(BATTLE_SEGMENTS.map(mirror).join(''), BATTLE, BATTLE_STROKE.ink),
   siege: (
     <>
       <circle

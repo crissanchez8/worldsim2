@@ -1,9 +1,2 @@
-export {
-  DateReadout,
-  EntityColumns,
-  LiveShell,
-  PageShell,
-  type SidePanel,
-  TopBar,
-  WorldTitle,
-} from './Shell';
+export { DateReadout, EntityColumns, PageShell, TopBar, WorldTitle } from './Shell';
+export { LiveShell, type SidePanel } from './LiveShell';

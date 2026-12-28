@@ -6,9 +6,8 @@ export {
   type ButtonLinkProps,
   type ButtonProps,
   type ButtonVariant,
-  IconButton,
-  type IconButtonProps,
 } from './Button';
+export { IconButton, type IconButtonProps } from './IconButton';
 export { DataTable, type TableColumn } from './DataTable';
 export { Emblem } from './Emblem';
 export {
@@ -20,17 +19,8 @@ export {
 } from './Entity';
 export { type EventItem, EventList } from './EventList';
 export { Fact, Facts, Figure, FigureRow, InlineList } from './Facts';
-export {
-  Badge,
-  EmptyState,
-  Kbd,
-  Notice,
-  Progress,
-  Skeleton,
-  ToastProvider,
-  type Tone,
-  useToast,
-} from './Feedback';
+export { Badge, EmptyState, Kbd, Notice, Progress, Skeleton, type Tone } from './Feedback';
+export { ToastProvider, useToast } from './Toast';
 export { RadioList, type RadioOption, Slider, TextField } from './Field';
 export { ColorSwatch, Legend, RampLegend } from './Legend';
 export { type MapModeGroup, MapModeSwitcher } from './MapModes';

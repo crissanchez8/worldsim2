@@ -1,7 +1,6 @@
-// Lo que el sistema le cuenta a la persona: avisos, progreso, vacíos, errores y toasts.
-import { Progress as BaseProgress } from '@base-ui/react/progress';
-import { Toast } from '@base-ui/react/toast';
-import type { ReactNode } from 'react';
+// Lo que el sistema le cuenta a la persona: avisos, progreso, vacíos y errores. Todo
+// nativo: los toasts, que necesitan Base UI, van en `Toast.tsx`.
+import { type ReactNode, useId } from 'react';
 import { cx } from '../cx';
 import { Icon, type IconName } from '../icons/Icon';
 import css from './Feedback.module.css';
@@ -46,21 +45,29 @@ export function Progress({
   readonly max: number;
   readonly valueText?: string;
 }) {
+  const id = useId();
   return (
-    <BaseProgress.Root
-      value={value}
-      max={max}
+    <div
+      role="progressbar"
+      aria-labelledby={id}
+      aria-valuemin={0}
+      aria-valuemax={max}
+      aria-valuenow={value ?? undefined}
+      aria-valuetext={valueText}
       className={css['progress']}
-      {...(valueText && { getAriaValueText: () => valueText })}
+      data-indeterminate={value === null || undefined}
     >
       <div className={css['progressHead']}>
-        <BaseProgress.Label>{label}</BaseProgress.Label>
+        <span id={id}>{label}</span>
         {valueText && <span className={css['progressValue']}>{valueText}</span>}
       </div>
-      <BaseProgress.Track className={css['progressTrack']}>
-        <BaseProgress.Indicator className={css['progressFill']} />
-      </BaseProgress.Track>
-    </BaseProgress.Root>
+      <div className={css['progressTrack']}>
+        <div
+          className={css['progressFill']}
+          style={value === null ? undefined : { width: `${(100 * value) / Math.max(1, max)}%` }}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -118,51 +125,4 @@ export function Badge({ tone, children }: { readonly tone?: Tone; readonly child
 
 export function Kbd({ children }: { readonly children: string }) {
   return <kbd className={css['kbd']}>{children}</kbd>;
-}
-
-function ToastList({ closeLabel }: { readonly closeLabel: string }) {
-  const { toasts } = Toast.useToastManager();
-  return toasts.map((toast) => (
-    <Toast.Root key={toast.id} toast={toast} className={css['toast']}>
-      <Toast.Content className={css['toastBody']}>
-        <Icon name={toast.type === 'error' ? 'error' : 'check'} />
-        <Toast.Title className={css['toastTitle']} />
-        <Toast.Close className={css['toastClose']} aria-label={closeLabel}>
-          <Icon name="close" size={14} />
-        </Toast.Close>
-      </Toast.Content>
-    </Toast.Root>
-  ));
-}
-
-/** Envuelve la app: los toasts confirman algo que ya pasó ("Guardado hasta 1000 d.C."). */
-export function ToastProvider({
-  closeLabel,
-  children,
-}: {
-  readonly closeLabel: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <Toast.Provider>
-      {children}
-      <Toast.Portal>
-        <Toast.Viewport className={css['toastViewport']}>
-          <ToastList closeLabel={closeLabel} />
-        </Toast.Viewport>
-      </Toast.Portal>
-    </Toast.Provider>
-  );
-}
-
-/** Muestra un toast. Un error que pide una acción no va acá: va en un `Notice`. */
-export function useToast(): (message: string, type?: 'done' | 'error') => void {
-  const manager = Toast.useToastManager();
-  return (message, type = 'done') => {
-    manager.add({
-      title: message,
-      type,
-      priority: type === 'error' ? 'high' : 'low',
-    });
-  };
 }

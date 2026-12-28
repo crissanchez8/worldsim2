@@ -5,6 +5,13 @@ export { BIOME_COLOR, ERA_COLOR, MAP, RAMP, SERIES_COLOR } from './map';
 export { POLITICAL_FILL_OPACITY, POLITICAL_PALETTE } from './political';
 export { CONTROL, LAYER, LAYOUT, MOTION, RADIUS, RULE, SHADOW, SPACE } from './shape';
 export {
+  BATTLE_SEGMENTS,
+  BATTLE_STROKE,
+  CAPITAL_BANDS,
+  SETTLEMENT_BANDS,
+  type SymbolBands,
+} from './symbol';
+export {
   FONT,
   MAP_LABEL,
   type MapLabelStyle,

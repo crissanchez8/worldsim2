@@ -7,6 +7,15 @@
   isolation: isolate;
 }
 
+.live[data-overlay] {
+  pointer-events: none;
+}
+
+.live[data-overlay] > .topBar,
+.live[data-overlay] > .bottom {
+  pointer-events: auto;
+}
+
 .map {
   position: absolute;
   inset: 0;

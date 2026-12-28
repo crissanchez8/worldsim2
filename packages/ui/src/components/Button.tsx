@@ -2,7 +2,6 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cx } from '../cx';
 import { Icon, type IconName } from '../icons/Icon';
 import css from './Button.module.css';
-import { Tooltip } from './Tooltip';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'quiet';
 
@@ -61,30 +60,5 @@ export function ButtonLink({ variant, size, icon, className, children, ...rest }
       {icon && <Icon name={icon} />}
       {children}
     </a>
-  );
-}
-
-export interface IconButtonProps extends Omit<
-  ComponentPropsWithRef<'button'>,
-  'children' | 'aria-label'
-> {
-  readonly icon: IconName;
-  /** Nombre accesible; también es el tooltip. */
-  readonly label: string;
-}
-
-/** Solo para acciones universales (cerrar, volver, plegar). Lo demás lleva texto. */
-export function IconButton({ icon, label, className, ...rest }: IconButtonProps) {
-  return (
-    <Tooltip text={label}>
-      <button
-        type="button"
-        {...rest}
-        aria-label={label}
-        className={cx(css['button'], css['quiet'], css['icon'], className)}
-      >
-        <Icon name={icon} />
-      </button>
-    </Tooltip>
   );
 }

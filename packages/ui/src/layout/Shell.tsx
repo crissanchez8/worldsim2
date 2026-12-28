@@ -1,7 +1,6 @@
-// Estructura de pantalla (P2.8, D57): la vista en vivo y las páginas. Solo lugares: el contenido lo
-// pone la app. En la vista en vivo el mapa ocupa todo y los paneles se pliegan.
+// Estructura de las páginas (P2.8, D57): barra superior, contenido y las dos columnas de la ficha.
+// Solo lugares: el contenido lo pone la app. La vista en vivo está en `LiveShell.tsx`.
 import type { ReactNode } from 'react';
-import { IconButton } from '../components/Button';
 import css from './Shell.module.css';
 
 export function TopBar({
@@ -51,63 +50,6 @@ export function DateReadout({ year, era }: { readonly year: string; readonly era
       <strong>{year}</strong>
       <span>{era}</span>
     </p>
-  );
-}
-
-export interface SidePanel {
-  readonly label: string;
-  readonly children: ReactNode;
-  readonly open: boolean;
-  readonly onToggle: () => void;
-  readonly toggleLabel: string;
-}
-
-export function LiveShell({
-  topBar,
-  map,
-  banners,
-  rail,
-  inspector,
-  bottom,
-  bottomLabel,
-}: {
-  readonly topBar: ReactNode;
-  readonly map: ReactNode;
-  readonly banners?: ReactNode;
-  readonly rail: SidePanel;
-  /** null = nada seleccionado: el mapa queda libre. */
-  readonly inspector: { readonly label: string; readonly children: ReactNode } | null;
-  readonly bottom: ReactNode;
-  readonly bottomLabel: string;
-}) {
-  return (
-    <div className={css['live']}>
-      <main className={css['map']}>{map}</main>
-      {topBar}
-      <div className={css['middle']}>
-        <aside className={css['rail']} aria-label={rail.label} data-open={rail.open}>
-          <div className={css['railHead']}>
-            {rail.open && <h2>{rail.label}</h2>}
-            <IconButton
-              icon={rail.open ? 'collapse' : 'expand'}
-              label={rail.toggleLabel}
-              aria-expanded={rail.open}
-              onClick={rail.onToggle}
-            />
-          </div>
-          {rail.open && <div className={css['railBody']}>{rail.children}</div>}
-        </aside>
-        <div className={css['banners']}>{banners}</div>
-        {inspector && (
-          <aside className={css['inspector']} aria-label={inspector.label}>
-            {inspector.children}
-          </aside>
-        )}
-      </div>
-      <section className={css['bottom']} aria-label={bottomLabel}>
-        {bottom}
-      </section>
-    </div>
   );
 }
 

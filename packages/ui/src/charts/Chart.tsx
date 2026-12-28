@@ -120,9 +120,14 @@ export function Chart({
         const text = format.current.formatAxis(v);
         ctx.lineWidth = 4 * dpr;
         ctx.strokeStyle = COLOR.surface;
-        ctx.strokeText(text, px, py - 10 * dpr);
+        // Sobre lo más alto de la línea debajo del texto: en una serie que baja no la pisa.
+        const left = px - ctx.measureText(text).width - 4 * dpr;
+        let top = py;
+        for (let j = last; j >= 0 && u.valToPos(x[j] ?? 0, 'x', true) >= left; j--)
+          top = Math.min(top, u.valToPos(s.values[j] ?? 0, 'y', true));
+        ctx.strokeText(text, px, top - 10 * dpr);
         ctx.fillStyle = COLOR.ink;
-        ctx.fillText(text, px, py - 10 * dpr);
+        ctx.fillText(text, px, top - 10 * dpr);
       });
       ctx.restore();
     };
