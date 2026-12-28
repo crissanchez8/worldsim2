@@ -5,11 +5,11 @@
 
 | | |
 |---|---|
-| **Última actualización** | 2026-12-27 |
+| **Última actualización** | 2026-12-28 |
 | **Fase actual** | P2 — Dirección de diseño y Design System |
-| **Estado** | 🟢 P2 en curso · dirección elegida: **C · Atlas suizo** (D68) · P2.1–P2.4 hechas · sigue P2.5 |
-| **Próximo paso** | P2.5–P2.7 (componentes, gráficos, íconos) con la galería P2.9 a la par → P2.8 → 🎨 checkpoint 2 |
-| **Bloqueos** | Ninguno |
+| **Estado** | 🟢 P2 en curso · dirección elegida: **C · Atlas suizo** (D68) · P2.1–P2.9 hechas · 🎨 checkpoint 2 presentado |
+| **Próximo paso** | Aprobación de Cristian del 🎨 checkpoint 2 (galería y vista en vivo) → P2.11 (re-vestir la app) → P2.10 → P2.12 |
+| **Bloqueos** | Espera la aprobación del checkpoint 2 |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0 y P1 mergeadas (PR #1 y #2) · rama `phase/p02-diseno` · producción en https://worldsim2.pages.dev |
 
 ## Fases
@@ -34,6 +34,15 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2026-12-28 (sesión P2-1, P2.5 a P2.9 hechas):**
+  - **componentes** en `packages/ui` (`/components`, `/charts`, `/icons`, `/layout`): primitivos, datos, dominio, 3 gráficos sobre uPlot, íconos (Lucide), símbolos propios del mapa, emblema v1 y estructura de pantalla;
+  - **galería** en `tools/gallery` (`pnpm --filter @ws/gallery dev`, `/tools/gallery/` en el preview): 17 páginas con datos reales de la semilla 1, tabla AA, 3 mundos en 3 fechas y dos pantallas completas (vista en vivo y ficha en dos columnas);
+  - **pruebas:** 25 de Playwright (axe en las 17 páginas con 0 violaciones, más teclado), sumadas al CI;
+  - **compuerta de peso (D60 → D73):** los controles simples son nativos; "Crear" sumaría ≈ 22 kB (≈ 320 de 340). Es una estimación: se confirma en P2.11;
+  - la app **no cambió todavía**: sigue con la UI de P1 hasta la aprobación;
+  - **para P2.11:** interruptor para apagar los atajos de una tecla (WCAG 2.1.4), `M` para los modos de mapa, "0 d.C." en los ejes, mayúscula inicial en "provincia 518 pasa…", guardia de colores literales;
+  - LEARNINGS L-031 y L-032; L-029 volvió a pasar.
+
 - **2026-12-27 (sesión P2-1, P2.3 y P2.4 hechas):**
   - **decisiones de Cristian:** C · Atlas suizo (D68), el nombre sigue siendo worldSim2 (D69), plugin `ui-ux-pro-max` completo + `frontend-design` para toda la UI (D70), merge de la paleta política (D71);
   - **merge** de `claude/p02-paleta-politica-504a22`: coloreo de grafo en vivo, al rebobinar, con archivo y con link; chequeo en `ws health`;

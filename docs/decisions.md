@@ -78,6 +78,7 @@
 | D70 | 2026-12-27 | Herramientas de diseño para toda la UI: plugin **`ui-ux-pro-max`** v2.15.0 (nextlevelbuilder, MIT, instalado completo a nivel de usuario) y **`frontend-design`**, además de `impeccable` y `dataviz`. Se usan para contrastar y revisar; la dirección C y el DS mandan sobre lo que sugiera cualquier catálogo | Pedido de Cristian, para evitar AI slop. La base de `ui-ux-pro-max` proponía azul + violeta `#7C3AED`: está en nuestras anti-referencias | P2 |
 | D71 | 2026-12-27 | Merge de la rama `claude/p02-paleta-politica-504a22` en `phase/p02-diseno` | OK de Cristian; D63 con sus precisiones en `docs/phases/P02/paleta-politica.md` | P2 |
 | D72 | 2026-12-27 | Paleta política final: **K = 12**, choque = ΔE00 < 7 medido sobre el color **ya mezclado con la tierra** (75% de opacidad de lejos, luz lineal), en visión normal y las 3 simuladas; 0 pares en choque (mínimo 7,7) | Precisa D63: medida así, la provisoria (K = 14) daba 5,1 y la de las maquetas 1,1. Decisión técnica de Claude, a la vista en el checkpoint 🎨 2 | P2 |
+| D73 | 2026-12-28 | Compuerta de D60 aplicada: radios, deslizador y campo de texto pasan a controles **nativos**; Base UI queda para lo que flota, select, pestañas, toast y progreso | Con Base UI en todo, "Crear" sumaba 76 kB de JS (≈ 375, sobre el límite de 340); con nativos suma 22 (≈ 320, estimado: se confirma al re-vestir). Mismo teclado y 0 violaciones de axe | P2 |
 
 ## Aprobaciones de fase
 

@@ -349,7 +349,7 @@
 - **Origen:** observación propia (P2.4)
 - **Contexto:** `pnpm check` con el build de la web en paralelo.
 - **Qué pasó:** un paquete sin tests rotos falló con `Startup Error … ENOTEMPTY … node_modules/.vitest-cache`, y Turborepo canceló los otros 12.
-- **Causa raíz:** los 13 procesos comparten la carpeta de caché de la raíz y, si está vieja, todos intentan borrarla al arrancar.
+- **Causa raíz:** los 13 procesos comparten la carpeta de caché de la raíz y, si está vieja (por ejemplo, después de cambiar `pnpm-lock.yaml`: volvió a pasar el 2026-12-28), todos intentan borrarla al arrancar.
 - **Regla:** ante `ENOTEMPTY` sobre `.vitest-cache`, se repite `pnpm check` (la carpeta ya quedó recreada); cualquier otro fallo se investiga, no se reintenta (L-017).
 - **Cómo detectarlo antes:** `Startup Error` en vez de `FAIL`, y "0 successful".
 - **Promovido a CLAUDE.md:** no.
@@ -362,6 +362,26 @@
 - **Causa raíz:** una imagen flotante en el CI, y leer "0 fallos" como "pasó".
 - **Regla:** los jobs fijan la versión de la imagen (`ubuntu-24.04`). Después de cada push se confirma que hay una corrida **para ese commit** (`gh run list --branch`), no solo que no hay fallos. Al retomar tras una pausa larga: `gh workflow list --all`.
 - **Cómo detectarlo antes:** el PR muestra menos chequeos que de costumbre.
+- **Promovido a CLAUDE.md:** no.
+
+### L-031 · Una librería de componentes se mide antes de usarla en todo
+- **Fecha / fase:** 2026-12-28 · P2
+- **Origen:** observación propia (P2.5, compuerta de D60)
+- **Contexto:** los primitivos se escribieron todos sobre Base UI y el peso se midió al final.
+- **Qué pasó:** radios, deslizador y campo de texto sumaban unos 65 kB a "Crear" y la dejaban por encima del límite de 340 kB. Hubo que rehacerlos con controles nativos (D73).
+- **Causa raíz:** se eligió la librería para los patrones difíciles y se usó también en los fáciles.
+- **Regla:** primero el control nativo; la librería, solo donde el navegador no alcanza. El peso por componente se mide con el primero, no con el último.
+- **Cómo detectarlo antes:** un control que existe en HTML importa una librería.
+- **Promovido a CLAUDE.md:** no.
+
+### L-032 · axe en verde no quiere decir que se vea bien ni que se use bien
+- **Fecha / fase:** 2026-12-28 · P2
+- **Origen:** observación propia (P2.9)
+- **Contexto:** la galería pasaba con 0 violaciones.
+- **Qué pasó:** al mirarla había un botón encima de un atajo, separadores sueltos al principio del renglón, un eje con "0 d.C." y batallas en rojo contra la regla del acento. Además, un solo Escape cerraba el diálogo y también la ficha de atrás.
+- **Causa raíz:** axe revisa el DOM; ni la composición ni la secuencia de teclas.
+- **Regla:** cada componente se mira en captura (cerrado, abierto y a 1280, 1440 y 2560) y cada capa que se cierra con Escape tiene un test que verifica que la de atrás sigue abierta. Un atajo global escucha en captura y no actúa si hay un diálogo.
+- **Cómo detectarlo antes:** "0 violaciones" como único argumento de que algo está listo.
 - **Promovido a CLAUDE.md:** no.
 
 ---
