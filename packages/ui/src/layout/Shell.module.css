@@ -1,0 +1,204 @@
+.live {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--layout-top-bar) minmax(0, 1fr) auto;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-map);
+}
+
+.topBar {
+  position: relative;
+  z-index: var(--layer-bar);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+  height: var(--layout-top-bar);
+  padding: 0 var(--space-4);
+  border-bottom: var(--rule-hairline) solid var(--color-rule);
+  background: var(--color-surface);
+}
+
+.title {
+  min-width: 0;
+}
+
+.center {
+  grid-column: 2;
+}
+
+.actions {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.world {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  overflow: hidden;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.world > :first-child {
+  color: var(--color-ink);
+  font: var(--type-title);
+}
+
+.date {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  white-space: nowrap;
+}
+
+/* Ancho fijo: la fecha cambia varias veces por segundo y no puede mover lo que tiene al lado. */
+.date strong {
+  min-width: 164px;
+  font: var(--type-date);
+  letter-spacing: var(--tracking-date);
+  text-align: right;
+}
+
+.date strong::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: var(--space-2);
+  background: var(--color-accent);
+  vertical-align: 3px;
+}
+
+.date span {
+  min-width: 170px;
+  color: var(--color-ink-secondary);
+}
+
+.middle {
+  position: relative;
+  z-index: var(--layer-panel);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-3);
+  pointer-events: none;
+}
+
+.middle > * {
+  pointer-events: auto;
+}
+
+.rail,
+.inspector {
+  max-height: 100%;
+  overflow: auto;
+  align-self: start;
+}
+
+.rail {
+  background: var(--color-surface-sunken);
+}
+
+.rail[data-open='true'] {
+  width: var(--layout-rail);
+  border-top: var(--rule-strong) solid var(--color-ink);
+}
+
+.railHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.railHead h2 {
+  padding-left: var(--space-4);
+  font: var(--type-label);
+}
+
+.railBody {
+  display: grid;
+  gap: var(--space-4);
+  padding: 0 var(--space-2) var(--space-3);
+}
+
+.banners {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.banners > * {
+  width: min(560px, 100%);
+  pointer-events: auto;
+}
+
+.inspector {
+  width: var(--layout-inspector);
+  display: grid;
+  gap: var(--space-4);
+  padding: 0 var(--space-4) var(--space-4);
+  border-top: var(--rule-strong) solid var(--color-ink);
+  background: var(--color-surface);
+}
+
+.bottom {
+  position: relative;
+  z-index: var(--layer-bar);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border-top: var(--rule-strong) solid var(--color-ink);
+  background: var(--color-surface);
+}
+
+.page {
+  min-height: 100dvh;
+}
+
+.page > .topBar {
+  position: sticky;
+  top: 0;
+}
+
+.content {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-6) var(--space-8);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(360px, 5fr) minmax(0, 7fr);
+  gap: var(--space-7);
+  align-items: start;
+}
+
+.column {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+@media (width >= 1800px) {
+  .live {
+    --layout-inspector: 400px;
+    --layout-rail: 240px;
+  }
+}

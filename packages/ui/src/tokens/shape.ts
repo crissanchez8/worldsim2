@@ -33,7 +33,7 @@ export const LAYER = {
 /** Estructura de escritorio (px). */
 export const LAYOUT = {
   topBar: 56,
-  rail: 192,
+  rail: 216,
   inspector: 344,
   minWidth: 1280,
   maxWidth: 2560,

@@ -1,0 +1,88 @@
+.table {
+  font: var(--type-body);
+}
+
+.head,
+.row {
+  display: grid;
+  align-items: center;
+  column-gap: var(--space-4);
+  padding: 0 var(--space-2);
+}
+
+.head {
+  /* Mismo canal de barra que el cuerpo: las columnas coinciden en cualquier sistema. */
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+  border-top: var(--rule-strong) solid var(--color-ink);
+  border-bottom: var(--rule-hairline) solid var(--color-ink);
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-regular);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: var(--type-label);
+  outline-offset: -2px;
+  cursor: pointer;
+}
+
+.arrow {
+  color: var(--color-ink-muted);
+  opacity: 0;
+}
+
+.sort:hover .arrow,
+.sort:focus-visible .arrow,
+.arrow[data-active] {
+  opacity: 1;
+}
+
+.arrow[data-active] {
+  color: var(--color-accent);
+}
+
+.body {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.row {
+  position: absolute;
+  inset: 0 0 auto;
+  border-bottom: var(--rule-hairline) solid var(--color-rule);
+}
+
+.row:hover {
+  background: var(--color-surface-sunken);
+}
+
+.row > div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.end {
+  text-align: right;
+}
+
+/* La flecha va del lado de adentro: el rótulo queda alineado con sus valores. */
+.end .sort {
+  flex-direction: row-reverse;
+}
+
+.tabular {
+  font-variant-numeric: var(--numeric-tabular);
+}
+
+.row a {
+  color: inherit;
+  text-decoration-color: var(--color-control-border);
+  text-underline-offset: 3px;
+}

@@ -1,0 +1,118 @@
+/* Todo lo que flota: opaco, borde fuerte arriba (como cada bloque del sistema) y la única sombra
+   permitida. Entra en 160 ms y sale más rápido. */
+.tooltipLayer {
+  z-index: var(--layer-tooltip);
+}
+
+.popoverLayer {
+  z-index: var(--layer-dropdown);
+}
+
+.tooltip {
+  max-width: 260px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font: var(--type-caption);
+}
+
+.card,
+.popover,
+.dialog {
+  border: var(--rule-hairline) solid var(--color-rule);
+  border-top: var(--rule-strong) solid var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--duration-enter) var(--easing-enter),
+    transform var(--duration-enter) var(--easing-enter);
+}
+
+.tooltip,
+.backdrop {
+  transition: opacity var(--duration-enter) var(--easing-enter);
+}
+
+.card {
+  width: 288px;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.popover {
+  width: min(420px, 90vw);
+  padding: var(--space-2) var(--space-4) var(--space-4);
+}
+
+.dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--layer-dialog);
+  width: min(520px, 90vw);
+  max-height: 85vh;
+  overflow: auto;
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  box-shadow: var(--shadow-dialog);
+  transform: translate(-50%, -50%);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-backdrop);
+  background: var(--color-ink);
+  opacity: 0.32;
+}
+
+.tooltip[data-starting-style],
+.tooltip[data-ending-style],
+.backdrop[data-starting-style],
+.backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.card[data-starting-style],
+.card[data-ending-style],
+.popover[data-starting-style],
+.popover[data-ending-style] {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.dialog[data-starting-style],
+.dialog[data-ending-style] {
+  opacity: 0;
+  transform: translate(-50%, calc(-50% + 6px));
+}
+
+.tooltip[data-ending-style],
+.card[data-ending-style],
+.popover[data-ending-style],
+.dialog[data-ending-style],
+.backdrop[data-ending-style] {
+  transition-duration: var(--duration-exit);
+  transition-timing-function: var(--easing-exit);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-right: calc(-1 * var(--space-2));
+  margin-bottom: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font: var(--type-title);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}

@@ -1,0 +1,217 @@
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--tone-subtle);
+}
+
+.notice > svg {
+  margin-top: 2px;
+  color: var(--tone);
+}
+
+.noticeBody {
+  flex: 1;
+}
+
+.notice > button {
+  margin-block: -2px;
+}
+
+.info {
+  --tone: var(--color-info);
+  --tone-subtle: var(--color-info-subtle);
+}
+
+.success {
+  --tone: var(--color-success);
+  --tone-subtle: var(--color-success-subtle);
+}
+
+.warning {
+  --tone: var(--color-warning);
+  --tone-subtle: var(--color-warning-subtle);
+}
+
+.error {
+  --tone: var(--color-error);
+  --tone-subtle: var(--color-error-subtle);
+}
+
+.progress {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.progressHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.progressValue {
+  color: var(--color-ink-muted);
+  font-variant-numeric: var(--numeric-tabular);
+}
+
+.progressTrack {
+  height: 4px;
+  overflow: hidden;
+  background: var(--color-surface-active);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--color-ink);
+  transition: none;
+}
+
+.progress[data-indeterminate] .progressFill {
+  width: 30%;
+  animation: slide 1.4s ease-in-out infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.skeletonLine {
+  height: 12px;
+  background: var(--color-surface-hover);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+.skeletonLine:nth-child(3n) {
+  width: 72%;
+}
+
+.skeletonLine:last-child {
+  width: 48%;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+}
+
+.emptyTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-title);
+}
+
+.emptyTitle svg {
+  color: var(--color-error);
+}
+
+.emptyBody {
+  max-width: 48ch;
+  color: var(--color-ink-secondary);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 1px 6px;
+  background: var(--tone-subtle, var(--color-surface-sunken));
+  color: var(--tone, var(--color-ink-secondary));
+  font: var(--type-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1px solid var(--color-control-border);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font: var(--type-caption);
+}
+
+.toastViewport {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--layer-toast);
+  display: grid;
+  gap: var(--space-2);
+  width: 340px;
+}
+
+.toast {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  box-shadow: var(--shadow-popover);
+  transition: opacity var(--duration-enter) var(--easing-enter);
+}
+
+.toast[data-starting-style],
+.toast[data-ending-style] {
+  opacity: 0;
+}
+
+.toastBody {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+}
+
+.toastTitle {
+  flex: 1;
+  margin: 0;
+  font: var(--type-body);
+}
+
+.toastClose {
+  display: grid;
+  place-items: center;
+  width: var(--control-compact);
+  height: var(--control-compact);
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.toastClose:focus-visible {
+  outline-color: var(--color-on-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonLine,
+  .progress[data-indeterminate] .progressFill {
+    animation: none;
+  }
+
+  .progress[data-indeterminate] .progressFill {
+    width: 100%;
+    opacity: 0.4;
+  }
+}

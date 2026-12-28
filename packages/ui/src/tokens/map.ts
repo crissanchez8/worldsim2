@@ -71,6 +71,19 @@ export const RAMP = {
   ],
 } as const;
 
+/**
+ * Series de gráficos, en orden fijo (nunca se ciclan: la 7.ª va a "otros"). Validadas con
+ * `dataviz` sobre blanco: separación con daltonismo ≥ 8 entre vecinas y contraste ≥ 3:1.
+ */
+export const SERIES_COLOR = [
+  '#1f6fa8',
+  '#c96a12',
+  '#0f8f6a',
+  '#8a55b8',
+  '#a08200',
+  '#c4405c',
+] as const;
+
 /** Bandas de eras en la línea de tiempo: gris azulado que se oscurece. */
 export const ERA_COLOR = ['#eef0f0', '#e2e7e9', '#d4dce0', '#c4d0d6', '#b1c1c9'] as const;
 

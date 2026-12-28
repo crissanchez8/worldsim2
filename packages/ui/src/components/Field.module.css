@@ -1,0 +1,201 @@
+.field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.field > * {
+  max-width: 100%;
+}
+
+.label {
+  font: var(--type-label);
+}
+
+.hint,
+.note {
+  color: var(--color-ink-muted);
+  font: var(--type-caption);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-error);
+  font: var(--type-caption);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-regular);
+  padding: 0 var(--space-2);
+  border: var(--rule-hairline) solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: var(--type-body);
+}
+
+.input:hover {
+  border-color: var(--color-ink);
+}
+
+.input[aria-invalid] {
+  border-color: var(--color-error);
+  box-shadow: inset 0 0 0 1px var(--color-error);
+}
+
+.input:disabled,
+.input[data-disabled] {
+  border-color: var(--color-rule);
+  background: var(--color-surface-sunken);
+  color: var(--color-ink-disabled);
+  cursor: not-allowed;
+}
+
+/* Deslizador: una regla fina con el tramo elegido en tinta. Los motores no comparten selectores. */
+.field:has(.slider) {
+  justify-items: stretch;
+}
+
+.sliderHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.sliderValue {
+  font: var(--type-label);
+}
+
+.slider {
+  --ink: var(--color-ink);
+
+  width: 100%;
+  height: var(--control-regular);
+  margin: 0;
+  appearance: none;
+  background:
+    linear-gradient(var(--ink), var(--ink)) left center / calc(var(--fill) * 100%) 4px no-repeat,
+    linear-gradient(var(--color-control-border), var(--color-control-border)) center / 100% 2px
+      no-repeat;
+  cursor: pointer;
+}
+
+.slider:disabled {
+  --ink: var(--color-ink-disabled);
+
+  cursor: not-allowed;
+}
+
+.slider::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  appearance: none;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.selectTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 180px;
+  cursor: pointer;
+}
+
+.selectLayer {
+  z-index: var(--layer-dropdown);
+}
+
+.selectPopup {
+  min-width: var(--anchor-width);
+  max-height: var(--available-height);
+  overflow: auto;
+  padding: var(--space-1);
+  border: var(--rule-hairline) solid var(--color-control-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.selectItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding: 0 var(--space-3) 0 var(--space-1);
+  cursor: pointer;
+}
+
+.selectItem[data-highlighted] {
+  background: var(--color-surface-hover);
+  outline: none;
+}
+
+.selectItem[data-disabled] {
+  color: var(--color-ink-disabled);
+}
+
+.selectCheck {
+  display: inline-flex;
+  width: 14px;
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.radioDot {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--color-control-border);
+  border-radius: 50%;
+  appearance: none;
+  background: var(--color-surface);
+  cursor: inherit;
+}
+
+.radio:hover .radioDot:not(:disabled),
+.radioDot:checked {
+  border-color: var(--color-ink);
+}
+
+.radioDot:checked {
+  background: radial-gradient(var(--color-ink) 0 4px, var(--color-surface) 4.5px);
+}
+
+.radio:has(:disabled) {
+  color: var(--color-ink-disabled);
+  cursor: not-allowed;
+}

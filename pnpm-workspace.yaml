@@ -51,6 +51,13 @@ catalog:
   # mínima local en packages/ui).
   culori: 4.0.2
 
+  # Design System (P2.5, D60 y D66), con ≥ 2 semanas publicadas al 2026-12-28: primitivos accesibles
+  # sin estilo (peers: react 17–19), fuentes OFL auto-hospedadas y axe para la galería y el E2E.
+  '@base-ui/react': 1.9.0
+  '@fontsource-variable/newsreader': 5.3.1
+  '@fontsource-variable/schibsted-grotesk': 5.3.1
+  '@axe-core/playwright': 4.14.0
+
 # Todas las versiones exactas; el lockfile manda.
 savePrefix: ''
 engineStrict: true

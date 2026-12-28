@@ -1,0 +1,24 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`emblema > determinista: valores de referencia fijos 1`] = `
+[
+  {
+    "accent": "#2a2a2a",
+    "charge": "#e2b33a",
+    "field": "#1c4a80",
+    "pattern": "cross",
+  },
+  {
+    "accent": "#23663f",
+    "charge": "#e2b33a",
+    "field": "#1c4a80",
+    "pattern": "lozenge",
+  },
+  {
+    "accent": "#2a2a2a",
+    "charge": "#cfd9b4",
+    "field": "#6a2c6e",
+    "pattern": "disc",
+  },
+]
+`;

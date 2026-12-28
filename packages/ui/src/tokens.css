@@ -50,6 +50,12 @@
   --era-2: #d4dce0;
   --era-3: #c4d0d6;
   --era-4: #b1c1c9;
+  --series-0: #1f6fa8;
+  --series-1: #c96a12;
+  --series-2: #0f8f6a;
+  --series-3: #8a55b8;
+  --series-4: #a08200;
+  --series-5: #c4405c;
   --polity-0: #d9837d;
   --polity-1: #e1ce7f;
   --polity-2: #a3a53e;
@@ -138,7 +144,7 @@
   --layer-toast: 60;
   --layer-tooltip: 70;
   --layout-top-bar: 56px;
-  --layout-rail: 192px;
+  --layout-rail: 216px;
   --layout-inspector: 344px;
   --layout-min-width: 1280px;
   --layout-max-width: 2560px;

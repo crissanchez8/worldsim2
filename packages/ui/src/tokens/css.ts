@@ -1,7 +1,7 @@
 // Genera `tokens.css` (custom properties) desde los tokens en TS (D61). El archivo va versionado y
 // un test exige que esté al día: `pnpm --filter @ws/ui tokens` lo reescribe.
 import { COLOR } from './color';
-import { BIOME_COLOR, ERA_COLOR, MAP, RAMP } from './map';
+import { BIOME_COLOR, ERA_COLOR, MAP, RAMP, SERIES_COLOR } from './map';
 import { POLITICAL_PALETTE } from './political';
 import { CONTROL, LAYER, LAYOUT, MOTION, RADIUS, RULE, SHADOW, SPACE } from './shape';
 import { FONT, MEASURE_CH, NUMERIC, TYPE } from './type';
@@ -29,6 +29,7 @@ export function tokensCss(): string {
         ['map-symbol-battle', MAP.symbol.battle],
         ...group('biome', BIOME_COLOR),
         ...group('era', ERA_COLOR),
+        ...group('series', SERIES_COLOR),
         ...group('polity', POLITICAL_PALETTE.colors),
         ...Object.entries(RAMP).flatMap(([name, steps]) => group(`ramp-${name}`, steps)),
       ],

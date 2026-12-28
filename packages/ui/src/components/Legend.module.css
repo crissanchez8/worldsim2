@@ -1,0 +1,56 @@
+.legend {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-ink-secondary);
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 20px;
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+}
+
+.colors {
+  display: flex;
+  height: 12px;
+  outline: 1px solid var(--color-rule);
+}
+
+.colors span {
+  min-width: 6px;
+  flex: 1;
+}
+
+.colors span:only-child {
+  min-width: 28px;
+}
+
+.ramp {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ramp figcaption {
+  color: var(--color-ink-secondary);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(var(--steps), 1fr);
+  height: 10px;
+}
+
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-ink-muted);
+  font: var(--type-caption);
+  font-variant-numeric: var(--numeric-tabular);
+}
