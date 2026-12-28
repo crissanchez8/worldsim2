@@ -121,6 +121,26 @@ describe('color político de punta a punta (mundo chico real)', () => {
     expect(report?.unresolved).toBe(0);
   });
 
+  it('quien ya gobierna no figura como su propio heredero', async () => {
+    const { state } = Sim.load(world, decodeWsim(file).final).ctx;
+    const titles = [...state.title.entries()]
+      .map(([, title]) => title)
+      .filter((title) => title.destroyed === 0 && title.holder !== 0);
+    // El estado guarda así "sin heredero todavía": hace falta al menos un caso.
+    const own = titles.find((title) => title.heir === title.holder);
+    const other = titles.find((title) => title.heir !== 0 && title.heir !== title.holder);
+    if (!own || !other) throw new Error('faltan casos en el mundo de prueba');
+    const inspect = async (kind: 'polity' | 'person', id: number) => {
+      const result = live.session.inspect(YEARS, { kind, id });
+      live.work();
+      return (await result).detail;
+    };
+    expect(await inspect('polity', own.polity)).toMatchObject({ ruler: own.holder, heir: 0 });
+    expect(await inspect('person', own.holder)).toMatchObject({ rules: [own.polity], heirOf: [] });
+    expect(await inspect('polity', other.polity)).toMatchObject({ heir: other.heir });
+    expect(await inspect('person', other.heir)).toMatchObject({ heirOf: [other.polity] });
+  });
+
   it('ningún año tiene polities vecinas por tierra con colores en choque', () => {
     const track = live.session.political;
     const history = live.session.history;

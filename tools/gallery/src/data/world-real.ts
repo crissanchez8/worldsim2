@@ -123,7 +123,7 @@ export const POLITY = {
     { label: 'Provincias', value: '41' },
     { label: 'Población', value: '19.040.655', note: 'personas' },
     { label: 'Gobernante', value: 'Jawai', note: 'desde 960 d.C.', link: true },
-    { label: 'Heredero', value: 'Pubuyai', link: true },
+    { label: 'Sucesión', value: 'Pubuyai', link: true },
   ] satisfies Fact[],
   rulersEarlier: Number(rulersMatch?.[1] ?? 0) + rulerNames.length - RULERS_SHOWN,
   rulers: rulerNames.slice(-RULERS_SHOWN),

@@ -18,6 +18,7 @@ import {
 } from '@ws/ui/components';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { LiveSession } from '../live/live-session';
 import type { SimInspected } from '../worker/sim-client';
 import type { EntityRef } from '../worker/sim-protocol';
 import { useEntityScope } from './context';
@@ -123,25 +124,27 @@ function ExactFacts({ result }: { readonly result: SimInspected }) {
           </Fact>
         </Facts>
       );
-    case 'settlement':
-      return (
-        <p>
-          {d.exists
-            ? t('ui.inspector.urban', { pct: formatPercent(i18n, d.urbanShare) })
-            : t('ui.inspector.notYet')}
-        </p>
-      );
     case 'person':
       return (
         <Facts>
-          <Fact label={t('ui.inspector.rules')}>{polities(d.rules)}</Fact>
           <Fact label={t('ui.inspector.heirOf')}>{polities(d.heirOf)}</Fact>
         </Facts>
       );
+    case 'settlement':
     case 'culture':
     case 'war':
       return null;
   }
+}
+
+/**
+ * De quién se calcula el porqué. El de un asentamiento es el de su provincia: la gente en ciudades
+ * sale de ahí, y se muestra solo ese término.
+ */
+function whySource(session: LiveSession, entity: EntityRef): EntityRef {
+  if (entity.kind !== 'settlement') return entity;
+  const province = session.registry.settlements.get(entity.id)?.province ?? 0;
+  return province === 0 ? entity : { kind: 'province', id: province };
 }
 
 /** Usar con `key` por entidad: al cambiar de ficha, el cálculo anterior no sirve. */
@@ -158,7 +161,7 @@ export function WhyPanel({
 
   const compute = () => {
     setState({ kind: 'loading' });
-    session.inspect(k, entity).then(
+    session.inspect(k, whySource(session, entity)).then(
       (result) => {
         setState({ kind: 'done', result });
       },
@@ -178,7 +181,7 @@ export function WhyPanel({
       case 'idle':
         return (
           <Button icon="why" onClick={compute}>
-            {t('ui.why.compute')}
+            {t(entity.kind === 'person' ? 'ui.why.computeSuccession' : 'ui.why.compute')}
           </Button>
         );
       case 'loading':
@@ -201,22 +204,27 @@ export function WhyPanel({
                 </Button>
               )}
             </div>
-            <ExactFacts result={state.result} />
+            {entity.kind !== 'settlement' && <ExactFacts result={state.result} />}
             {(detail.kind === 'province' || detail.kind === 'polity') &&
-              detail.stats.map((e) => <Stat key={e.stat} e={e} />)}
+              detail.stats
+                .filter((e) => entity.kind !== 'settlement' || e.stat === 'urbanShare')
+                .map((e) => <Stat key={e.stat} e={e} />)}
           </>
         );
       }
     }
   };
   return (
-    <Panel title={t('ui.why.title')} level={density === 'panel' ? 3 : 2}>
+    <Panel
+      title={t(entity.kind === 'person' ? 'ui.why.succession' : 'ui.why.title')}
+      level={density === 'panel' ? 3 : 2}
+    >
       <div className={css['stack']}>{body()}</div>
     </Panel>
   );
 }
 
-/** Qué entidades tienen un porqué que calcular. */
+/** Qué entidades tienen algo que solo sabe el estado completo. */
 export const HAS_WHY: ReadonlySet<EntityRef['kind']> = new Set([
   'province',
   'polity',

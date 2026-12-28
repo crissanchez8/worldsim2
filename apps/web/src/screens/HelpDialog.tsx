@@ -21,7 +21,7 @@ export function HelpDialog() {
     { keys: ['['], does: t('ui.help.rail') },
     { keys: [t('ui.help.keys.drag'), 'W', 'A', 'S', 'D'], does: t('ui.help.move') },
     { keys: ['Q', 'E'], does: t('ui.help.turn') },
-    { keys: [t('ui.help.keys.wheel')], does: t('ui.help.zoom') },
+    { keys: [t('ui.help.keys.wheel'), '+', '−'], does: t('ui.help.zoom') },
     { keys: [t('ui.help.keys.esc')], does: t('ui.help.closeCard') },
     { keys: ['?'], does: t('ui.help.help') },
   ];

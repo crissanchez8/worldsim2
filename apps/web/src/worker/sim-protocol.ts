@@ -43,6 +43,7 @@ export type EntityDetail =
       /** persons. */
       readonly population: number;
       readonly ruler: number;
+      /** 0 = no hay heredero a la fecha. */
       readonly heir: number;
       readonly stats: readonly StatExplanation[];
     }

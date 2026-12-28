@@ -288,7 +288,8 @@ function detailOf(sim: Sim, entity: EntityRef, year: number): EntityDetail {
         provinces,
         population: derived.polityPopulation[entity.id] ?? 0,
         ruler: title?.holder ?? 0,
-        heir: title?.heir ?? 0,
+        // Tras una sucesión, `heir` sigue siendo el titular hasta que nace otro: no hay heredero.
+        heir: title && title.heir !== title.holder ? title.heir : 0,
         stats: rec ? explainPolity(w, entity.id, year) : [],
       };
     }
@@ -307,7 +308,7 @@ function detailOf(sim: Sim, entity: EntityRef, year: number): EntityDetail {
       for (const [, t] of state.title.entries()) {
         if (t.destroyed !== 0) continue;
         if (t.holder === entity.id) rules.push(t.polity);
-        if (t.heir === entity.id) heirOf.push(t.polity);
+        else if (t.heir === entity.id) heirOf.push(t.polity);
       }
       return { kind: 'person', id: entity.id, rules, heirOf };
     }

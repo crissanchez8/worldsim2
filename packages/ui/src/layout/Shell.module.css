@@ -186,6 +186,7 @@
 
 .content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   max-width: 1440px;
   margin: 0 auto;
@@ -209,5 +210,54 @@
   .live {
     --layout-inspector: 400px;
     --layout-rail: 240px;
+  }
+}
+
+/* Ventana angosta: es lo que queda de una laptop con el zoom del navegador al 200 % (WCAG 1.4.4).
+   No es una versión para teléfono: nada se corta ni se encima, y la página se desplaza. */
+@media (width < 1000px) {
+  .live {
+    grid-template-rows: auto minmax(300px, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .topBar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-4);
+    height: auto;
+    min-height: var(--layout-top-bar);
+  }
+
+  .title {
+    padding: var(--space-2) 0;
+  }
+
+  .actions {
+    grid-column: 2;
+  }
+
+  .center + .actions {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-1);
+  }
+
+  .world {
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
+    row-gap: 0;
+  }
+
+  .date strong,
+  .date span {
+    min-width: 0;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
   }
 }

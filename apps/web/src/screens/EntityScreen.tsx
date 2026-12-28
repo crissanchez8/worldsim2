@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EntityScopeProvider } from '../entity/context';
 import { EntityFactList, EntityHead, EntityHistory, PolityLists } from '../entity/EntityParts';
+import { entityFacts } from '../entity/entity-facts';
 import { HAS_WHY, WhyPanel } from '../entity/WhyPanel';
 import { capitalize, entityName } from '../live/event-text';
 import { WorldLink } from '../ui/links';
@@ -23,7 +24,7 @@ export function EntityScreen() {
   const { t, i18n } = useTranslation();
   const { kind, id: rawId } = useParams({ from: '/mundo/resumen/$kind/$id' });
   const registry = useUi((s) => s.session?.registry);
-  const [when, setWhen] = useState<'date' | 'end'>('date');
+  const [when, setWhen] = useState<'date' | 'end' | null>(null);
   const id = Number(rawId);
   const entity = isKind(kind) && Number.isInteger(id) && id > 0 ? { kind, id } : null;
   const name = entity && registry ? capitalize(entityName(t, registry, entity), i18n.language) : '';
@@ -33,11 +34,14 @@ export function EntityScreen() {
         if (!entity) return <EmptyState title={t('ui.inspector.notYet')} />;
         // Lo que ya se vio entero no adelanta nada, aunque después se haya rebobinado (D49).
         const ended = session.seen >= session.endK;
-        const atEnd = when === 'end' && ended;
+        // Sin elección del usuario: a la fecha, salvo que ahí todavía no exista (el resumen lista todo
+        // lo ya visto y la reproducción pudo volver atrás).
+        const exists = (k: number) =>
+          entityFacts(entity, { t, i18n, session, k, link: () => null }) !== null;
+        const atEnd = ended && (when === null ? !exists(status.k) : when === 'end');
+        const k = atEnd ? session.endK : status.k;
         return (
-          <EntityScopeProvider
-            value={{ session, k: atEnd ? session.endK : status.k, density: 'page' }}
-          >
+          <EntityScopeProvider value={{ session, k, density: 'page' }}>
             <Breadcrumb
               label={t('ui.breadcrumb')}
               links={[
@@ -72,7 +76,7 @@ export function EntityScreen() {
                   <Panel title={t('ui.inspector.data')}>
                     <EntityFactList entity={entity} />
                   </Panel>
-                  {HAS_WHY.has(entity.kind) && (
+                  {HAS_WHY.has(entity.kind) && exists(k) && (
                     <WhyPanel
                       key={`${entity.kind}:${entity.id}`}
                       entity={entity}

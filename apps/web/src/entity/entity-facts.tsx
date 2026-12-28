@@ -34,12 +34,12 @@ export interface FactsInput {
   readonly link: (ref: EntityRef) => ReactNode;
 }
 
-/** Los tres datos de cada tipo que van en la tarjeta de un enlace. */
+/** Los datos de cada tipo que van en la tarjeta de un enlace (hasta tres a la vez). */
 export const PREVIEW_ROWS: Readonly<Record<EntityKind, readonly string[]>> = {
   province: ['owner', 'settlement', 'population'],
   settlement: ['province', 'level', 'founded'],
   polity: ['capital', 'population', 'ruler'],
-  person: ['born', 'died', 'ruled'],
+  person: ['born', 'died', 'age', 'rules', 'ruled'],
   culture: ['language', 'founded', 'provinces'],
   war: ['started', 'ended', 'outcome'],
 };
@@ -185,15 +185,22 @@ export function entityFacts(entity: EntityRef, input: FactsInput): EntityFacts |
       const rec = registry.persons.get(id);
       if (!rec || rec.born > year) return null;
       const dead = rec.died !== 0 && rec.died <= year;
-      const age = t('ui.inspector.age', { age: (dead ? rec.died : year) - rec.born });
+      const age = t('ui.inspector.ageYears', { count: (dead ? rec.died : year) - rec.born });
       const ruled = session.rulers
         .ruledBy(id)
         .filter((p) => session.rulers.reignsUntil(p, k).some((r) => r.person === id));
+      // "Gobierna" solo si a esta fecha sigue al frente de un estado que existe.
+      const rules =
+        !dead &&
+        ruled.some((p) => {
+          const ended = registry.polities.get(p)?.ended ?? 0;
+          return session.rulers.rulerAt(p, k) === id && (ended === 0 || ended > year);
+        });
       return {
         ...(!dead && { status: t('ui.inspector.alive') }),
         rows: [
           { key: 'born', value: y(rec.born) },
-          { key: 'died', value: dead ? y(rec.died) : t('ui.inspector.alive'), note: age },
+          dead ? { key: 'died', value: y(rec.died), note: age } : { key: 'age', value: age },
           { key: 'culture', value: linkOr({ kind: 'culture', id: rec.culture }) },
           {
             key: 'parents',
@@ -211,7 +218,7 @@ export function entityFacts(entity: EntityRef, input: FactsInput): EntityFacts |
               ),
           },
           {
-            key: 'ruled',
+            key: rules ? 'rules' : 'ruled',
             value:
               ruled.length === 0 ? (
                 none

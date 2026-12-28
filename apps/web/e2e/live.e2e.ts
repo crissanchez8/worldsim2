@@ -33,6 +33,23 @@ async function seriousViolations(page: Page): Promise<string[]> {
     .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
 }
 
+/**
+ * Zoom del navegador al 200 % sobre 1280 × 800 (WCAG 1.4.4): la página no se desborda a lo ancho.
+ * Una tabla o un gráfico pueden desplazarse adentro de su propio bloque.
+ */
+async function fitsAt200(page: Page): Promise<void> {
+  const before = page.viewportSize();
+  await page.setViewportSize({ width: 640, height: 400 });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(0);
+  if (before) await page.setViewportSize(before);
+}
+
 test('vivo: reproduce, simula por delante, muestra polities y asentamientos', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -123,6 +140,7 @@ test('UI v1: crear → vivo → inspector → resumen → ficha; es/en sin regen
   });
   await page.goto('/');
   expect(await seriousViolations(page)).toEqual([]);
+  await fitsAt200(page);
   await page.getByLabel('Semilla').fill('7');
   await page.getByLabel('Chico').check();
   await page.getByRole('button', { name: 'Generar mundo' }).click();
@@ -145,16 +163,19 @@ test('UI v1: crear → vivo → inspector → resumen → ficha; es/en sin regen
   }
 
   expect(await seriousViolations(page)).toEqual([]);
+  await fitsAt200(page);
 
   // Resumen: 3 gráficos y listas; una fila abre su ficha.
   await page.getByRole('link', { name: 'Resumen' }).click();
   await page.waitForURL(/\/mundo\/resumen/);
   await expect(page.locator('figcaption')).toHaveCount(3);
   expect(await seriousViolations(page)).toEqual([]);
+  await fitsAt200(page);
   await page.getByRole('table', { name: 'Estados' }).getByRole('link').first().click();
   await page.waitForURL(/\/mundo\/resumen\/polity\//);
   await expect(page.getByRole('heading', { name: 'Historia' })).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
+  await fitsAt200(page);
 
   // Cambiar de idioma cambia la UI y los textos de eventos, sin regenerar el mundo: la sesión es
   // el mismo objeto antes y después (regenerar crearía otra).

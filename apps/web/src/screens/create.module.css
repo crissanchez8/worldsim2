@@ -64,3 +64,11 @@
   display: grid;
   gap: var(--space-4);
 }
+
+/* Zoom del navegador al 200 % (WCAG 1.4.4): los dos bloques, uno debajo del otro. */
+@media (width < 1000px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}

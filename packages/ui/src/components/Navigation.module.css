@@ -1,6 +1,7 @@
 .tabs {
   display: flex;
-  gap: var(--space-5);
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
   border-bottom: var(--rule-hairline) solid var(--color-rule);
 }
 

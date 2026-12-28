@@ -77,7 +77,10 @@ function Head({ session }: { readonly session: LiveSession }) {
         <Figure
           label={t('ui.summary.polities')}
           value={formatNumber(i18n, a.polities[seen] ?? 0)}
-          note={t('ui.summary.foundedTotal', { total: formatNumber(i18n, counts.polity) })}
+          note={t('ui.summary.foundedTotal', {
+            count: counts.polity,
+            total: formatNumber(i18n, counts.polity),
+          })}
         />
         <Figure label={t('ui.summary.wars')} value={formatNumber(i18n, counts.war)} />
         <Figure label={t('ui.summary.settlements')} value={formatNumber(i18n, settlements)} />
@@ -148,6 +151,7 @@ function Charts({ session, seen }: { readonly session: LiveSession; readonly see
           : polities.atPeak
             ? t('ui.summary.chart.politiesPeak', { total: count(polities.last) })
             : t('ui.summary.chart.politiesBelow', {
+                count: polities.last,
                 total: count(polities.last),
                 max: count(polities.max),
                 year: year(polities.maxYear),

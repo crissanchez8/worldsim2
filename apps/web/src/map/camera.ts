@@ -69,20 +69,26 @@ export function cameraPosition(pose: CameraPose): [number, number, number] {
 const KEY_PAN_SPEED = 0.6;
 /** Velocidad de giro con teclado (rad/s). */
 const KEY_YAW_SPEED = 1.2;
+/** Velocidad del zoom con teclado (e-veces de distancia por segundo). */
+const KEY_ZOOM_SPEED = 1.5;
 /** Sensibilidad de la rueda: factor de distancia por unidad de deltaY. */
 const WHEEL_ZOOM = 0.0015;
 /** Un arrastre de menos de esto es un clic (px). */
 const CLICK_SLOP_PX = 5;
 
 /**
- * Pan con arrastre, zoom con rueda, WASD para mover y Q/E para girar; clic = selección. Las flechas
- * son de la línea de tiempo.
+ * Pan con arrastre, zoom con rueda; con teclado, WASD para mover, Q/E para girar y +/− para el zoom.
+ * Clic = selección. Las flechas son de la línea de tiempo.
  */
 export class MapControls {
   enabled = true;
   /** Clic sin arrastre, en coordenadas de cliente. */
   onClick: ((clientX: number, clientY: number) => void) | null = null;
-  private readonly keys = new Set<string>();
+  /**
+   * Teclas apretadas: tecla física → lo que escribió. Al soltar solo importa la física: "+" con
+   * Shift puede soltarse como "=" y quedaría trabada.
+   */
+  private readonly keys = new Map<string, string>();
   private drag: { x: number; y: number; startX: number; startY: number; moved: boolean } | null =
     null;
   private readonly element: HTMLElement;
@@ -146,14 +152,14 @@ export class MapControls {
       'keydown',
       (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || !singleKeys.enabled) return;
-        this.keys.add(e.key.toLowerCase());
+        this.keys.set(e.code, e.key.toLowerCase());
       },
       { signal },
     );
     window.addEventListener(
       'keyup',
       (e) => {
-        this.keys.delete(e.key.toLowerCase());
+        this.keys.delete(e.code);
       },
       { signal },
     );
@@ -187,7 +193,8 @@ export class MapControls {
   update(dtMs: number): void {
     if (!this.enabled || this.keys.size === 0) return;
     const px = (this.element.clientHeight * KEY_PAN_SPEED * dtMs) / 1000;
-    const k = (...names: string[]) => names.some((n) => this.keys.has(n));
+    const pressed = new Set(this.keys.values());
+    const k = (...names: string[]) => names.some((n) => pressed.has(n));
     let dx = 0;
     let dy = 0;
     if (k('a')) dx += px;
@@ -197,5 +204,11 @@ export class MapControls {
     if (dx !== 0 || dy !== 0) this.pan(dx, dy);
     if (k('q')) this.pose.yaw -= (KEY_YAW_SPEED * dtMs) / 1000;
     if (k('e')) this.pose.yaw += (KEY_YAW_SPEED * dtMs) / 1000;
+    // "=" es la misma tecla que "+" sin Shift en un teclado en inglés.
+    const zoom = (k('-') ? 1 : 0) - (k('+', '=') ? 1 : 0);
+    if (zoom !== 0) {
+      this.pose.distance *= Math.exp((zoom * KEY_ZOOM_SPEED * dtMs) / 1000);
+      normalizePose(this.pose, this.limits);
+    }
   }
 }

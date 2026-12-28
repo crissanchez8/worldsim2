@@ -89,3 +89,16 @@ button.row:hover .text {
   color: var(--color-ink-muted);
   font: var(--type-caption);
 }
+
+/* Con zoom de texto las tres columnas no entran: una sola, con las oraciones enteras. */
+@media (width < 1000px) {
+  .ticker {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ticker .text {
+    white-space: normal;
+  }
+}

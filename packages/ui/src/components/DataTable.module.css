@@ -86,3 +86,14 @@
   text-decoration-color: var(--color-control-border);
   text-underline-offset: 3px;
 }
+
+/* Una tabla no se puede apilar sin perder las columnas: se desplaza ella, no la página. */
+@media (width < 1000px) {
+  .table {
+    overflow-x: auto;
+  }
+
+  .table > * {
+    min-width: 720px;
+  }
+}
