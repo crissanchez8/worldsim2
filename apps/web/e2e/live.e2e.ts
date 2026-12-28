@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, firefox, type Page, test } from '@playwright/test';
 import type { LiveDebug } from '../src/live/debug';
 
@@ -24,6 +25,14 @@ async function hashAfterMax(page: Page, k: number): Promise<string> {
   return page.evaluate((k) => (window as Win).__live?.hash(k) ?? '', k);
 }
 
+/** Violaciones de accesibilidad serias o críticas (axe). El lienzo del mapa queda afuera. */
+async function seriousViolations(page: Page): Promise<string[]> {
+  const { violations } = await new AxeBuilder({ page }).exclude('canvas').analyze();
+  return violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+}
+
 test('vivo: reproduce, simula por delante, muestra polities y asentamientos', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -33,7 +42,7 @@ test('vivo: reproduce, simula por delante, muestra polities y asentamientos', as
   await page.waitForFunction(() => ((window as Win).__live?.status()?.k ?? 0) > 30, null, WAIT);
   const s = await page.evaluate(() => (window as Win).__live?.status());
   expect(s?.head ?? 0).toBeGreaterThan(s?.k ?? 0);
-  await expect(page.getByRole('radio', { name: '1×' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', { name: '1×' })).toBeChecked();
   // Más adelante en la corrida el mapa tiene polities y asentamientos.
   await hashAfterMax(page, K_POLITIES);
   const frame = await page.evaluate((k) => (window as Win).__live?.frame(k), K_POLITIES);
@@ -100,6 +109,7 @@ test('guardar a mitad de corrida, recargar, cargar y continuar da el mismo hash'
   // Borrar lo saca de la lista.
   await page.goto('/');
   await page.getByRole('button', { name: 'Borrar' }).click();
+  await page.getByRole('button', { name: 'Sí, borrar' }).click();
   await expect(page.getByText('Todavía no hay mundos guardados.')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -112,6 +122,7 @@ test('UI v1: crear → vivo → inspector → resumen → ficha; es/en sin regen
       errors.push(`${m.text()} @ ${m.location().url}:${m.location().lineNumber}`);
   });
   await page.goto('/');
+  expect(await seriousViolations(page)).toEqual([]);
   await page.getByLabel('Semilla').fill('7');
   await page.getByLabel('Chico').check();
   await page.getByRole('button', { name: 'Generar mundo' }).click();
@@ -124,31 +135,35 @@ test('UI v1: crear → vivo → inspector → resumen → ficha; es/en sin regen
   }, K_POLITIES);
 
   // Teletipo → inspector, con el "por qué" a la fecha.
-  await page.locator('.ticker button').first().click();
+  await page.getByRole('list', { name: 'Últimos eventos' }).getByRole('button').first().click();
   const inspector = page.getByRole('complementary', { name: 'Inspector' });
   await expect(inspector.getByRole('heading', { level: 2 })).not.toBeEmpty();
   const why = inspector.getByRole('button', { name: 'Calcular el porqué' });
   if ((await why.count()) > 0) {
     await why.click();
-    await expect(inspector.getByText(/calculado para/)).toBeVisible();
+    await expect(inspector.getByText(/Valores exactos de/)).toBeVisible();
   }
+
+  expect(await seriousViolations(page)).toEqual([]);
 
   // Resumen: 3 gráficos y listas; una fila abre su ficha.
   await page.getByRole('link', { name: 'Resumen' }).click();
   await page.waitForURL(/\/mundo\/resumen/);
   await expect(page.locator('figcaption')).toHaveCount(3);
-  await page.locator('.entity-table .tr a').first().click();
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.getByRole('table', { name: 'Estados' }).getByRole('link').first().click();
   await page.waitForURL(/\/mundo\/resumen\/polity\//);
-  await expect(page.getByText('Eventos (con sus causas)')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Historia' })).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
 
   // Cambiar de idioma cambia la UI y los textos de eventos, sin regenerar el mundo: la sesión es
   // el mismo objeto antes y después (regenerar crearía otra).
   await page.evaluate(() => {
     (window as Win & { __before?: unknown }).__before = (window as Win).__live;
   });
-  await page.getByRole('button', { name: 'en', exact: true }).click();
-  await expect(page.getByText('Events (with their causes)')).toBeVisible();
-  await expect(page.getByText(/Generating the world/)).toHaveCount(0);
+  await page.getByRole('radio', { name: 'English' }).check();
+  await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
+  await expect(page.getByText(/^Generating/)).toHaveCount(0);
   expect(
     await page.evaluate(
       () => (window as Win & { __before?: unknown }).__before === (window as Win).__live,
@@ -213,7 +228,7 @@ test('compartir: el link regenera el mundo, simula a máx. y da la misma huella 
   const s = await page.evaluate(() => (window as Win).__live?.status());
   expect([s?.k, s?.speed, s?.fastForward]).toEqual([0, 0, 'done']);
   await page.getByRole('button', { name: 'Reproducir desde el principio' }).click();
-  await expect(page.getByRole('radio', { name: '1×' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('radio', { name: '1×' })).toBeChecked();
   expect(errors).toEqual([]);
 });
 
@@ -240,7 +255,7 @@ test('compartir: el mismo link en otro navegador da la misma huella', async ({
 
 test('compartir: un link de otra versión del motor avisa', async ({ page }) => {
   await page.goto(`${WORLD}&v=0.0.0`);
-  await expect(page.getByText(/Este link es de la versión 0\.0\.0 del motor/)).toBeVisible({
+  await expect(page.getByText(/Este link es del motor 0\.0\.0/)).toBeVisible({
     timeout: 120_000,
   });
 });

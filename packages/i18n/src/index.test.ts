@@ -41,8 +41,8 @@ describe('@ws/i18n', () => {
   it('inicializa de forma síncrona e interpola', () => {
     const es = createI18n('es');
     const en = createI18n('en');
-    expect(es.t('placeholder.engineVersion', { version: '1.2.3' })).toBe('Motor v1.2.3');
-    expect(en.t('placeholder.engineVersion', { version: '1.2.3' })).toBe('Engine v1.2.3');
+    expect(es.t('engine.version', { version: '1.2.3' })).toBe('Motor 1.2.3');
+    expect(en.t('engine.version', { version: '1.2.3' })).toBe('Engine 1.2.3');
   });
 
   it('las instancias son independientes', () => {

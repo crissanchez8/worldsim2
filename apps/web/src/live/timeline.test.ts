@@ -1,6 +1,6 @@
 import type { events } from '@ws/core';
 import { describe, expect, it } from 'vitest';
-import { eraBands, kToX, MarkerIndex, xToK } from './timeline';
+import { axisTicks, eraBands, MarkerIndex } from './timeline';
 
 const ev = (significance: number, type = 'x'): events.GameEvent => ({
   id: 1,
@@ -37,10 +37,9 @@ describe('línea de tiempo', () => {
     expect(index.visible(1)).toEqual([]);
   });
 
-  it('del puntero al estado, acotado a lo simulado', () => {
-    expect(kToX(6950, 13900, 1000)).toBe(500);
-    expect(xToK(500, 13900, 1000, 13900)).toBe(6950);
-    expect(xToK(900, 13900, 1000, 2000)).toBe(2000);
-    expect(xToK(-5, 13900, 1000, 2000)).toBe(0);
+  it('marcas de fecha regulares y siempre la final, sin que se pisen', () => {
+    expect(axisTicks(13_900, 2000)).toEqual([1, 2001, 4001, 6001, 8001, 10_001, 12_001, 13_900]);
+    expect(axisTicks(2500, 2000)).toEqual([1, 2500]);
+    expect(axisTicks(0)).toEqual([]);
   });
 });

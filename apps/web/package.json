@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@tanstack/react-router": "catalog:",
-    "@tanstack/react-virtual": "catalog:",
     "@ws/content": "workspace:*",
     "@ws/core": "workspace:*",
     "@ws/history": "workspace:*",
@@ -28,10 +27,10 @@
     "react-dom": "catalog:",
     "react-i18next": "catalog:",
     "three": "catalog:",
-    "uplot": "catalog:",
     "zustand": "catalog:"
   },
   "devDependencies": {
+    "@axe-core/playwright": "catalog:",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

@@ -49,7 +49,6 @@ url.searchParams.set('size', a.size);
 url.searchParams.set('map', 'continents');
 url.searchParams.set('land', '0.3');
 url.searchParams.set('v', ENGINE_VERSION);
-url.searchParams.set('look', a.look);
 url.searchParams.set('markers', '0');
 for (const key of ['x', 'z', 'distance']) if (a[key]) url.searchParams.set(key, a[key]);
 
@@ -80,7 +79,7 @@ if (a.scan) {
 const k = Number(a.k);
 await page.evaluate((kk) => window.__live.scrub(kk), k);
 await page.addStyleTag({
-  content: '.hud, .banners, .map-tooltip { visibility: hidden !important; }',
+  content: 'body { visibility: hidden } [role="main"], [role="main"] * { visibility: visible }',
 });
 await page.waitForTimeout(SETTLE_MS);
 

@@ -1,5 +1,6 @@
 // Cámara tipo mapa: objetivo sobre el plano + distancia, inclinación y rumbo. Pan horizontal
 // infinito: X se envuelve a [0, ancho) y el terreno reposiciona sus chunks alrededor.
+import { isTyping, singleKeys } from '../ui/keys';
 import { CAMERA, scaleForWidth } from './config';
 import { wrap } from './wrap';
 
@@ -73,7 +74,10 @@ const WHEEL_ZOOM = 0.0015;
 /** Un arrastre de menos de esto es un clic (px). */
 const CLICK_SLOP_PX = 5;
 
-/** Pan con arrastre, zoom con rueda, WASD/flechas para mover y Q/E para girar; clic = selección. */
+/**
+ * Pan con arrastre, zoom con rueda, WASD para mover y Q/E para girar; clic = selección. Las flechas
+ * son de la línea de tiempo.
+ */
 export class MapControls {
   enabled = true;
   /** Clic sin arrastre, en coordenadas de cliente. */
@@ -141,7 +145,7 @@ export class MapControls {
     window.addEventListener(
       'keydown',
       (e) => {
-        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+        if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || !singleKeys.enabled) return;
         this.keys.add(e.key.toLowerCase());
       },
       { signal },
@@ -186,10 +190,10 @@ export class MapControls {
     const k = (...names: string[]) => names.some((n) => this.keys.has(n));
     let dx = 0;
     let dy = 0;
-    if (k('a', 'arrowleft')) dx += px;
-    if (k('d', 'arrowright')) dx -= px;
-    if (k('w', 'arrowup')) dy += px;
-    if (k('s', 'arrowdown')) dy -= px;
+    if (k('a')) dx += px;
+    if (k('d')) dx -= px;
+    if (k('w')) dy += px;
+    if (k('s')) dy -= px;
     if (dx !== 0 || dy !== 0) this.pan(dx, dy);
     if (k('q')) this.pose.yaw -= (KEY_YAW_SPEED * dtMs) / 1000;
     if (k('e')) this.pose.yaw += (KEY_YAW_SPEED * dtMs) / 1000;

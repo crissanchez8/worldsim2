@@ -38,7 +38,7 @@ for (const shot of a.shot) {
   const [name, k, camera] = shot.split(':');
   const url = new URL('/mundo', a.base);
   const params = { seed: a.seed, size: 'medium', map: a.map, land: '0.3', v: ENGINE_VERSION };
-  for (const [key, value] of Object.entries({ ...params, look: 'suizo', markers: '0' }))
+  for (const [key, value] of Object.entries({ ...params, markers: '0' }))
     url.searchParams.set(key, value);
   const [x, z, distance] = camera?.split(',') ?? [];
   if (camera)
@@ -51,7 +51,7 @@ for (const shot of a.shot) {
       polling: 500,
     });
     await page.addStyleTag({
-      content: '.hud, .banners, .map-tooltip { visibility: hidden !important; }',
+      content: 'body { visibility: hidden } [role="main"], [role="main"] * { visibility: visible }',
     });
   }
   await page.evaluate((kk) => window.__live.scrub(kk), Number(k));

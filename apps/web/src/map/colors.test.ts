@@ -1,7 +1,7 @@
 import { Biomes } from '@ws/content';
 import { describe, expect, it } from 'vitest';
-import { PALETTE } from './config';
 import { NO_SLOT, POLITICAL_PALETTE } from '@ws/ui/political';
+import { BIOME_COLOR } from '@ws/ui/tokens';
 import {
   biomeColors,
   COLOR_STRIDE,
@@ -18,10 +18,11 @@ describe('colores por provincia', () => {
   it('modo bioma: cada provincia toma el color de su bioma dominante, opaco', () => {
     const rgba = provinceColors('biome', provinces);
     expect(rgba.length).toBe((provinces.count + 1) * COLOR_STRIDE);
-    const key = (i: number) => Biomes.at(i).key as keyof typeof PALETTE.biome;
-    expect([...rgba.subarray(4, 8)]).toEqual([...PALETTE.biome[key(0)], 255]);
-    expect([...rgba.subarray(8, 12)]).toEqual([...PALETTE.biome[key(3)], 255]);
-    expect([...rgba.subarray(16, 20)]).toEqual([...PALETTE.biome[key(8)], 255]);
+    const biome = (i: number) =>
+      hexToRgb(BIOME_COLOR[Biomes.at(i).key as keyof typeof BIOME_COLOR]);
+    expect([...rgba.subarray(4, 8)]).toEqual([...biome(0), 255]);
+    expect([...rgba.subarray(8, 12)]).toEqual([...biome(3), 255]);
+    expect([...rgba.subarray(16, 20)]).toEqual([...biome(8), 255]);
     // El id 0 (agua) no tiene color.
     expect([...rgba.subarray(0, 4)]).toEqual([0, 0, 0, 0]);
   });

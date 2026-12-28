@@ -20,12 +20,9 @@ import {
   normalizePose,
 } from './camera';
 import { CAMERA, LOD_BASE_DISTANCE, MAX_LAND_M, MEASURE, scaleForWidth } from './config';
-import type { LookId } from './look-id';
-import { LOOKS, type MapLook } from './looks';
 import { RiverLayer, MarkerLayer } from './layers';
 import type { MapData } from './map-data';
 import {
-  atlasTerrainMaterial,
   createMapTextures,
   createMapUniforms,
   type MapTextures,
@@ -42,6 +39,7 @@ import {
 import { type CellPick, pickCell, raycastSurface } from './picking';
 import type { MapReport } from './report';
 import { semanticState } from './semantic';
+import { MAP_STYLE } from './style';
 import { Terrain } from './terrain';
 import { colorTableTexels } from './textures';
 import { sampleBilinear } from './wrap';
@@ -91,7 +89,6 @@ export interface MapViewOptions {
   readonly x: number | null;
   readonly z: number | null;
   readonly distance: number | null;
-  readonly look: LookId;
 }
 
 /** Niebla: lejos = fracción del plano lejano; cerca = múltiplo de la distancia, con tope (adim.). */
@@ -140,7 +137,6 @@ export class MapView {
   private readonly maxElevation: number;
   private readonly lodDistance: number;
   private exaggeration: number;
-  private readonly look: MapLook;
   private readonly abort = new AbortController();
 
   private pointer: { x: number; y: number } | null = null;
@@ -184,8 +180,7 @@ export class MapView {
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.touchAction = 'none';
 
-    this.look = LOOKS[options.look];
-    const [sr, sg, sb] = this.look.sky;
+    const [sr, sg, sb] = MAP_STYLE.sky;
     const sky = new Color(sr / 255, sg / 255, sb / 255).convertSRGBToLinear();
     this.scene.background = sky;
     this.fog = new Fog(sky, 100, this.limits.far);
@@ -203,17 +198,11 @@ export class MapView {
     this.terrain = new Terrain(
       width,
       height,
-      this.look.id === 'p1'
-        ? terrainMaterial(this.textures, this.uniforms)
-        : atlasTerrainMaterial(this.textures, this.uniforms, this.look),
+      terrainMaterial(this.textures, this.uniforms),
       maxHeight,
     );
     this.scene.add(this.terrain.group);
-    this.rivers = new RiverLayer(
-      data.rivers,
-      width,
-      riverMaterial(this.textures, this.uniforms, this.look.id === 'p1' ? undefined : this.look),
-    );
+    this.rivers = new RiverLayer(data.rivers, width, riverMaterial(this.textures, this.uniforms));
     this.rivers.setMaxHeight(maxHeight, height);
     this.scene.add(this.rivers.group);
     this.settlements = new MarkerLayer(
@@ -423,12 +412,7 @@ export class MapView {
       const m = (o as { material?: { dispose(): void } }).material;
       m?.dispose();
     });
-    for (const t of [
-      this.textures.height,
-      this.textures.surface,
-      this.textures.ids,
-      this.textures.colors,
-    ]) {
+    for (const t of [this.textures.height, this.textures.ids, this.textures.colors]) {
       t.dispose();
     }
     void this.renderer.dispose();
@@ -467,14 +451,11 @@ export class MapView {
     const u = this.uniforms;
     u.heightScale.value = s.heightScale;
     u.shadeScale.value = s.shadeScale;
-    // El look fija su propia opacidad de relleno (de cerca y de lejos) sobre el mismo zoom semántico.
-    const pol = this.look.political;
-    u.fillOpacity.value =
-      this.look.id === 'p1'
-        ? s.fillOpacity
-        : pol.fillNear + (pol.fillFar - pol.fillNear) * (1 - s.relief);
+    u.fillOpacity.value = s.fillOpacity;
+    u.politicalBorderPx.value = s.politicalBorderPx;
+    u.settlementMinLevel.value = s.settlementMinLevel;
     u.provinceBorderAlpha.value = s.provinceBorderAlpha;
-    u.riverMinT.value = Math.max(s.riverMinT, this.look.water.riverMinT);
+    u.riverMinT.value = s.riverMinT;
     u.cameraX.value = cx;
     const viewHeightPx = Math.max(1, this.renderer.domElement.clientHeight);
     u.pxScale.value = (2 * Math.tan(CAMERA_FOV_RAD / 2)) / viewHeightPx;

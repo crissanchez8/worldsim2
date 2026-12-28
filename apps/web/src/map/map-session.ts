@@ -11,9 +11,16 @@ import {
 import { type ColorMode, provinceColors } from './colors';
 import { buildMapData } from './map-data';
 import { createRenderer, type Backend, type MapPick, MapView } from './map-view';
-import { type SettlementMarker, testMarkers } from './markers';
+import type { BattleMarker, SettlementMarker } from './markers';
 import type { MapParams } from './params';
 import { createReport, type MapReport } from './report';
+
+/** Batalla reciente a la fecha mostrada (`recentBattles`). */
+export interface RecentBattle {
+  readonly province: number;
+  /** 1 = de este año, 0 = por salir del mapa. */
+  readonly recency: number;
+}
 
 export interface MapReady {
   readonly backend: Backend;
@@ -34,7 +41,7 @@ export interface MapSessionCallbacks {
   onSelect(province: number): void;
 }
 
-/** Asa de las maquetas de P2.2 (`window.__mapDebug`): proyecta puntos del mundo a la pantalla. */
+/** Asa de las capturas de la galería (`window.__mapDebug`): proyecta puntos del mundo a la pantalla. */
 export interface MapDebug {
   project(x: number, z: number): readonly [number, number] | null;
   /** Centroide de una provincia (celdas). */
@@ -57,6 +64,7 @@ export class MapSession {
   private political: Uint8Array | undefined;
   /** Último marco pedido (se dibuja cuando el mapa termina de prepararse). */
   private lastFrame: VisualFrame | null = null;
+  private battles: readonly RecentBattle[] = [];
   private visible = true;
   private disposed = false;
   private readonly cleanups: (() => void)[] = [];
@@ -153,11 +161,6 @@ export class MapSession {
     this.cleanups.push(() => {
       delete window.__mapDebug;
     });
-    if (params.markers) {
-      const markers = testMarkers(world);
-      view.setSettlements(markers.settlements);
-      view.setBattles(markers.battles);
-    }
     view.onHover = (pick, x, y) => {
       cb.onHover(pick, x, y);
     };
@@ -168,7 +171,7 @@ export class MapSession {
     report.load.gpuBuildMs = performance.now() - t1;
     await view.start();
     if (this.isDisposed()) return;
-    if (this.lastFrame) this.showFrame(this.lastFrame, this.political);
+    if (this.lastFrame) this.showFrame(this.lastFrame, this.political, this.battles);
     view.setPaused(!this.visible);
     cb.onReady({
       backend: handle.backend,
@@ -207,10 +210,15 @@ export class MapSession {
 
   /**
    * Muestra un año de la historia: relleno político (el slot de cada provincia a esa fecha, de
-   * `PoliticalTrack.slotsAt`) y asentamientos (P1.5).
+   * `PoliticalTrack.slotsAt`), asentamientos con las capitales y batallas recientes.
    */
-  showFrame(frame: VisualFrame, political?: Uint8Array): void {
+  showFrame(
+    frame: VisualFrame,
+    political?: Uint8Array,
+    battles: readonly RecentBattle[] = [],
+  ): void {
     this.lastFrame = frame;
+    this.battles = battles;
     this.political = political;
     const view = this.view;
     const world = this.world;
@@ -220,15 +228,26 @@ export class MapSession {
     }
     if (!this.markers) return;
     const { centroidX, centroidY } = world.provinces;
+    const capitals = new Set(frame.capitals.values());
     const settlements: SettlementMarker[] = [];
     for (let p = 1; p < frame.level.length; p++) {
       const level = frame.level[p] ?? NO_LEVEL;
       if (level === NO_LEVEL) continue;
-      settlements.push({ x: centroidX[p] ?? 0, y: centroidY[p] ?? 0, level });
+      settlements.push({
+        x: centroidX[p] ?? 0,
+        y: centroidY[p] ?? 0,
+        level,
+        capital: capitals.has(p),
+      });
     }
     view.setSettlements(settlements);
-    // Las batallas reales llegan con el teletipo (P1.6): se sacan las de prueba.
-    view.setBattles([]);
+    view.setBattles(
+      battles.map((b): BattleMarker => ({
+        x: centroidX[b.province] ?? 0,
+        y: centroidY[b.province] ?? 0,
+        recency: b.recency,
+      })),
+    );
   }
 
   /** Se consulta después de cada `await` (el estado puede cambiar mientras tanto). */

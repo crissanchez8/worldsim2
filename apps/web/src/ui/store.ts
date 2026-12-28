@@ -3,6 +3,7 @@
 import type { WorldgenStage, WorldStatic } from '@ws/worldgen';
 import { create } from 'zustand';
 import type { LiveSession, LiveStatus } from '../live/live-session';
+import type { ColorMode } from '../map/colors';
 import type { MapSession } from '../map/map-session';
 import type { EntityRef } from '../worker/sim-protocol';
 
@@ -17,6 +18,11 @@ export type Boot =
   | { readonly kind: 'ready' }
   | { readonly kind: 'error'; readonly message: string };
 
+/** Lo que se le avisa a la persona (se traduce al mostrarlo). */
+export type Problem =
+  | { readonly key: 'live.status.error' | 'live.saves.error'; readonly message: string }
+  | { readonly key: 'live.saves.notFound'; readonly id: number };
+
 /** Migas del inspector (cuántas entidades atrás se puede volver). */
 const MAX_TRAIL = 20;
 
@@ -26,7 +32,7 @@ export interface UiState {
   readonly session: LiveSession | null;
   readonly map: MapSession | null;
   readonly status: LiveStatus | null;
-  readonly liveError: string | null;
+  readonly problem: Problem | null;
   /** El mapa terminó de prepararse (la simulación puede ir antes). */
   readonly mapReady: boolean;
   /** Falló el mapa (no el mundo): la simulación y la UI siguen. */
@@ -37,8 +43,10 @@ export interface UiState {
   readonly trail: readonly EntityRef[];
   /** Mundo ya generado en "Crear" para la URL `key` (la vista en vivo no lo regenera). */
   readonly pending: { readonly key: string; readonly world: WorldStatic } | null;
-  readonly saving: boolean;
-  readonly savedYear: number | null;
+  readonly colorMode: ColorMode;
+  /** Riel de modos de mapa desplegado. */
+  readonly railOpen: boolean;
+  readonly helpOpen: boolean;
   readonly patch: (partial: Partial<Omit<UiState, 'patch' | 'select' | 'back'>>) => void;
   /** Selecciona una entidad (la anterior queda en las migas); null cierra el inspector. */
   readonly select: (ref: EntityRef | null) => void;
@@ -51,15 +59,16 @@ export const useUi = create<UiState>()((set, get) => ({
   session: null,
   map: null,
   status: null,
-  liveError: null,
+  problem: null,
   mapReady: false,
   mapError: null,
   linkVersion: null,
   selected: null,
   trail: [],
   pending: null,
-  saving: false,
-  savedYear: null,
+  colorMode: 'political',
+  railOpen: true,
+  helpOpen: false,
   patch: (partial) => {
     set(partial);
   },
@@ -78,3 +87,10 @@ export const useUi = create<UiState>()((set, get) => ({
     set({ selected: previous, trail: trail.slice(0, -1) });
   },
 }));
+
+/** Cambia el modo de mapa: lo dibujado y lo que muestran el riel y la leyenda. */
+export function setMapMode(mode: ColorMode): void {
+  const { map, patch } = useUi.getState();
+  map?.setColorMode(mode);
+  patch({ colorMode: mode });
+}

@@ -4,19 +4,22 @@
 import { Biomes } from '@ws/content';
 import { formatNumber } from '@ws/i18n';
 import { Outlet, useRouterState } from '@tanstack/react-router';
-import { Water } from '@ws/worldgen';
+import '@ws/ui/reading.css';
+import { Button, EmptyState, Progress, ToastProvider } from '@ws/ui/components';
+import { Water, type WorldStatic } from '@ws/worldgen';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Speed } from '../live/config';
+import { recentBattles } from '../live/battles';
 import { liveDebug } from '../live/debug';
 import { LiveSession } from '../live/live-session';
 import { MapSession } from '../map/map-session';
 import type { MapPick } from '../map/map-view';
 import { readMapParams } from '../map/params';
 import { createWorldStore } from '../storage/world-store';
-import { appI18n } from '../ui/i18n';
 import { useUi } from '../ui/store';
+import { useShortcuts } from '../ui/use-shortcuts';
 import { worldKey } from '../ui/world-url';
+import css from './world.module.css';
 
 interface Hover {
   readonly pick: MapPick;
@@ -24,23 +27,10 @@ interface Hover {
   readonly y: number;
 }
 
-/** Separación del tooltip respecto del puntero (px). */
+/** Separación del rótulo respecto del puntero (px). */
 const TOOLTIP_OFFSET_PX = 14;
-/** Años por pulsación de ←/→ (atajo global). */
-const SCRUB_STEP_YEARS = 100;
-const SPEED_KEYS: Readonly<Record<string, Speed>> = { '1': 1, '2': 2, '3': 4, '4': 'max' };
-
-function typing(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLSelectElement ||
-    target instanceof HTMLTextAreaElement ||
-    (target instanceof HTMLElement && target.isContentEditable)
-  );
-}
-
 export function WorldLayout() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const searchStr = useRouterState({ select: (s) => s.location.searchStr });
   // El mapa se ve solo en la vista en vivo; el resumen y las fichas lo tapan (P1.9: no dibuja).
   const mapVisible = useRouterState({
@@ -58,10 +48,6 @@ export function WorldLayout() {
   const world = useUi((s) => s.world);
   const [hover, setHover] = useState<Hover | null>(null);
 
-  useEffect(() => {
-    document.title = t('app.name');
-  }, [t]);
-
   // Mapa + simulación del mundo de la URL (o del que dejó generado "Crear").
   useEffect(() => {
     const container = containerRef.current;
@@ -76,13 +62,13 @@ export function WorldLayout() {
       world: null,
       session: null,
       status: null,
-      liveError: null,
+      problem: null,
       mapReady: false,
       mapError: null,
       linkVersion: p.version,
       selected: null,
       trail: [],
-      savedYear: null,
+      colorMode: p.colors,
     });
     const run = { cancelled: false };
     let live: LiveSession | null = null;
@@ -102,9 +88,7 @@ export function WorldLayout() {
             if (p.load !== null) {
               const found = await store.load(p.load);
               if (!found) {
-                useUi
-                  .getState()
-                  .patch({ liveError: appI18n.t('live.saves.notFound', { id: p.load }) });
+                useUi.getState().patch({ problem: { key: 'live.saves.notFound', id: p.load } });
                 return;
               }
               file = found.file;
@@ -113,14 +97,15 @@ export function WorldLayout() {
             live = new LiveSession(
               world,
               {
-                onFrame: (frame, _k, political) => {
-                  map.showFrame(frame, political);
+                onFrame: (frame, k, political) => {
+                  const log = live?.history?.data.events ?? [];
+                  map.showFrame(frame, political, recentBattles(log, k));
                 },
                 onStatus: (status) => {
                   useUi.getState().patch({ status });
                 },
                 onError: (message) => {
-                  useUi.getState().patch({ liveError: message });
+                  useUi.getState().patch({ problem: { key: 'live.status.error', message } });
                 },
               },
               // Un link compartido (con `?v=`) simula todo a máx. antes de reproducir (P1.7).
@@ -158,100 +143,94 @@ export function WorldLayout() {
     // Sin `t` ni `i18n` de useTranslation: cambian con el idioma y regenerarían el mundo.
   }, [key, store]);
 
-  // Atajos (P1.6): espacio pausa, ←/→ ±100 años, 1–4 velocidades, Esc cierra el inspector.
-  useEffect(() => {
-    let resume: Speed = 1;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || typing(e.target)) return;
-      const { session, select } = useUi.getState();
-      const director = session?.director;
-      if (e.key === 'Escape') {
-        select(null);
-        return;
-      }
-      if (!session || !director) return;
-      if (e.key === ' ') {
-        e.preventDefault();
-        if (director.speed === 0) session.setSpeed(resume);
-        else {
-          resume = director.speed;
-          session.setSpeed(0);
-        }
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        e.preventDefault();
-        const step = e.key === 'ArrowLeft' ? -SCRUB_STEP_YEARS : SCRUB_STEP_YEARS;
-        session.scrub(Math.floor(director.playhead) + step);
-      } else {
-        const speed = SPEED_KEYS[e.key];
-        if (speed !== undefined) session.setSpeed(speed);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-    };
-  }, []);
+  useShortcuts(mapVisible);
 
   return (
-    <div className="world-screen">
-      <div className="map-canvas" ref={containerRef} />
-      {boot.kind === 'generating' && (
-        <div className="boot" role="status">
-          <p>
-            {t('ui.world.generating', {
-              stage: t(`map.stage.${boot.stage}`),
-              index: boot.index + 1,
-              total: boot.total,
-            })}
-          </p>
-          <progress max={boot.total} value={boot.index} />
-        </div>
-      )}
-      {boot.kind === 'map' && (
-        <div className="boot" role="status">
-          <p>{t('ui.world.preparingMap')}</p>
-        </div>
-      )}
-      {boot.kind === 'error' && (
-        <div className="boot" role="alert">
-          <p>{t('ui.world.error', { message: boot.message })}</p>
-          <button
-            type="button"
-            onClick={() => {
-              window.location.reload();
-            }}
-          >
-            {t('ui.world.retry')}
-          </button>
+    <ToastProvider closeLabel={t('ui.close')}>
+      {/* El mapa vive detrás de todas las pantallas del mundo; una página lo oculta sin soltarlo. */}
+      <div
+        ref={containerRef}
+        className={css['map']}
+        hidden={!mapVisible}
+        role="main"
+        aria-label={t('ui.world.map')}
+      />
+      {hover && world && mapVisible && <HoverLabel hover={hover} world={world} />}
+      {!world && (
+        <div className={css['boot']}>
+          {boot.kind === 'error' ? (
+            <EmptyState
+              tone="error"
+              title={t('ui.world.error')}
+              action={
+                <Button
+                  onClick={() => {
+                    window.location.reload();
+                  }}
+                >
+                  {t('ui.world.retry')}
+                </Button>
+              }
+            >
+              {boot.message}
+            </EmptyState>
+          ) : (
+            <Progress
+              label={
+                boot.kind === 'generating'
+                  ? t('ui.world.generating', { stage: t(`map.stage.${boot.stage}`) })
+                  : t('ui.world.preparingMap')
+              }
+              value={boot.kind === 'generating' ? boot.index : null}
+              max={boot.kind === 'generating' ? boot.total : 1}
+              {...(boot.kind === 'generating' && {
+                valueText: t('ui.world.step', { index: boot.index + 1, total: boot.total }),
+              })}
+            />
+          )}
         </div>
       )}
       {world && <Outlet />}
-      {hover && world && (
-        <div
-          className="map-tooltip"
-          style={{ left: hover.x + TOOLTIP_OFFSET_PX, top: hover.y + TOOLTIP_OFFSET_PX }}
-        >
-          {hover.pick.water === Water.ocean ? (
-            t('map.hover.ocean')
-          ) : hover.pick.water === Water.lake ? (
-            t('map.hover.lake')
-          ) : (
-            <>
-              <strong>{t('map.hover.province', { id: hover.pick.province })}</strong>
-              <span>
-                {t(`content.biome.${Biomes.at(hover.pick.biome).key}` as 'content.biome.grassland')}
-              </span>
-              <span>
-                {t('map.hover.area', {
-                  area: formatNumber(
-                    i18n,
-                    Math.round(world.provinces.area[hover.pick.province] ?? 0),
-                  ),
-                })}
-              </span>
-            </>
-          )}
-        </div>
+    </ToastProvider>
+  );
+}
+
+/** Qué hay bajo el puntero. Es un atajo visual: todo está también en la ficha de la provincia. */
+function HoverLabel({ hover, world }: { readonly hover: Hover; readonly world: WorldStatic }) {
+  const { t, i18n } = useTranslation();
+  const { pick, x, y } = hover;
+  // Del lado con lugar: cerca de un borde se da vuelta.
+  const left = x > window.innerWidth / 2;
+  const above = y > window.innerHeight / 2;
+  return (
+    <div
+      className={css['hover']}
+      aria-hidden="true"
+      style={{
+        ...(left
+          ? { right: window.innerWidth - x + TOOLTIP_OFFSET_PX }
+          : { left: x + TOOLTIP_OFFSET_PX }),
+        ...(above
+          ? { bottom: window.innerHeight - y + TOOLTIP_OFFSET_PX }
+          : { top: y + TOOLTIP_OFFSET_PX }),
+      }}
+    >
+      {pick.water === Water.ocean ? (
+        t('map.hover.ocean')
+      ) : pick.water === Water.lake ? (
+        t('map.hover.lake')
+      ) : (
+        <>
+          <strong>{t('map.hover.province', { id: pick.province })}</strong>
+          <span>
+            {t(`content.biome.${Biomes.at(pick.biome).key}` as 'content.biome.grassland')}
+          </span>
+          <span>
+            {t('map.hover.area', {
+              area: formatNumber(i18n, Math.round(world.provinces.area[pick.province] ?? 0)),
+            })}
+          </span>
+        </>
       )}
     </div>
   );

@@ -3,11 +3,10 @@
 import {
   BufferAttribute,
   BufferGeometry,
-  CylinderGeometry,
   Group,
   InstancedBufferAttribute,
   Mesh,
-  OctahedronGeometry,
+  PlaneGeometry,
   Sphere,
   Vector3,
 } from 'three/webgpu';
@@ -90,8 +89,9 @@ const MIN_CAPACITY = 256;
 export class MarkerLayer {
   readonly mesh: Mesh;
   private capacity = 0;
-  private positions: InstancedBufferAttribute | null = null;
-  private colors: InstancedBufferAttribute | null = null;
+  private places: InstancedBufferAttribute | null = null;
+  private radii: InstancedBufferAttribute | null = null;
+  private readonly shape: 'settlement' | 'battle';
   private readonly textures: MapTextures;
   private readonly uniforms: MapUniforms;
 
@@ -103,11 +103,10 @@ export class MarkerLayer {
   ) {
     this.textures = textures;
     this.uniforms = uniforms;
-    const geometry =
-      shape === 'settlement'
-        ? new CylinderGeometry(1, 1, 1, 6).translate(0, 0.5, 0)
-        : new OctahedronGeometry(1).translate(0, 1, 0);
-    this.mesh = new Mesh(geometry);
+    this.shape = shape;
+    this.mesh = new Mesh(new PlaneGeometry(2, 2));
+    // Los símbolos van encima del terreno y los ríos.
+    this.mesh.renderOrder = 1;
     // La posición sale del shader (instancias + wrap): el volumen de la geometría no sirve.
     this.mesh.frustumCulled = false;
     this.mesh.count = 0;
@@ -116,19 +115,25 @@ export class MarkerLayer {
 
   private grow(capacity: number): void {
     this.capacity = capacity;
-    this.positions = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
-    this.colors = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
+    this.places = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
+    this.radii = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
     const previous = this.mesh.material;
     if (!Array.isArray(previous)) previous.dispose();
-    this.mesh.material = markerMaterial(this.textures, this.uniforms, this.positions, this.colors);
+    this.mesh.material = markerMaterial(
+      this.shape,
+      this.textures,
+      this.uniforms,
+      this.places,
+      this.radii,
+    );
   }
 
   /** `instances`: `MARKER_FLOATS` por instancia (`settlementInstances` / `battleInstances`). */
   set(instances: Float32Array): void {
     const n = instances.length / MARKER_FLOATS;
     if (n > this.capacity) this.grow(Math.max(n, this.capacity * 2));
-    const pos = this.positions;
-    const col = this.colors;
+    const pos = this.places;
+    const col = this.radii;
     if (!pos || !col) return;
     const p = pos.array as Float32Array;
     const c = col.array as Float32Array;

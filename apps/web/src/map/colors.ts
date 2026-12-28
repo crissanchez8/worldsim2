@@ -4,8 +4,8 @@
 // (bioma dominante, id).
 import { Biomes } from '@ws/content';
 import { NO_SLOT, POLITICAL_PALETTE } from '@ws/ui/political';
+import { BIOME_COLOR } from '@ws/ui/tokens';
 import type { ProvinceStatic } from '@ws/worldgen';
-import { PALETTE } from './config';
 
 export type Rgb = readonly [number, number, number];
 
@@ -16,13 +16,13 @@ export function isColorMode(value: string): value is ColorMode {
   return (COLOR_MODES as readonly string[]).includes(value);
 }
 
-/** Color provisorio de cada bioma, en el orden de `Biomes` (índice = valor del ráster). */
+/** Color de cada bioma (token), en el orden de `Biomes` (índice = valor del ráster). */
 export function biomeColors(): Rgb[] {
-  const palette: Readonly<Record<string, Rgb>> = PALETTE.biome;
+  const palette: Readonly<Record<string, string>> = BIOME_COLOR;
   return Biomes.rows.map((row) => {
     const color = palette[row.key];
     if (!color) throw new Error(`mapa: el bioma "${row.key}" no tiene color`);
-    return color;
+    return hexToRgb(color);
   });
 }
 

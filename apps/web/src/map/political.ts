@@ -71,6 +71,11 @@ export class PoliticalTrack {
     for (let i = 0; i + 1 < pairs.length; i += 2) this.seeds.set(pairs[i] ?? 0, pairs[i + 1] ?? 0);
   }
 
+  /** Semilla del color y del emblema de una polity (sin estado de esa versión, su id). */
+  seedOf(id: number): number {
+    return this.seeds.get(id) ?? id;
+  }
+
   /** Último año coloreado (k). */
   get step(): number {
     return this.coloring.step;

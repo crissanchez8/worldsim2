@@ -52,6 +52,20 @@ export function eventProvince(e: events.GameEvent): number {
   return e.place?.kind === 'province' ? e.place.id : 0;
 }
 
+/** El mismo texto como oración suelta: con mayúscula inicial ("Provincia 5 pasa…"). */
+export function eventSentence(
+  t: TFunction,
+  registry: Registry,
+  e: events.GameEvent,
+  language: string,
+): string {
+  return capitalize(eventText(t, registry, e), language);
+}
+
+export function capitalize(text: string, language: string): string {
+  return text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
+}
+
 export function eventText(t: TFunction, registry: Registry, e: events.GameEvent): string {
   const name = (kind: EntityKind, id: number) =>
     id === 0 ? t('live.entity.none') : entityName(t, registry, { kind, id });

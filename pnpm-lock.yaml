@@ -188,9 +188,6 @@ importers:
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.170.41(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-virtual':
-        specifier: 'catalog:'
-        version: 3.14.13(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ws/content':
         specifier: workspace:*
         version: link:../../packages/content
@@ -227,13 +224,13 @@ importers:
       three:
         specifier: 'catalog:'
         version: 0.186.1
-      uplot:
-        specifier: 'catalog:'
-        version: 1.6.32
       zustand:
         specifier: 'catalog:'
         version: 5.0.15(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     devDependencies:
+      '@axe-core/playwright':
+        specifier: 'catalog:'
+        version: 4.14.0(playwright-core@1.64.1)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.64.1
