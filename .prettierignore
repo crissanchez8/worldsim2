@@ -10,3 +10,6 @@ test-results
 docs/phases/**/health-baseline.json
 # Worktrees de sesiones paralelas de Claude Code (cada una tiene su propio chequeo; L-025)
 .claude/
+
+# Generado por `ws geo --save`
+docs/phases/**/geo-baseline.json

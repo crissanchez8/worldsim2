@@ -14,6 +14,8 @@ import {
   rawRelief,
   seaLevelThreshold,
   sinkIslets,
+  type TectonicFields,
+  tectonicFields,
   thermalErosion,
   toMeters,
 } from './relief';
@@ -43,6 +45,11 @@ export type WorldgenStage = (typeof WORLDGEN_STAGES)[number];
 /** Aviso de comienzo de etapa: índice en `WORLDGEN_STAGES` y total de etapas. */
 export type WorldgenProgress = (stage: WorldgenStage, index: number, total: number) => void;
 
+/** Recibe campos intermedios; no puede modificar el mundo. */
+export interface WorldgenInspector {
+  tectonics?(fields: TectonicFields): void;
+}
+
 /** Límites de la fracción de tierra (fraction): fuera de esto el mundo es degenerado. */
 export const LAND_FRACTION_RANGE = [0.05, 0.9] as const;
 
@@ -60,7 +67,11 @@ export function validateParams(params: WorldParams): void {
   }
 }
 
-export function generateWorld(params: WorldParams, onProgress?: WorldgenProgress): WorldStatic {
+export function generateWorld(
+  params: WorldParams,
+  onProgress?: WorldgenProgress,
+  inspector?: WorldgenInspector,
+): WorldStatic {
   validateParams(params);
   const size = WorldSizes.byKey(params.size);
   const type = MapTypes.byKey(params.mapType);
@@ -74,6 +85,7 @@ export function generateWorld(params: WorldParams, onProgress?: WorldgenProgress
   stage('plates');
   const plates = createPlates(params.seed, g, type);
   const field = plateField(params.seed, g, plates);
+  inspector?.tectonics?.(tectonicFields(g, cellKm, plates, field));
 
   stage('relief');
   const raw = rawRelief(params.seed, g, type, plates, field);

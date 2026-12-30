@@ -117,14 +117,50 @@ export function plateField(seed: number, g: Grid, plates: readonly Plate[]): Pla
   return { first, second, gap };
 }
 
-/** Levantamiento (unidades de relieve) del borde entre la placa `a` (la de la celda) y `b`. */
-function boundaryUplift(g: Grid, a: Plate, b: Plate): number {
+/**
+ * Campos de la tectónica que el mundo final no guarda (`ws geo` mide con ellos dónde están las
+ * cordilleras; la génesis animada los dibuja). Uno por celda.
+ */
+export interface TectonicFields {
+  /** Placa de cada celda (índice). */
+  readonly plate: Uint8Array;
+  /** Distancia al borde de placa más cercano (km). */
+  readonly boundaryKm: Float32Array;
+  /** Convergencia en ese borde (velocidad relativa; > 0 chocan, < 0 se separan). */
+  readonly convergence: Float32Array;
+}
+
+/** Campos de diagnóstico de la tectónica v1: placa, distancia al borde y convergencia. */
+export function tectonicFields(
+  g: Grid,
+  cellKm: number,
+  plates: readonly Plate[],
+  field: PlateField,
+): TectonicFields {
+  const n = field.first.length;
+  const boundaryKm = new Float32Array(n);
+  const convergence = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    // Al cruzar el borde, una distancia crece lo que la otra baja: la mitad de la diferencia.
+    boundaryKm[i] = ((field.gap[i] ?? 0) / 2) * cellKm;
+    const a = plates[field.first[i] ?? 0];
+    const b = plates[field.second[i] ?? 0];
+    if (a && b) convergence[i] = convergenceOf(g, a, b);
+  }
+  return { plate: field.first, boundaryKm, convergence };
+}
+
+/** Convergencia: velocidad de `a` relativa a `b`, proyectada sobre la dirección a → b. */
+function convergenceOf(g: Grid, a: Plate, b: Plate): number {
   const nx = wrapDx(g.width, a.x, b.x);
   const ny = b.y - a.y;
   const len = Math.sqrt(nx * nx + ny * ny);
-  if (len === 0) return 0;
-  // Convergencia: velocidad de a relativa a b, proyectada sobre la dirección a → b.
-  const conv = ((a.vx - b.vx) * nx + (a.vy - b.vy) * ny) / len;
+  return len === 0 ? 0 : ((a.vx - b.vx) * nx + (a.vy - b.vy) * ny) / len;
+}
+
+/** Levantamiento (unidades de relieve) del borde entre la placa `a` (la de la celda) y `b`. */
+function boundaryUplift(g: Grid, a: Plate, b: Plate): number {
+  const conv = convergenceOf(g, a, b);
   if (conv > 0) {
     if (a.continental && b.continental) return PLATES.upliftContinental * conv;
     if (a.continental) return PLATES.upliftSubduction * conv;

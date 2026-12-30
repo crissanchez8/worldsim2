@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { ENGINE_VERSION } from '@ws/core';
 import { parseBenchArgs, runBench } from './bench';
+import { parseGeoArgs, runGeo } from './geo';
 import { parseHealthArgs, runHealth, writeHealth } from './health';
 import { formatRun, parseRunArgs, runSim } from './run';
 
@@ -34,6 +35,9 @@ const HELP = [
   '  health          Salud histórica (P1.8): N seeds en paralelo contra el Apéndice A',
   '                  --seeds 10 · --seed-list 1,2 · --size · --map · --land · --sample 100',
   '                  --years N · --workers N · --out out/health · --compare base.json · --save base.json',
+  '  geo             Salud geográfica (P3): N mundos en paralelo contra los criterios del BRIEF de P3',
+  '                  --seeds 30 · --seed-list 1,2 · --size · --map (sin esto, todos los tipos) · --land',
+  '                  --maps (PNG de cada mundo) · --workers N · --out out/geo · --compare · --save',
   '  --help, -h      Esta ayuda',
 ].join('\n');
 
@@ -52,6 +56,8 @@ export function main(args: readonly string[], io: Io = consoleIo): Promise<numbe
     }
     case 'health':
       return health(args.slice(1), io);
+    case 'geo':
+      return geo(args.slice(1), io);
     case 'run': {
       let options;
       try {
@@ -91,4 +97,18 @@ async function health(args: readonly string[], io: Io): Promise<number> {
   io.out(writeHealth(report, options));
   io.out(`reporte en ${options.out}/report.{md,html,json}`);
   return report.summary.failures > 0 ? 1 : 0;
+}
+
+async function geo(args: readonly string[], io: Io): Promise<number> {
+  let options;
+  try {
+    options = parseGeoArgs(args);
+  } catch (error) {
+    io.err(error instanceof Error ? error.message : String(error));
+    return 1;
+  }
+  const { text, ok } = await runGeo(options, io.out);
+  io.out(text);
+  io.out(`reporte en ${options.out}/report.{md,json}${options.maps ? ' y maps.html' : ''}`);
+  return ok ? 0 : 1;
 }

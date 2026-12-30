@@ -5,6 +5,7 @@ export {
   LAND_FRACTION_RANGE,
   validateParams,
   WORLDGEN_STAGES,
+  type WorldgenInspector,
   type WorldgenProgress,
   type WorldgenStage,
 } from './generate';
@@ -12,6 +13,7 @@ export { createGridWorld, type GridOptions } from './grid';
 export { MinHeap } from './heap';
 export { Water } from './hydrology';
 export { D8_DX, D8_DY, NO_DIR } from './raster';
+export type { TectonicFields } from './relief';
 export {
   EdgeKind,
   hashWorldStatic,
