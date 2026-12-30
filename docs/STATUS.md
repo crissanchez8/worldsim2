@@ -8,7 +8,7 @@
 | **Última actualización** | 2026-12-30 |
 | **Fase actual** | P3 — El planeta físico |
 | **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
-| **Próximo paso** | P3.0 medición → P3.1, P3.2 y P3.5 → checkpoint 1 (relieve) con Cristian |
+| **Próximo paso** | 🔎 Checkpoint 1 (relieve): Cristian revisa seis mundos antes/después y confirma los tres umbrales Δ. Después, P3.3 clima v2 y P3.4 biomas v2 |
 | **Bloqueos** | Ninguno |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0, P1 y P2 mergeadas (PR #1, #2 y #3) · rama `phase/p03-planeta` (local) · producción en https://worldsim2.pages.dev |
 
@@ -34,6 +34,18 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2026-12-30 (sesión P3-1, P3.0, P3.1, P3.2 y P3.5 hechas; checkpoint 1 listo):**
+  - **`ws geo`** mide N planetas contra los criterios de P3; línea base del motor 0.1.3 en `docs/phases/P03/geo-baseline.json`;
+  - **planeta nuevo (motor 0.3.0):** placas y continentes separados, cordilleras, fosas, arcos de islas y volcanes; erosión a dos resoluciones con sedimento y deltas; lagos dulces y salados según lluvia y evaporación; orden de los ríos, navegabilidad y llanuras de inundación;
+  - **30 semillas medianas** (antes → ahora): ríos rectos 27 → 5 %; tramo recto más largo 2.103 → 526 km; tierra sobre 2.000 m entre 5 y 20 % en 30 de 30 (antes 9); costa que copia un borde de placa 31 → 5 %. **Todavía 1 de 30 con todo en verde:** falta el bioma por fila (61 %, objetivo ≤ 55 %), que es P3.3 y P3.4. Provincias: 28 y 27 de 30 en sus dos criterios (P3.10);
+  - **tiempo del mundo mediano:** 7,3 s en Node (tope 12) y 6,9 s en Chrome (tope 20). ADR-009;
+  - **historia sobre los planetas nuevos** (12 semillas): 0 fallos, 0 choques de color, todos con agricultura después de ajustar su probabilidad (D83, provisoria);
+  - el mapa abre sobre la región más habitable (antes podía abrir en el océano);
+  - `pnpm check` en verde; determinismo Node = Chromium en la corrida completa; E2E de la web en Chromium 5 de 6 (la que falla abre Firefox). **Sin verificar:** Firefox, porque el de Playwright no arranca en esta máquina ("Could not find profile folder"); lo corre el CI al subir la rama;
+  - **al subir la rama:** la línea base del bench del CI es la de P1 y el worldgen ahora tarda 1,9 veces más, a propósito; el CI corta en 2. Hay que regenerarla con el artefacto `bench-ci`;
+  - **para decidir:** hay poca tierra cerca de los polos (3–14 % más allá de 60°), y eso deja poca tundra y hielo;
+  - LEARNINGS L-036 a L-038. Rama `phase/p03-planeta`, sin subir.
+
 - **2026-12-30 (sesión P3-1, apertura de P3):**
   - leídos los docs de arranque, el worldgen entero y lo que lo consume (mapa, "Crear", simulación); rama `phase/p03-planeta` creada desde `main`;
   - **`docs/phases/P03/BRIEF.md` escrito** (📋 en revisión), con el punto de partida medido en 18 mundos y 7 decisiones 🔶. BRIEF y STATUS quedan sin commitear hasta la aprobación;

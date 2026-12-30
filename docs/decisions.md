@@ -88,6 +88,7 @@
 | D80 | 2026-12-30 | D03-f Nombres provisorios **propios, inventados por región**; mares, cordilleras y ríos con el tipo traducido | BRIEF P3 §5; los descriptivos no entran en la lista de eventos | P3 |
 | D81 | 2026-12-30 | D03-g Génesis como **mapa plano animado en "Crear"**, sin demoras artificiales y con cuadros fijos si se pidió menos movimiento | BRIEF P3 §5; en 3D obligaría a bajar el motor 3D en la primera pantalla | P3 |
 | D82 | 2026-12-30 | Recursos, suelos y especies se ven en el inspector desde P3, aunque recién tengan efecto en P4 y P6. Los mundos guardados con el motor anterior no se podrán abrir después de P3: mensaje claro, con exportar y borrar | BRIEF P3, preguntas 2 y 3 | P3 |
+| D83 | 2026-12-30 | La probabilidad de inventar la agricultura sube de 6,7e-7 a 1,1e-6 por año (contenido). **Provisoria:** se recalibra al cerrar P3, cuando biomas y suelos definan la tierra cultivable | Con el relieve nuevo hay menos tierra cultivable y la espera media pasó de ≈ 1.700 a ≈ 2.700 años: 1 de 12 mundos no salía de la prehistoria. Con el valor nuevo, 0 de 12 | P3 |
 
 ## Aprobaciones de fase
 

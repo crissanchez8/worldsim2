@@ -33,38 +33,43 @@ export const MapTypes = defineTable(
     key: z.string(),
     /** Placas tectónicas (count). */
     plates: count,
-    /** Placas continentales (count, ≤ plates): donde se concentra la tierra. */
-    continentalPlates: count,
-    /** Si las continentales se eligen vecinas entre sí (un supercontinente). */
+    /** Continentes (count, ≤ plates): cada uno viaja sobre una placa, sin tener su forma. */
+    continents: count,
+    /** Radio del continente más grande sobre el del más chico (ratio). */
+    sizeSpread: z.number().min(1),
+    /** Si los continentes se juntan alrededor de uno (un supercontinente). */
     clustered: z.boolean(),
-    /** Peso del ruido frente a las placas (ratio): más alto = costas más recortadas e islas. */
-    noiseWeight: z.number().positive(),
+    /** Peso del ruido en la costa (ratio): más alto = costas recortadas, islas y mares interiores. */
+    coastNoise: z.number().positive(),
     /** Fracción de tierra sugerida (fraction) para la pantalla de crear mundo. */
     defaultLandFraction: fraction,
   }),
   [
     {
       key: 'continents',
-      plates: 16,
-      continentalPlates: 6,
+      plates: 15,
+      continents: 6,
+      sizeSpread: 2.2,
       clustered: false,
-      noiseWeight: 0.45,
+      coastNoise: 1.7,
       defaultLandFraction: 0.3,
     },
     {
       key: 'pangaea',
-      plates: 14,
-      continentalPlates: 5,
+      plates: 13,
+      continents: 5,
+      sizeSpread: 1.6,
       clustered: true,
-      noiseWeight: 0.4,
+      coastNoise: 1.4,
       defaultLandFraction: 0.3,
     },
     {
       key: 'archipelago',
-      plates: 32,
-      continentalPlates: 10,
+      plates: 26,
+      continents: 18,
+      sizeSpread: 2.4,
       clustered: false,
-      noiseWeight: 0.8,
+      coastNoise: 2.6,
       defaultLandFraction: 0.2,
     },
   ],

@@ -59,7 +59,9 @@ export const Innovations = defineTable(
       key: 'agriculture',
       prerequisites: [],
       requires: { arable: 0.2 },
-      inventionChance: 6.7e-7,
+      // Espera media de ≈ 1.700 años en el mundo entero. Con 6,7e-7 y el relieve de P3 (menos tierra
+      // cultivable) subía a ≈ 2.700 y 1 de cada 12 mundos no salía nunca de la prehistoria.
+      inventionChance: 1.1e-6,
       effects: [], // habilita el cultivo (production)
     },
     {

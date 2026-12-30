@@ -22,6 +22,7 @@ function base(): { w: WorldStatic; t: TectonicFields } {
   return {
     w,
     t: {
+      grid: { width: w.raster.width, height: w.raster.height },
       plate: new Uint8Array(n),
       boundaryKm: new Float32Array(n).fill(5000),
       convergence: new Float32Array(n),

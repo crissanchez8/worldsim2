@@ -8,7 +8,7 @@
 //   `decodeProvinceId`.
 // - Tabla de colores por provincia: RGBA8 de `COLOR_TABLE_WIDTH` de ancho (≈1.500 colores en 6
 //   filas); cambiar de año = reescribir esta tabla (≈ 6 KB).
-import { Water } from '@ws/worldgen';
+import { isLake } from '@ws/worldgen';
 import { DataUtils } from 'three';
 import { COLOR_STRIDE } from './colors';
 
@@ -19,7 +19,7 @@ export function heightTexels(elevation: Float32Array, water: Uint8Array): Uint16
   const out = new Uint16Array(elevation.length * 2);
   for (let i = 0; i < elevation.length; i++) {
     out[i * 2] = DataUtils.toHalfFloat(elevation[i] ?? 0);
-    out[i * 2 + 1] = water[i] === Water.lake ? HALF_ONE : 0;
+    out[i * 2 + 1] = isLake(water[i]) ? HALF_ONE : 0;
   }
   return out;
 }

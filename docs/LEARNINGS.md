@@ -414,6 +414,34 @@
 - **Cómo detectarlo antes:** `fitsAt200` en el E2E, que ahora corre en crear, vivo, resumen y ficha.
 - **Promovido a CLAUDE.md:** no (está en la checklist de `design-system.md` §10).
 
+### L-036 · Mirar la app, no solo las métricas del worldgen
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** observación propia (medición en Chrome para el ADR-009)
+- **Contexto:** `ws geo` daba bien en los 30 mundos y `ws health` no tenía fallos.
+- **Qué pasó:** la captura de la app mostraba el año 1500 d.C. en "Prehistoria": en ese mundo nadie inventó la agricultura. Además el mapa abría sobre el océano.
+- **Causa raíz:** `ws health` muestra medianas; un mundo sin historia se pierde entre 12. La espera media de la invención dependía de la tierra cultivable, que cambió con el relieve.
+- **Regla:** cada cambio del planeta se prueba también con la historia completa, y se miran los casos extremos ("nunca pasó"), no solo la mediana.
+- **Cómo detectarlo antes:** la columna "nunca" de los hitos en `ws health`.
+- **Promovido a CLAUDE.md:** no.
+
+### L-037 · Un test nuevo que pasa a la primera no prueba nada hasta romper el código
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** observación propia (tests de erosión e hidrología)
+- **Contexto:** 12 tests nuevos en verde al primer intento.
+- **Qué pasó:** de 10 errores puestos a propósito, 4 no los notaba nadie. El terreno de prueba era demasiado suave (nada para cavar bajo el lago) y con tanta lluvia que toda celda era río.
+- **Regla:** al agregar tests de una fórmula, romper cada línea importante y ver que alguno falle (amplía L-004). El terreno sintético tiene que tener el caso que se quiere probar: pendiente fuerte, meseta pareja, ladera junto al río.
+- **Cómo detectarlo antes:** el mismo control, como paso fijo.
+- **Promovido a CLAUDE.md:** no.
+
+### L-038 · Un test que espera un evento en una ventana corta mide la suerte de la semilla
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** observación propia (`p1.test.ts`)
+- **Contexto:** el test corría 60 años con el guard de contratos y pedía ver muertes, conquistas y ciudades que crecen.
+- **Qué pasó:** cada cambio del planeta lo rompía por un evento distinto, sin que hubiera ningún error. Alargar la ventana a 150 años no alcanzó y lo volvió lento.
+- **Regla:** separar lo caro (guard, pocos años) de lo estadístico (sin guard, mil años).
+- **Cómo detectarlo antes:** el test falla al cambiar la semilla.
+- **Promovido a CLAUDE.md:** no.
+
 ---
 
 ## Herencia del proyecto anterior (`human-history-simulator`)

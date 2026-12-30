@@ -2,7 +2,7 @@
 // lluvia y placas. Usan los tokens cartográficos del Design System.
 import { Biomes } from '@ws/content';
 import { BIOME_COLOR, MAP, RAMP } from '@ws/ui/tokens';
-import { type TectonicFields, Water, type WorldStatic } from '@ws/worldgen';
+import { isLake, type TectonicFields, Water, type WorldStatic } from '@ws/worldgen';
 
 type Rgb = readonly [number, number, number];
 
@@ -41,6 +41,8 @@ const RAIN_MAX_MM = 2800;
 const DEEP_M = 5000;
 /** Caudal desde el que se dibuja un río (m3_per_s). */
 const RIVER_FLOW = 700;
+/** Convergencia que satura el color de un borde (cm_per_year). */
+const FAST_CM = 6;
 /** Desnivel entre vecinos que da la sombra plena (m por celda del mundo mediano). */
 const SHADE_M = 700;
 
@@ -65,7 +67,7 @@ export function drawMap(w: WorldStatic, t: TectonicFields, kind: MapKind): Uint8
       let c: Rgb;
       if (water[i] === Water.ocean) {
         c = mix(WATER.shallow, WATER.deep, Math.min(1, -h / DEEP_M));
-      } else if (water[i] === Water.lake) {
+      } else if (isLake(water[i])) {
         c = WATER.lake;
       } else if (kind === 'rain') {
         const q = Math.min(0.999, (precipitation[i] ?? 0) / RAIN_MAX_MM) * (RAIN.length - 1);
@@ -75,7 +77,7 @@ export function drawMap(w: WorldStatic, t: TectonicFields, kind: MapKind): Uint8
         c = kind === 'biome' ? (BIOME[biome[i] ?? 0] ?? SHADOW) : tint(h);
       }
       if (kind === 'plates') {
-        const conv = Math.max(-1, Math.min(1, t.convergence[i] ?? 0));
+        const conv = Math.max(-1, Math.min(1, (t.convergence[i] ?? 0) / FAST_CM));
         const near = Math.exp(-(t.boundaryKm[i] ?? 0) / 120);
         c = mix(c, PLATE[Math.round(((conv + 1) / 2) * (PLATE.length - 1))] ?? SHADOW, near);
       } else if (water[i] === Water.land) {

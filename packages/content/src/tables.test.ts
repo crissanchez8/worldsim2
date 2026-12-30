@@ -48,7 +48,7 @@ describe('Biomes', () => {
 
 describe('MapTypes y WorldSizes', () => {
   it('las placas continentales no superan a las placas', () => {
-    for (const m of MapTypes.rows) expect(m.continentalPlates).toBeLessThanOrEqual(m.plates);
+    for (const m of MapTypes.rows) expect(m.continents).toBeLessThanOrEqual(m.plates);
   });
 
   it('los anchos son potencias de 2 (el render repite texturas que dividen el ancho)', () => {

@@ -66,26 +66,27 @@ D6 (cilindro) · D21 (≈ 1.500 provincias) · D24 (costo cero) · D56 (la calib
 En orden de trabajo. Lo marcado **Δ** cambia o agrega algo respecto del plan.
 
 **P3.0 Medir antes (Δ)**
-- [ ] `ws geo`: métricas de §8 sobre N semillas en paralelo, con reporte y mapas PNG
-- [ ] Línea base de P2 guardada (commit ebd43e8) y tiempos por etapa en el bench
+- [x] `ws geo`: métricas de §8 sobre N semillas en paralelo, con reporte y mapas PNG
+- [x] Línea base de P2 guardada (commit ebd43e8) y tiempos por etapa en el bench
 
 **P3.1 Tectónica v2**
-- [ ] **Δ** Corteza continental separada de la placa: un continente puede ocupar parte de una placa y
+- [x] **Δ** Corteza continental separada de la placa: un continente puede ocupar parte de una placa y
   tener costas lejos de sus bordes
-- [ ] Bordes por tipo, con ancho y altura según convergencia y edad; fosas, arcos, rifts, dorsales
-- [ ] Puntos calientes con cadenas de islas; plataforma continental explícita
-- [ ] **Δ** Altura en metros con distribución estable entre semillas (corrige el 2–60 %)
-- [ ] Mapas de vulcanismo y sismicidad
+- [x] Bordes por tipo, con ancho y altura según convergencia y edad; fosas, arcos, rifts, dorsales
+- [x] Puntos calientes con cadenas de islas; plataforma continental explícita
+- [x] **Δ** Altura en metros con distribución estable entre semillas (corrige el 2–60 %)
+- [x] Mapas de vulcanismo y sismicidad
 
 **P3.2 Erosión** (🔶 D03-b)
 - [ ] Hidráulica en dos resoluciones + térmica, con intensidad según la edad del mundo
-- [ ] Sedimentación: llanuras aluviales y deltas
-- [ ] Las depresiones se abren por su salida más baja en vez de rellenarse planas
-- [ ] ADR con la medición final en Chrome y Firefox
+  (hecho salvo la edad, que entra con los parámetros de P3.11)
+- [x] Sedimentación: llanuras aluviales y deltas
+- [x] Las depresiones se abren por su salida más baja en vez de rellenarse planas
+- [ ] ADR con la medición final en Chrome y Firefox (ADR-009 escrito; falta Firefox)
 
 **P3.5 Hidrología v2**
-- [ ] Strahler; lagos con salida y salinos según balance de agua; deltas; navegabilidad; inundación
-- [ ] Trazado sin rectas largas en llanura
+- [x] Strahler; lagos con salida y salinos según balance de agua; deltas; navegabilidad; inundación
+- [x] Trazado sin rectas largas en llanura
 
 **P3.3 Clima v2** (🔶 D03-d)
 - [ ] Temperatura con continentalidad y corrientes; vientos en dos dimensiones, no por fila

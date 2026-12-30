@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { generateWorld, type TectonicFields, type WorldParams } from '@ws/worldgen';
 import { drawMap, MAP_KINDS } from './maps';
-import { type GeoMetrics, measureWorld } from './metrics';
+import { type GeoMetrics, measureWorld, onRaster } from './metrics';
 import { encodePng } from './png';
 
 export interface GeoResult {
@@ -34,11 +34,12 @@ export function runGeoSeed(params: WorldParams, mapsDir?: string): GeoResult {
   lap();
   const worldgenMs = performance.now() - t0;
   if (!fields) throw new Error('ws geo: el worldgen no informó la tectónica');
+  const { width, height } = world.raster;
+  const tectonics = onRaster(fields, width, height);
   if (mapsDir !== undefined) {
     mkdirSync(mapsDir, { recursive: true });
-    const { width, height } = world.raster;
     for (const kind of MAP_KINDS) {
-      const png = encodePng(width, height, drawMap(world, fields, kind));
+      const png = encodePng(width, height, drawMap(world, tectonics, kind));
       writeFileSync(join(mapsDir, mapFile(params, kind)), png);
     }
   }
@@ -47,6 +48,6 @@ export function runGeoSeed(params: WorldParams, mapsDir?: string): GeoResult {
     worldHash: world.hash,
     worldgenMs,
     stages,
-    metrics: measureWorld(world, fields),
+    metrics: measureWorld(world, tectonics),
   };
 }

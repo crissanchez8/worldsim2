@@ -219,6 +219,8 @@ function HoverLabel({ hover, world }: { readonly hover: Hover; readonly world: W
         t('map.hover.ocean')
       ) : pick.water === Water.lake ? (
         t('map.hover.lake')
+      ) : pick.water === Water.salt ? (
+        t('map.hover.saltLake')
       ) : (
         <>
           <strong>{t('map.hover.province', { id: pick.province })}</strong>

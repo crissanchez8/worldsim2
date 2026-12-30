@@ -3,6 +3,6 @@
  * versión del motor (DEVELOPMENT_PLAN §8.3). Se sube con cada cambio intencional del golden
  * de simulación o del mundo (BRIEF P1, P1.0): 0.1.0 = primer golden de simulación (P1.0);
  * 0.1.1 = worldgen v1 (P1.1); 0.1.2 = simulación v1 (P1.3); 0.1.3 = calibración con
- * `ws health` (P1.8).
+ * `ws health` (P1.8); 0.3.0 = relieve, ríos y lagos por procesos físicos (P3.1, P3.2, P3.5).
  */
-export const ENGINE_VERSION = '0.1.3';
+export const ENGINE_VERSION = '0.3.0';

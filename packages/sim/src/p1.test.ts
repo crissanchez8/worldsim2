@@ -22,12 +22,17 @@ beforeAll(() => {
 describe('rebanada P1 · sistemas juntos', () => {
   it('60 años desde el −4000 con guard de contratos e invariantes en cada tick', () => {
     const sim = Sim.load(world, midRun, { checks: true });
-    const kinds = new Set<string>();
-    for (let i = 0; i < 60; i++) for (const e of sim.step().events) kinds.add(e.type);
+    for (let i = 0; i < 60; i++) sim.step();
     const s = summarize(sim.ctx, sim.year);
     expect(s.activePolities).toBeGreaterThan(5);
     expect(s.farmingProvinces).toBeGreaterThan(50);
-    // Lo que tiene que pasar en 300 años de este mundo (propiedad observable, L-004).
+  });
+
+  it('en mil años mueren gobernantes, cambian fronteras y crecen ciudades', () => {
+    // Sin guard (cuesta 40 veces más): una ventana corta dependía de la suerte de la seed.
+    const sim = Sim.load(world, midRun);
+    const kinds = new Set<string>();
+    for (let i = 0; i < 1000; i++) for (const e of sim.step().events) kinds.add(e.type);
     for (const k of ['ruler.succeeded', 'person.died', 'territory.changed', 'settlement.grew']) {
       expect(kinds.has(k), k).toBe(true);
     }
@@ -47,7 +52,7 @@ describe('rebanada P1 · sistemas juntos', () => {
   });
 
   it('golden: estado al −4000 (si cambia a propósito, subir ENGINE_VERSION y actualizar)', () => {
-    expect(Sim.load(world, midRun).hash()).toBe('fdf064f9d346d36f');
+    expect(Sim.load(world, midRun).hash()).toBe('c25802d8861a0f26');
   });
 
   it('la historia tiene forma: agricultura, pueblos y polities antes del −4000', () => {

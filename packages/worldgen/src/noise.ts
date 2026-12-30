@@ -3,6 +3,8 @@
 // que da los mismos bits en todo motor JS. Muestreado sobre un cilindro, no tiene costura E-O.
 import type { rng } from '@ws/core';
 import { math } from '@ws/core';
+import { resample } from './field';
+import type { Grid } from './raster';
 
 /** Tabla de permutación duplicada (512 entradas) para evitar el módulo en el lazo caliente. */
 export type Perm = Uint8Array;
@@ -123,4 +125,57 @@ export function cylinderColumns(width: number): {
     cy[x] = radius * math.sin(theta);
   }
   return { cx, cy };
+}
+
+/**
+ * fBm en toda la grilla (`wavelength` en celdas). Con `coarse` > 1 se calcula en una grilla más
+ * gruesa y se interpola: para ruido suave da casi lo mismo por una fracción del costo.
+ */
+export function fbmField(
+  perm: Perm,
+  g: Grid,
+  wavelength: number,
+  octaves: number,
+  gain: number,
+  coarse = 1,
+): Float64Array {
+  const c = { width: g.width / coarse, height: g.height / coarse };
+  const { cx, cy } = cylinderColumns(c.width);
+  const f = coarse / wavelength;
+  const out = new Float64Array(c.width * c.height);
+  for (let y = 0; y < c.height; y++) {
+    for (let x = 0; x < c.width; x++) {
+      out[y * c.width + x] = fbm3(perm, (cx[x] ?? 0) * f, (cy[x] ?? 0) * f, y * f, octaves, gain);
+    }
+  }
+  return coarse === 1 ? out : resample(c, out, g);
+}
+
+/** Crestas (`ridged3`) en las filas pedidas de la grilla (`wavelength` en celdas); 1 en el resto. */
+export function ridgedField(
+  perm: Perm,
+  g: Grid,
+  wavelength: number,
+  octaves: number,
+  gain: number,
+  rows: readonly (readonly [number, number])[],
+): Float64Array {
+  const { cx, cy } = cylinderColumns(g.width);
+  const f = 1 / wavelength;
+  const out = new Float64Array(g.width * g.height).fill(1);
+  for (const [from, to] of rows) {
+    for (let y = from; y < to; y++) {
+      for (let x = 0; x < g.width; x++) {
+        out[y * g.width + x] = ridged3(
+          perm,
+          (cx[x] ?? 0) * f,
+          (cy[x] ?? 0) * f,
+          y * f,
+          octaves,
+          gain,
+        );
+      }
+    }
+  }
+  return out;
 }

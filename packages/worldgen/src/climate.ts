@@ -44,7 +44,12 @@ export interface Climate {
   readonly precipitation: Float32Array;
 }
 
-export function computeClimate(g: Grid, elevation: Float32Array, cellKm: number): Climate {
+export function computeClimate(
+  g: Grid,
+  elevation: Float32Array,
+  ocean: Uint8Array,
+  cellKm: number,
+): Climate {
   const { width, height } = g;
   const n = width * height;
   const temperature = new Float32Array(n);
@@ -65,7 +70,7 @@ export function computeClimate(g: Grid, elevation: Float32Array, cellKm: number)
     // primera solo "carga" la humedad; la segunda registra).
     const dir = windDirection(lat);
     let start = 0;
-    while (start < width && (elevation[row + start] ?? 0) >= 0) start++;
+    while (start < width && !ocean[row + start]) start++;
     let m = start < width ? 1 : CLIMATE.moistureFloor; // fila sin océano: humedad mínima
     if (start === width) start = 0;
     let prevH = 0;
@@ -73,7 +78,7 @@ export function computeClimate(g: Grid, elevation: Float32Array, cellKm: number)
       const x = (((start + dir * s) % width) + width) % width;
       const i = row + x;
       const h = elevation[i] ?? 0;
-      if (h < 0) {
+      if (ocean[i]) {
         m = 1;
         prevH = 0;
         if (s >= width) moisture[i] = 1;
@@ -108,7 +113,7 @@ export function computeClimate(g: Grid, elevation: Float32Array, cellKm: number)
     const base = basePrecipitation(latitudeOf(height, y));
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
-      if ((elevation[i] ?? 0) < 0) {
+      if (ocean[i]) {
         precipitation[i] = base;
         continue;
       }

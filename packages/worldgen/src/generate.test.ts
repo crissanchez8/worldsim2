@@ -3,8 +3,10 @@ import {
   D8_DX,
   D8_DY,
   generateWorld,
+  isLake,
   NO_DIR,
   validateParams,
+  type TectonicFields,
   Water,
   WORLDGEN_STAGES,
   type WorldParams,
@@ -40,7 +42,7 @@ function downstream(w: WorldStatic, i: number): number {
   return (y + (D8_DY[k] ?? 0)) * width + ((x + (D8_DX[k] ?? 0) + width) % width);
 }
 
-describe('worldgen v1 · determinismo', () => {
+describe('worldgen v2 · determinismo', () => {
   it('misma seed → mismo hash; otra seed o tipo → otro', () => {
     const a = world();
     expect(generateWorld(a.params).hash).toBe(a.hash);
@@ -49,7 +51,7 @@ describe('worldgen v1 · determinismo', () => {
   });
 
   it('golden del mundo chico (si cambia a propósito, subir ENGINE_VERSION y actualizar)', () => {
-    expect(world().hash).toBe('2db5ea9ae165bbf5');
+    expect(world().hash).toBe('745c10377edb0c73');
   });
 
   it('avisa cada etapa en orden', () => {
@@ -61,7 +63,7 @@ describe('worldgen v1 · determinismo', () => {
   });
 });
 
-describe('worldgen v1 · relieve y agua', () => {
+describe('worldgen v2 · relieve y agua', () => {
   it.each([
     ['continents', 0.3],
     ['pangaea', 0.4],
@@ -96,22 +98,110 @@ describe('worldgen v1 · relieve y agua', () => {
     expect(opposite).toBeGreaterThan(seam * 4);
   });
 
-  it('ningún tramo de río sube y el caudal no baja aguas abajo', () => {
-    const w = world({ seed: 7 });
-    const { water, flowDir, elevation, flow } = w.raster;
+  // Los controles por celda cuentan infracciones: un `expect` por celda tarda más que el mundo.
+  it.each([1, 7])('ningún tramo de río sube y su orden no baja aguas abajo (seed %i)', (seed) => {
+    const w = world({ seed });
+    const { water, flowDir, elevation, riverOrder } = w.raster;
     let checked = 0;
+    let climbs = 0;
+    let drops = 0;
     for (let i = 0; i < water.length; i++) {
       if (water[i] === Water.ocean || flowDir[i] === NO_DIR) continue;
       const j = downstream(w, i);
       if (water[j] === Water.ocean) continue;
-      expect(elevation[j] ?? 0).toBeLessThanOrEqual(elevation[i] ?? 0);
-      expect(flow[j] ?? 0).toBeGreaterThanOrEqual(flow[i] ?? 0);
       checked++;
+      if ((elevation[j] ?? 0) > (elevation[i] ?? 0)) climbs++;
+      const next = riverOrder[j] ?? 0;
+      if (next > 0 && next < (riverOrder[i] ?? 0)) drops++;
     }
     expect(checked).toBeGreaterThan(10_000);
+    expect({ climbs, drops }).toEqual({ climbs: 0, drops: 0 });
   });
 
-  it('todo drena: desde cualquier celda de tierra se llega al océano siguiendo el desagüe', () => {
+  it('la tierra y los lagos quedan sobre el nivel del mar, y el mar debajo', () => {
+    const { water, elevation } = world().raster;
+    let wrong = 0;
+    for (let i = 0; i < water.length; i++) {
+      if ((water[i] === Water.ocean) !== (elevation[i] ?? 0) < 0) wrong++;
+    }
+    expect(wrong).toBe(0);
+  });
+
+  it('cada lago tiene la superficie plana', () => {
+    const w = world();
+    const { width, height, water, elevation } = w.raster;
+    let lakes = 0;
+    let steps = 0;
+    for (let i = 0; i < water.length; i++) {
+      if (!isLake(water[i])) continue;
+      lakes++;
+      const x = i % width;
+      const y = (i - x) / width;
+      const east = y * width + ((x + 1) % width);
+      if (water[east] === water[i] && elevation[east] !== elevation[i]) steps++;
+      const south = i + width;
+      if (y + 1 < height && water[south] === water[i] && elevation[south] !== elevation[i]) steps++;
+    }
+    expect(lakes).toBeGreaterThan(0);
+    expect(steps).toBe(0);
+  });
+
+  it.each([
+    [2, 'continents', 0.3],
+    [3, 'pangaea', 0.3],
+    [4, 'archipelago', 0.2],
+  ] as const)(
+    'la altura no depende de la suerte: 5–20 %% de la tierra sobre 2.000 m (seed %i, %s)',
+    (seed, mapType, landFraction) => {
+      const { water, elevation } = world({ seed, mapType, landFraction }).raster;
+      let land = 0;
+      let high = 0;
+      let top = 0;
+      for (let i = 0; i < water.length; i++) {
+        if (water[i] === Water.ocean) continue;
+        const h = elevation[i] ?? 0;
+        land++;
+        if (h > 2000) high++;
+        if (h > top) top = h;
+      }
+      expect(high / land).toBeGreaterThan(0.05);
+      expect(high / land).toBeLessThan(0.2);
+      expect(top).toBeLessThan(9000);
+    },
+  );
+
+  it('las cordilleras están donde chocan placas, y las costas no copian sus bordes', () => {
+    let fields: TectonicFields | undefined;
+    const p: WorldParams = { seed: 2, size: 'small', mapType: 'continents', landFraction: 0.3 };
+    const w = generateWorld(p, undefined, { tectonics: (f) => (fields = f) });
+    if (!fields) throw new Error('la tectónica no llegó al inspector');
+    const { grid, boundaryKm, convergence } = fields;
+    const { width, water, elevation } = w.raster;
+    const scale = width / grid.width;
+    let high = 0;
+    let atRange = 0;
+    let coast = 0;
+    let coastAtBoundary = 0;
+    for (let i = 0; i < water.length; i++) {
+      if (water[i] === Water.ocean) continue;
+      const x = i % width;
+      const y = (i - x) / width;
+      const c = Math.floor(y / scale) * grid.width + Math.floor(x / scale);
+      const km = boundaryKm[c] ?? 0;
+      if ((elevation[i] ?? 0) > 2000) {
+        high++;
+        if (km < 700 && (convergence[c] ?? 0) > 0) atRange++;
+      }
+      if (water[y * width + ((x + 1) % width)] === Water.ocean) {
+        coast++;
+        if (km < 60) coastAtBoundary++;
+      }
+    }
+    expect(atRange / high).toBeGreaterThan(0.65);
+    expect(coastAtBoundary / coast).toBeLessThan(0.15);
+  });
+
+  it('todo drena: siguiendo el desagüe se llega al mar o a un lago salado', () => {
     const w = world();
     const { water, flowDir } = w.raster;
     for (let i = 0; i < water.length; i += 97) {
@@ -122,21 +212,21 @@ describe('worldgen v1 · relieve y agua', () => {
         c = downstream(w, c);
         steps++;
       }
-      expect(water[c]).toBe(Water.ocean);
+      expect([Water.ocean, Water.salt]).toContain(water[c]);
     }
   });
 });
 
-describe('worldgen v1 · provincias y mares', () => {
+describe('worldgen v2 · provincias y mares', () => {
   it('toda celda de tierra tiene provincia; el agua no; cada océano tiene zona', () => {
     const w = world({ mapType: 'archipelago', landFraction: 0.2 });
     const { water, province, seaZone } = w.raster;
+    let wrong = 0;
     for (let i = 0; i < water.length; i++) {
-      if (water[i] === Water.land) expect(province[i]).toBeGreaterThan(0);
-      else expect(province[i]).toBe(0);
-      if (water[i] === Water.ocean) expect(seaZone[i]).toBeGreaterThan(0);
-      else expect(seaZone[i]).toBe(0);
+      if ((water[i] === Water.land) !== (province[i] ?? 0) > 0) wrong++;
+      if ((water[i] === Water.ocean) !== (seaZone[i] ?? 0) > 0) wrong++;
     }
+    expect(wrong).toBe(0);
   });
 
   it('toda provincia es conexa (8-conexa, con wrap)', () => {
@@ -197,7 +287,7 @@ describe('worldgen v1 · provincias y mares', () => {
   });
 });
 
-describe('worldgen v1 · parámetros', () => {
+describe('worldgen v2 · parámetros', () => {
   it('rechaza parámetros inválidos', () => {
     const ok: WorldParams = { seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 };
     expect(() => {

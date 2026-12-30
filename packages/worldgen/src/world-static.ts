@@ -26,7 +26,7 @@ export interface WorldRaster {
   readonly cellKm: number;
   /** m sobre el nivel del mar; en tierra y lagos, la superficie (lagos a nivel de desborde). */
   readonly elevation: Float32Array;
-  /** 0 tierra, 1 océano, 2 lago (`Water`). */
+  /** 0 tierra, 1 océano, 2 lago, 3 lago salado sin salida (`Water`). */
   readonly water: Uint8Array;
   /** celsius (media anual). */
   readonly temperature: Float32Array;
@@ -38,6 +38,13 @@ export interface WorldRaster {
   readonly flow: Float32Array;
   /** Desagüe D8 (0–7) de tierra y lagos; 255 sin desagüe. */
   readonly flowDir: Uint8Array;
+  /** Orden de Strahler (count); 0 donde no hay río. */
+  readonly riverOrder: Uint8Array;
+  /** Parte de la celda que inundan las crecidas (score [0, 255]). */
+  readonly floodplain: Uint8Array;
+  /** Actividad volcánica y sísmica (score [0, 255]). */
+  readonly volcanism: Uint8Array;
+  readonly seismicity: Uint8Array;
   /** id de provincia; 0 = agua. */
   readonly province: Uint16Array;
   /** id de zona marítima; 0 = tierra o lago. */
@@ -141,6 +148,10 @@ export function worldArrays(world: WorldStaticData): readonly [string, NumericAr
     ['raster.biome', r.biome],
     ['raster.flow', r.flow],
     ['raster.flowDir', r.flowDir],
+    ['raster.riverOrder', r.riverOrder],
+    ['raster.floodplain', r.floodplain],
+    ['raster.volcanism', r.volcanism],
+    ['raster.seismicity', r.seismicity],
     ['raster.province', r.province],
     ['raster.seaZone', r.seaZone],
     ['provinces.area', p.area],

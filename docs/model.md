@@ -162,7 +162,7 @@ la acuñación, los precios son de trueque expresados en la misma unidad de cuen
 | Campo | Tipo | Unidad | Fase |
 |---|---|---|---|
 | elevation | f32 | m | P1 |
-| plate | u8 | id | P1 |
+| plate | u8 | id | ⏳ no se guarda: la tectónica la expone al inspector del worldgen (`TectonicFields`) |
 | temperature | f32 | celsius | P1 (media anual) |
 | tempAmplitude | f32 | celsius | P3 (estacionalidad) |
 | precipitation | f32 | mm_per_year | P1 |
@@ -172,7 +172,10 @@ la acuñación, los precios son de trueque expresados en la misma unidad de cuen
 | soil | u8 | enum<Soil> | P3 |
 | fertility | f32 | fraction | P3 |
 | flow | f32 | m3_per_s | P1 |
+| water | u8 | enum | P1: tierra, océano, lago; P3 suma lago salado (sin salida: ahí terminan sus ríos) |
+| flowDir | u8 | enum | P1 (D8 0–7; 255 = sin desagüe) |
 | riverOrder | u8 | count | P3 (Strahler) |
+| floodplain | u8 | score [0, 255] | P3 (parte de la celda que inundan las crecidas; la usan los suelos) |
 | volcanism, seismicity | u8 | score [0, 255] | P3 (los usa P10) |
 | floodYear | i16 | year | P3 (deglaciación; 0 = nunca) |
 | province | u16 | id | P1 (0 = mar) |

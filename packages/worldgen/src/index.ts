@@ -11,9 +11,9 @@ export {
 } from './generate';
 export { createGridWorld, type GridOptions } from './grid';
 export { MinHeap } from './heap';
-export { Water } from './hydrology';
+export { isLake, Water } from './hydrology';
 export { D8_DX, D8_DY, NO_DIR } from './raster';
-export type { TectonicFields } from './relief';
+export type { TectonicFields } from './tectonics';
 export {
   EdgeKind,
   hashWorldStatic,

@@ -56,8 +56,8 @@ function normalized(m: Metric, calibrationMs: number): number {
  * valen para la máquina de referencia (M1 Pro); el runner del CI es más lento pero entra con margen.
  */
 export const BUDGETS: Readonly<Record<string, number>> = {
-  /** s: mundo mediano generado (criterio de salida de P1: ≤ 20 s). */
-  'worldgen.medium': 20,
+  /** s: mundo mediano generado en Node (D76: tope propio; en el navegador el criterio es ≤ 20 s). */
+  'worldgen.medium': 12,
   /** ms por año simulado en el mundo mediano: promedio ≤ 10 y p95 ≤ 25. */
   'world.medium.msPerYear': 10,
   'world.medium.msPerYearP95': 25,

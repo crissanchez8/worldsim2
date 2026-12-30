@@ -34,6 +34,7 @@ export const es = {
       area: '{{area}} km²',
       ocean: 'Océano',
       lake: 'Lago',
+      saltLake: 'Lago salado',
     },
   },
   live: {

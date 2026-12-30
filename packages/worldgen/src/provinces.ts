@@ -19,6 +19,8 @@ export interface ProvinceInputs {
   readonly water: Uint8Array;
   readonly biome: Uint8Array;
   readonly flow: Float32Array;
+  /** 1 = río navegable. */
+  readonly navigable: Uint8Array;
   readonly habitability: Float32Array;
   readonly temperature: Float32Array;
   readonly precipitation: Float32Array;
@@ -93,6 +95,7 @@ export function provinceStatics(
   const sumPrecip = new Float64Array(count + 1);
   const sumMove = new Float64Array(count + 1);
   const maxRiverFlow = new Float32Array(count + 1);
+  const navigableRiver = new Uint8Array(count + 1);
   const coastal = new Uint8Array(count + 1);
   const biomes = Biomes.rows.length;
   const biomeCells = new Uint32Array((count + 1) * biomes);
@@ -119,6 +122,7 @@ export function provinceStatics(
     sumMove[p] = (sumMove[p] ?? 0) + (row?.moveCost ?? 1);
     biomeCells[p * biomes + b] = (biomeCells[p * biomes + b] ?? 0) + 1;
     if ((input.flow[i] ?? 0) > (maxRiverFlow[p] ?? 0)) maxRiverFlow[p] = input.flow[i] ?? 0;
+    if (input.navigable[i]) navigableRiver[p] = 1;
     if (!coastal[p]) {
       if (
         ocean(y * width + ((x + 1) % width)) ||
@@ -145,7 +149,7 @@ export function provinceStatics(
     meanPrecipitation: new Float32Array(count + 1),
     dominantBiome: new Uint8Array(count + 1),
     maxRiverFlow,
-    navigableRiver: new Uint8Array(count + 1),
+    navigableRiver,
     centroidX: new Float32Array(count + 1),
     centroidY: new Float32Array(count + 1),
     centroidLat: new Float32Array(count + 1),
@@ -168,7 +172,6 @@ export function provinceStatics(
       if ((biomeCells[p * biomes + b] ?? 0) > (biomeCells[p * biomes + best] ?? 0)) best = b;
     }
     out.dominantBiome[p] = best;
-    out.navigableRiver[p] = (maxRiverFlow[p] ?? 0) >= HYDROLOGY.navigableFlow ? 1 : 0;
     const cx = ((((anchorX[p] ?? 0) + (sumDx[p] ?? 0) / c) % width) + width) % width;
     const cy = (sumY[p] ?? 0) / c;
     out.centroidX[p] = cx;

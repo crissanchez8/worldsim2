@@ -98,12 +98,25 @@ const FOG_NEAR_MAX_OF_FAR = 0.7;
 /** Relación de píxeles máxima por defecto (ratio). */
 const DEFAULT_MAX_DPR = 2;
 
-/** Provincia del encuadre inicial: la más habitable (en el primer id si empatan). */
+/**
+ * Dónde se abre el mapa: la provincia con más tierra habitable alrededor (ella y sus vecinas). Mirar
+ * solo la mejor provincia podía abrir en una isla perdida en el océano.
+ */
 function startProvince(world: WorldStatic): number {
-  const { count, habitability } = world.provinces;
+  const { count, habitability, area } = world.provinces;
+  const { offsets, neighbors } = world.graph;
+  const people = (id: number) => (habitability[id] ?? 0) * (area[id] ?? 0);
   let best = 1;
-  for (let id = 2; id <= count; id++) {
-    if ((habitability[id] ?? 0) > (habitability[best] ?? 0)) best = id;
+  let most = -1;
+  for (let id = 1; id <= count; id++) {
+    let around = people(id);
+    for (let e = offsets[id] ?? 0; e < (offsets[id + 1] ?? 0); e++) {
+      around += people(neighbors[e] ?? 0);
+    }
+    if (around > most) {
+      most = around;
+      best = id;
+    }
   }
   return best;
 }

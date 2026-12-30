@@ -4,6 +4,7 @@ import { Biomes } from '@ws/content';
 import {
   D8_DX,
   D8_DY,
+  isLake,
   neighborsOf,
   NO_DIR,
   type TectonicFields,
@@ -229,7 +230,7 @@ function lakes(w: WorldStatic) {
   const stack: number[] = [];
   for (let start = 0; start < water.length; start++) {
     if (water[start] === Water.land) land++;
-    if (water[start] !== Water.lake || seen[start]) continue;
+    if (!isLake(water[start]) || seen[start]) continue;
     bodies++;
     seen[start] = 1;
     stack.push(start);
@@ -242,7 +243,7 @@ function lakes(w: WorldStatic) {
         const ny = y + (D8_DY[k] ?? 0);
         if (ny < 0 || ny >= height) continue;
         const j = ny * width + ((x + (D8_DX[k] ?? 0) + width) % width);
-        if (seen[j] || water[j] !== Water.lake) continue;
+        if (seen[j] || !isLake(water[j])) continue;
         seen[j] = 1;
         stack.push(j);
       }
@@ -274,6 +275,27 @@ function provinces(w: WorldStatic) {
   };
 }
 
+/** La tectónica se calcula en una grilla más gruesa: la lleva a la del mundo (celda más cercana). */
+export function onRaster(t: TectonicFields, width: number, height: number): TectonicFields {
+  if (t.grid.width === width) return t;
+  const n = width * height;
+  const plate = new Uint8Array(n);
+  const boundaryKm = new Float32Array(n);
+  const convergence = new Float32Array(n);
+  const s = t.grid.width / width;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      const j = Math.floor(y * s) * t.grid.width + Math.floor(x * s);
+      plate[i] = t.plate[j] ?? 0;
+      boundaryKm[i] = t.boundaryKm[j] ?? 0;
+      convergence[i] = t.convergence[j] ?? 0;
+    }
+  }
+  return { grid: { width, height }, plate, boundaryKm, convergence };
+}
+
+/** `t` tiene que estar en la grilla del mundo (`onRaster`). */
 export function measureWorld(w: WorldStatic, t: TectonicFields): GeoMetrics {
   return { ...relief(w, t), ...climate(w), ...rivers(w), ...lakes(w), ...provinces(w) };
 }

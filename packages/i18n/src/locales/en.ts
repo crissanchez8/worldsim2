@@ -31,6 +31,7 @@ export const en: Catalog = {
       area: '{{area}} km²',
       ocean: 'Ocean',
       lake: 'Lake',
+      saltLake: 'Salt lake',
     },
   },
   live: {
