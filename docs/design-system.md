@@ -84,7 +84,7 @@ profundidad.
 | `quantity` (azul) | Cantidad de gente o cosas | Densidad, urbanización |
 | `value` (tierra) | Valor o intensidad | Riqueza, precios, control |
 | `diverging` (azul – neutro – óxido) | Por debajo y por encima de una referencia | Crecimiento, estabilidad |
-| `BIOME_COLOR` | 9 categorías | Biomas |
+| `BIOME_COLOR` | 14 categorías (D77), ΔE00 ≥ 10 en las 4 visiones | Biomas |
 
 Los tests exigen claridad monótona y pasos vecinos distinguibles en visión normal, protanopia,
 deuteranopia y tritanopia.

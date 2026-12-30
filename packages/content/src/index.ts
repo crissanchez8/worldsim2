@@ -10,7 +10,7 @@ import { MapTypes, WorldSizes } from './tables/world';
 
 export { canonicalJson } from './canonical';
 export { ContentError, type ContentRow, type ContentTable, defineTable } from './table';
-export { Biomes, classifyBiome } from './tables/biomes';
+export { aridityOf, Biomes, type BiomeSite, classifyBiome } from './tables/biomes';
 export { Eras, INNOVATION_STATS, Innovations, SettlementLevels } from './tables/knowledge';
 export { Laws, Strata } from './tables/society';
 export { MapTypes, WorldSizes } from './tables/world';

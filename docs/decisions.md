@@ -89,6 +89,9 @@
 | D81 | 2026-12-30 | D03-g Génesis como **mapa plano animado en "Crear"**, sin demoras artificiales y con cuadros fijos si se pidió menos movimiento | BRIEF P3 §5; en 3D obligaría a bajar el motor 3D en la primera pantalla | P3 |
 | D82 | 2026-12-30 | Recursos, suelos y especies se ven en el inspector desde P3, aunque recién tengan efecto en P4 y P6. Los mundos guardados con el motor anterior no se podrán abrir después de P3: mensaje claro, con exportar y borrar | BRIEF P3, preguntas 2 y 3 | P3 |
 | D83 | 2026-12-30 | La probabilidad de inventar la agricultura sube de 6,7e-7 a 1,1e-6 por año (contenido). **Provisoria:** se recalibra al cerrar P3, cuando biomas y suelos definan la tierra cultivable | Con el relieve nuevo hay menos tierra cultivable y la espera media pasó de ≈ 1.700 a ≈ 2.700 años: 1 de 12 mundos no salía de la prehistoria. Con el valor nuevo, 0 de 12 | P3 |
+| D84 | 2026-12-30 | Umbrales Δ del relieve confirmados: tierra sobre 2.000 m entre 5 y 20 %, ríos grandes en tramos rectos ≤ 10 %, bioma más común por fila ≤ 55 %. Y **más tierra cerca de los polos** (9–22 % más allá de los 60°; antes 3–14 %) | Checkpoint 1 de P3 ("Apruebo, más polos"); la Tierra tiene ≈ 18 %, y sin eso casi no hay tundra ni hielo | P3 |
+| D85 | 2026-12-30 | Los biomas se eligen por **aridez de Köppen** (lluvia sobre un umbral que sube con el calor y con la lluvia de verano) y no por lluvia sola. La pradera pide además un verano de 21 °C o más, y la estepa llega a una aridez de 1,2 | Decisión técnica de P3.4 dentro de D77. Con lluvia sola, 400 mm daban lo mismo en Siberia que en el Sahel. 25 lugares conocidos lo fijan en `tables.test.ts` | P3 |
+| D86 | 2026-12-30 | La comparación con la Tierra es un comando (`ws earth`) y un test: relieve ETOPO a un punto por grado y promedios de lluvia de GPCP por región, con cita. El archivo de lluvia original no está en el repo | Aplica D78. Los 48 parámetros generales del clima se ajustaron contra esa misma lluvia, así que la comparación es un piso para cambios futuros y no una validación independiente | P3 |
 
 ## Aprobaciones de fase
 
@@ -108,3 +111,4 @@
 | 2026-12-28 | P2 | 🎨 Checkpoint 3 aprobado ("Apruebo, seguí") | App re-vestida con el Design System (P2.11). No detalló en qué navegadores la recorrió. Se habilitan P2.10 y P2.12 |
 | 2026-12-29 | P2 | **Fase cerrada** (OK de Cristian: "OK, cerrá P2") | REPORT en `docs/phases/P02/REPORT.md`; confirma D74 (voz). Safari queda sin verificar. El merge del PR #3 a `main` espera su revisión. Próxima fase: P3 con `docs/prompts/P03-planeta.md` |
 | 2026-12-30 | P3 | BRIEF aprobado ("Apruebo todo") | D75–D82: las siete decisiones como se recomendaron, las dos descargas de NOAA y las tres preguntas; PR #3 (P2) ya mergeado a `main` (ebd43e8) |
+| 2026-12-30 | P3 | 🔎 Checkpoint 1 aprobado ("Apruebo, más polos") | Relieve, ríos y lagos (D84). Se habilitan P3.3 y P3.4 |

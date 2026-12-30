@@ -1,28 +1,84 @@
-// Biomas v1 (tabla en `@ws/content`) y habitabilidad por celda (densidad de provincias y
+// Biomas v2 (P3.4; tabla en `@ws/content`), vegetación y habitabilidad por celda (densidad de provincias y
 // población inicial).
-import { Biomes, classifyBiome } from '@ws/content';
-import { HYDROLOGY, PROVINCES, REFERENCE_WIDTH } from './config';
+import { aridityOf, Biomes, classifyBiome } from '@ws/content';
+import { math, rng } from '@ws/core';
+import type { Climate } from './climate';
+import { BIOME, HYDROLOGY, PROVINCES, REFERENCE_WIDTH } from './config';
 import { Water } from './hydrology';
+import { createPerm, fbmField } from './noise';
 import { D8_DX, D8_DY, type Grid } from './raster';
 
 /** Sin bioma (agua). */
 export const NO_BIOME = 255;
 
+const SUB_WARMER = 1;
+const SUB_WETTER = 2;
+
+export interface BiomeInput {
+  readonly elevation: Float32Array;
+  readonly water: Uint8Array;
+  readonly climate: Climate;
+  /** score [0, 255]. */
+  readonly floodplain: Uint8Array;
+}
+
+/**
+ * Bioma y vegetación (score [0, 255]) por celda de tierra. Las fronteras no siguen la isoterma: un
+ * ruido hace de lo que el modelo no ve (suelos, incendios, exposición).
+ */
 export function computeBiomes(
+  seed: number,
   g: Grid,
-  elevation: Float32Array,
-  water: Uint8Array,
-  temperature: Float32Array,
-  precipitation: Float32Array,
-): Uint8Array {
-  const biome = new Uint8Array(g.width * g.height);
-  for (let i = 0; i < biome.length; i++) {
-    biome[i] =
-      water[i] === Water.land
-        ? classifyBiome(temperature[i] ?? 0, precipitation[i] ?? 0, elevation[i] ?? 0)
-        : NO_BIOME;
+  cellKm: number,
+  input: BiomeInput,
+): { biome: Uint8Array; vegetation: Uint8Array } {
+  const { elevation, water, climate, floodplain } = input;
+  const n = g.width * g.height;
+  const biome = new Uint8Array(n);
+  const vegetation = new Uint8Array(n);
+  const stream = rng.createRng(seed).stream(rng.Streams.worldgenClimate);
+  const noise = (sub: number) =>
+    fbmField(
+      createPerm(stream.sub(sub).at(0, 0)),
+      g,
+      BIOME.noiseKm / cellKm,
+      BIOME.noiseOctaves,
+      BIOME.noiseGain,
+      2,
+    );
+  const warmer = noise(SUB_WARMER);
+  const wetter = noise(SUB_WETTER);
+  const site = {
+    temperature: 0,
+    amplitude: 0,
+    precipitation: 0,
+    seasonality: 0,
+    elevation: 0,
+    flooded: 0,
+  };
+  for (let i = 0; i < n; i++) {
+    if (water[i] !== Water.land) {
+      biome[i] = NO_BIOME;
+      continue;
+    }
+    site.temperature = (climate.temperature[i] ?? 0) + BIOME.noiseC * (warmer[i] ?? 0);
+    site.amplitude = climate.tempAmplitude[i] ?? 0;
+    site.precipitation =
+      (climate.precipitation[i] ?? 0) * math.exp(BIOME.noiseRain * (wetter[i] ?? 0));
+    site.seasonality = climate.precipSeasonality[i] ?? 0;
+    site.elevation = elevation[i] ?? 0;
+    site.flooded = (floodplain[i] ?? 0) / 255;
+    biome[i] = classifyBiome(site);
+    // Crece con el agua hasta saturar y con el calor de la estación cálida.
+    const water01 = 1 - math.exp(-BIOME.vegetationByAridity * aridityOf(site));
+    const warm = math.smoothstep(
+      BIOME.growthFromC,
+      BIOME.growthToC,
+      site.temperature + site.amplitude,
+    );
+    vegetation[i] = Math.round(255 * water01 * warm);
   }
-  return biome;
+  return { biome, vegetation };
 }
 
 /** Máximo desnivel (m) con los 4 vecinos de la celda. */

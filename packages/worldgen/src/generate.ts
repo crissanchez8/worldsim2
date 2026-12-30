@@ -78,7 +78,8 @@ export function generateWorld(
   inspector?.tectonics?.(terrain.tectonics);
 
   stage('climate');
-  const { temperature, precipitation } = computeClimate(g, elevation, terrain.ocean, cellKm);
+  const climate = computeClimate(g, elevation, terrain.ocean, cellKm);
+  const { temperature, precipitation } = climate;
 
   stage('hydrology');
   const { navigable, ...rivers } = computeHydrology(
@@ -93,7 +94,12 @@ export function generateWorld(
   const { water, flow } = rivers;
 
   stage('biomes');
-  const biome = computeBiomes(g, elevation, water, temperature, precipitation);
+  const { biome, vegetation } = computeBiomes(params.seed, g, cellKm, {
+    elevation,
+    water,
+    climate,
+    floodplain: rivers.floodplain,
+  });
   const habitability = computeHabitability(g, elevation, water, biome, flow);
 
   stage('provinces');
@@ -137,9 +143,9 @@ export function generateWorld(
       cellKm,
       elevation,
       ...rivers,
-      temperature,
-      precipitation,
+      ...climate,
       biome,
+      vegetation,
       volcanism: terrain.volcanism,
       seismicity: terrain.seismicity,
       province,

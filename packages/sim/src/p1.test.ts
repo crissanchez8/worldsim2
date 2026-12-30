@@ -52,7 +52,7 @@ describe('rebanada P1 · sistemas juntos', () => {
   });
 
   it('golden: estado al −4000 (si cambia a propósito, subir ENGINE_VERSION y actualizar)', () => {
-    expect(Sim.load(world, midRun).hash()).toBe('c25802d8861a0f26');
+    expect(Sim.load(world, midRun).hash()).toBe('b5ea3e20b245077c');
   });
 
   it('la historia tiene forma: agricultura, pueblos y polities antes del −4000', () => {

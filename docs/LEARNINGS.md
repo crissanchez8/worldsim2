@@ -442,6 +442,25 @@
 - **Cómo detectarlo antes:** el test falla al cambiar la semilla.
 - **Promovido a CLAUDE.md:** no.
 
+### L-039 · Un ajuste automático tapa los errores del modelo
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** observación propia (ajuste del clima contra la lluvia de la Tierra)
+- **Contexto:** 40 parámetros del clima buscados por un programa que minimiza la diferencia con la lluvia medida.
+- **Qué pasó:** el cálculo de la humedad cortaba antes de terminar, y el ajuste lo compensaba con valores raros (mezcla enorme, aire del mar a mitad de humedad). El error bajaba y el modelo era peor.
+- **Causa raíz:** se ajustó sin comprobar antes que el resultado no dependiera de la cantidad de vueltas del cálculo.
+- **Regla:** antes de ajustar, duplicar las vueltas y ver que el resultado casi no cambie. Al ajustar, anclar cada parámetro a su valor físico y mirar los que terminan en el borde de su rango.
+- **Cómo detectarlo antes:** el mismo control de vueltas; un parámetro pegado a su límite.
+- **Promovido a CLAUDE.md:** no.
+
+### L-040 · Una regla corregida se prueba con casos que no se usaron para corregirla
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** observación propia (tabla de biomas)
+- **Contexto:** tres lugares conocidos daban el bioma equivocado (Berlín, Omaha, Astaná).
+- **Qué pasó:** los umbrales nuevos arreglaban los tres y rompían un cuarto que no estaba en la lista: Santiago de Chile pasaba a estepa.
+- **Regla:** al mover un umbral para arreglar unos casos, sumar en el mismo cambio casos nuevos a cada lado de la frontera.
+- **Cómo detectarlo antes:** la lista de lugares de `tables.test.ts`, ahora con 25.
+- **Promovido a CLAUDE.md:** no.
+
 ---
 
 ## Herencia del proyecto anterior (`human-history-simulator`)

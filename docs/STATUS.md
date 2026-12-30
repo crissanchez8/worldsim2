@@ -7,8 +7,8 @@
 |---|---|
 | **Última actualización** | 2026-12-30 |
 | **Fase actual** | P3 — El planeta físico |
-| **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
-| **Próximo paso** | 🔎 Checkpoint 1 (relieve): Cristian revisa seis mundos antes/después y confirma los tres umbrales Δ. Después, P3.3 clima v2 y P3.4 biomas v2 |
+| **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82; checkpoint 1 aprobado, D84) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
+| **Próximo paso** | 🔎 Checkpoint 2 (clima y biomas): Cristian revisa los [seis mundos y la comparación con la Tierra](phases/P03/checkpoint-2.md) y decide dos límites (bioma por fila, desierto en pangeas). Después, P3.6 suelos, P3.7 recursos y P3.8 especies |
 | **Bloqueos** | Ninguno |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0, P1 y P2 mergeadas (PR #1, #2 y #3) · rama `phase/p03-planeta` (local) · producción en https://worldsim2.pages.dev |
 
@@ -34,6 +34,18 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2026-12-30 (sesión P3-1, checkpoint 1 aprobado; P3.3 y P3.4 hechas; checkpoint 2 listo):**
+  - Cristian aprobó el relieve, los tres umbrales y más tierra cerca de los polos (D84): pasó de ≈ 8 a ≈ 16 % más allá de 60°;
+  - **clima nuevo (motor 0.4.0):** temperatura con interior de continente y corrientes; vientos en dos dimensiones; humedad en tres momentos del año, con sombra de lluvia, monzones y desiertos de costa oeste. **14 biomas** por aridez (D85), bordes irregulares y campo de vegetación;
+  - **`ws earth`** (D86) compara el clima con la lluvia real en 27 regiones: correlación 0,84, error típico ×1,57. Los parámetros se ajustaron contra esa misma lluvia: es un piso, no una validación independiente;
+  - **30 mundos medianos:** bioma por fila 61 → 52 % (cumplen 22 de 30, antes 1); 11 de 30 con todo en verde (antes 1). Las 10 pangeas fallan por desierto en el ecuador. Provincias: 26 y 20 de 30 (P3.10);
+  - **para decidir (checkpoint 2):** la Tierra misma da 55–59 % de bioma por fila, sobre el límite de 55; y las pangeas tienen el centro del ecuador seco, como la real en el Pérmico;
+  - **historia** en 12 semillas: 0 errores, 0 choques de color, todas con estados en el 1 d.C. (38–91). La semilla 1 inventa la agricultura en 5342 a.C. y no llega a tener ciudad: se ajusta con D83 al cerrar P3;
+  - **tiempo:** mundo mediano 8,4 s en Node (tope 12); el clima, 0,8 s. `pnpm check` en verde; determinismo Node = Chromium en la corrida completa; E2E de la web 5 de 6 (la que falla abre Firefox, que no arranca acá: lo corre el CI). **Sin medir:** Chrome con GPU real en 0.4.0 y Firefox;
+  - los tests nuevos se probaron con 25 roturas a propósito: las 25 se detectan (al principio, 15);
+  - **limitaciones conocidas:** Congo, este de EE. UU. y Chaco secos de más; nordeste de Brasil y Patagonia húmedos de más; Roma y Argel no salen mediterráneas;
+  - al subir la rama sigue pendiente regenerar la línea base del bench del CI. LEARNINGS L-039 y L-040. Rama sin subir.
+
 - **2026-12-30 (sesión P3-1, P3.0, P3.1, P3.2 y P3.5 hechas; checkpoint 1 listo):**
   - **`ws geo`** mide N planetas contra los criterios de P3; línea base del motor 0.1.3 en `docs/phases/P03/geo-baseline.json`;
   - **planeta nuevo (motor 0.3.0):** placas y continentes separados, cordilleras, fosas, arcos de islas y volcanes; erosión a dos resoluciones con sedimento y deltas; lagos dulces y salados según lluvia y evaporación; orden de los ríos, navegabilidad y llanuras de inundación;

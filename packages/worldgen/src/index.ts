@@ -1,4 +1,5 @@
 export { NO_BIOME } from './biomes';
+export { type Climate, type ClimateOptions, computeClimate } from './climate';
 export { PLANET } from './config';
 export {
   generateWorld,

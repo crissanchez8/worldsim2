@@ -75,7 +75,7 @@ describe('canonicalJson', () => {
 describe('hash de contenido', () => {
   it('golden: solo cambia si cambia el contenido (al cambiarlo a propósito, actualizar acá)', () => {
     expect(CONTENT_HASH).toMatch(/^[0-9a-f]{16}$/);
-    expect(CONTENT_HASH).toBe('f52534f67a970506');
+    expect(CONTENT_HASH).toBe('ebfc033b15a822ef');
   });
 
   it('un valor, el orden de las filas o el orden de las tablas cambian el hash', () => {

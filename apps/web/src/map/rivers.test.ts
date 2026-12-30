@@ -4,7 +4,7 @@ import { buildRiverGeometry, flowT, smoothRiver, traceRivers } from './rivers';
 import { wrap } from './wrap';
 
 /** Los tests que generan un mundo real tardan segundos; con `pnpm check` en paralelo, más (ms). */
-const REAL_WORLD_TIMEOUT_MS = 30_000;
+const REAL_WORLD_TIMEOUT_MS = 120_000;
 
 /** Direcciones D8 por nombre (orden de `D8_DX`/`D8_DY`). */
 const E = 0;

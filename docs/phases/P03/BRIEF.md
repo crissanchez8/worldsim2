@@ -89,13 +89,13 @@ En orden de trabajo. Lo marcado **Δ** cambia o agrega algo respecto del plan.
 - [x] Trazado sin rectas largas en llanura
 
 **P3.3 Clima v2** (🔶 D03-d)
-- [ ] Temperatura con continentalidad y corrientes; vientos en dos dimensiones, no por fila
-- [ ] Humedad con sombra orográfica; ZCIT que se mueve con la estación; amplitud y lluvia estacional
-- [ ] Parámetros de temperatura y lluvia global
+- [x] Temperatura con continentalidad y corrientes; vientos en dos dimensiones, no por fila
+- [x] Humedad con sombra orográfica; ZCIT que se mueve con la estación; amplitud y lluvia estacional
+- [x] Parámetros de temperatura y lluvia global (en el motor; se conectan a "Crear" en P3.11)
 
 **P3.4 Biomas v2** (🔶 D03-c)
-- [ ] 14 clases con estacionalidad, transiciones irregulares y campo de vegetación
-- [ ] Colores en el Design System **antes** de pintarlos, con los tests de daltonismo
+- [x] 14 clases con estacionalidad, transiciones irregulares y campo de vegetación
+- [x] Colores en el Design System **antes** de pintarlos, con los tests de daltonismo
 
 **P3.6 Suelos · P3.7 Recursos · P3.8 Especies**
 - [ ] Suelos por material, clima y edad; fertilidad y laboreo

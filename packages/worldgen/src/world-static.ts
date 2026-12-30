@@ -30,10 +30,16 @@ export interface WorldRaster {
   readonly water: Uint8Array;
   /** celsius (media anual). */
   readonly temperature: Float32Array;
+  /** Semiamplitud anual (celsius): la estación cálida está a media + amplitud. */
+  readonly tempAmplitude: Float32Array;
   /** mm_per_year. */
   readonly precipitation: Float32Array;
+  /** ratio [−1, 1]: (verano − invierno) / (verano + invierno). */
+  readonly precipSeasonality: Float32Array;
   /** Índice de `Biomes` (content); 255 en el agua. */
   readonly biome: Uint8Array;
+  /** Cobertura vegetal (score [0, 255]). */
+  readonly vegetation: Uint8Array;
   /** m3_per_s. */
   readonly flow: Float32Array;
   /** Desagüe D8 (0–7) de tierra y lagos; 255 sin desagüe. */
@@ -144,8 +150,11 @@ export function worldArrays(world: WorldStaticData): readonly [string, NumericAr
     ['raster.elevation', r.elevation],
     ['raster.water', r.water],
     ['raster.temperature', r.temperature],
+    ['raster.tempAmplitude', r.tempAmplitude],
     ['raster.precipitation', r.precipitation],
+    ['raster.precipSeasonality', r.precipSeasonality],
     ['raster.biome', r.biome],
+    ['raster.vegetation', r.vegetation],
     ['raster.flow', r.flow],
     ['raster.flowDir', r.flowDir],
     ['raster.riverOrder', r.riverOrder],

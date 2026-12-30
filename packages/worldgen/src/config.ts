@@ -14,40 +14,109 @@ export const PLANET = {
 /** Escalas de ancho en celdas se dan para el mundo mediano (2048) y se escalan por `width/2048`. */
 export const REFERENCE_WIDTH = 2048;
 
+/**
+ * Clima v2 (P3.3). Se calcula en una grilla propia y en tres momentos: los dos solsticios y el
+ * equinoccio, que vale por dos estaciones. Los valores salen de ajustar el modelo sobre el relieve
+ * real de la Tierra contra la lluvia medida (D78; `ws earth`).
+ */
 export const CLIMATE = {
+  /** Ancho de la grilla del clima (celdas de ≈ 78 km); el alto es la mitad. */
+  gridWidth: 512,
   /** Temperatura media anual al nivel del mar en el ecuador (celsius). */
-  equatorC: 28,
+  equatorC: 28.5,
   /** Caída de temperatura del ecuador al polo (celsius) y forma de la curva (exponente). */
-  poleDropC: 50,
-  latitudeExponent: 1.6,
+  poleDropC: 42,
+  latitudeExponent: 1.48,
   /** Gradiente térmico vertical (celsius por km de altura). */
   lapseRateCPerKm: 6.5,
-  /** Precipitación de fondo y bandas de latitud (mm_per_year; centros y anchos en grados). */
-  basePrecipMm: 250,
-  itczPrecipMm: 2600,
-  itczWidthDeg: 18,
-  midLatPrecipMm: 1000,
-  midLatCenterDeg: 50,
-  midLatWidthDeg: 14,
-  subtropicDryMm: 100,
-  subtropicCenterDeg: 27,
-  subtropicWidthDeg: 8,
-  /** Desde qué latitud se seca hacia los polos y cuánto (grados; fraction). */
-  polarDryFromDeg: 65,
-  polarDryFactor: 0.7,
-  minPrecipMm: 40,
-  /** Límites de las celdas de viento (grados): alisios del este, oestes, polares del este. */
-  tradeWindsToDeg: 30,
-  westerliesToDeg: 60,
-  /** La humedad decae al avanzar sobre tierra (km de escala). */
-  moistureDecayKm: 3000,
-  /** Pérdida de humedad por ascenso orográfico (m de escala) y lluvia extra a barlovento (ratio). */
-  orographicScaleM: 1500,
-  orographicBoost: 1.5,
-  /** Parte de la precipitación que no depende de la humedad advectada (fraction). */
-  moistureFloor: 0.3,
-  /** Suavizado N-S del campo de humedad (filas a cada lado). */
-  moistureBlurRows: 3,
+  /** Desvío de un parámetro global en ±1: temperatura (celsius) y lluvia (ratio). */
+  temperatureSwingC: 5,
+  rainfallSwing: 0.35,
+
+  /** Semiamplitud anual (celsius) en el polo: en el mar y lo que suma el interior continental. */
+  seaAmplitudeC: 8.4,
+  landAmplitudeC: 29.7,
+  landAmplitudeExponent: 2.18,
+  /** Media anual del interior continental contra la costa (celsius): trópicos y polos. */
+  interiorWarmC: 7,
+  interiorColdC: 13.1,
+  /** Días que tarda el aire en tomar el carácter de la tierra y del mar que pisa. */
+  landDays: 30,
+  seaDays: 0.3,
+  /** Mezcla por tormentas al llevar calor, contra la de la humedad (ratio). */
+  heatEddyShare: 0.06,
+
+  /** Corrientes: enfrían o entibian las costas (celsius), con alcance mar adentro (km). */
+  currentC: 1.5,
+  currentReachKm: 4000,
+  currentSpreadKm: 400,
+
+  /** Presión (hPa) por latitud: baja ecuatorial, alta subtropical, baja subpolar, alta polar. */
+  equatorLowHpa: 1,
+  subtropicHighHpa: 1.7,
+  subpolarLowHpa: 22,
+  subtropicDeg: 36,
+  subpolarDeg: 71.8,
+  bandWidthDeg: 16,
+  /** Corrimiento de las bandas con las estaciones (grados). */
+  bandShiftDeg: 5.3,
+  /** Presión por grado de diferencia entre la tierra y el mar de su latitud (hPa por celsius). */
+  thermalHpaPerC: 0.89,
+  thermalBlurKm: 900,
+  /** Roce del aire con la superficie (1/s) y viento de la capa húmeda sobre el del suelo (ratio). */
+  frictionPerS: 3.2e-5,
+  windScale: 1.86,
+  maxWindMs: 14,
+
+  /** Agua que cabe en la columna de aire a 0 celsius (mm) y cuánto crece por grado (1/celsius). */
+  columnMm: 12.9,
+  columnPerC: 0.067,
+  /** Evaporación del mar (1/día) y parte de la lluvia que la tierra devuelve al aire (fraction). */
+  seaEvaporationPerDay: 0.22,
+  recycling: 0.96,
+  /** Temperaturas entre las que la vegetación empieza a transpirar y lo hace del todo (celsius). */
+  recyclingFromC: 2.9,
+  recyclingToC: 14.9,
+  /** Humedad del aire (fraction de la que cabe) desde la que la tierra devuelve todo lo que puede. */
+  recyclingHumidity: 0.29,
+  /** Mezcla por tormentas (km2/día): fondo y extra en las latitudes medias. */
+  eddyKm2PerDay: 3000,
+  stormEddyKm2PerDay: 250_000,
+  /** Mezcla de la convección tropical (km2/día) y ancho de su franja (grados). */
+  tropicEddyKm2PerDay: 563_000,
+  tropicWidthDeg: 8.8,
+  stormDeg: 53.5,
+  stormWidthDeg: 19.7,
+  /** Cuánto más fuertes son las tormentas en invierno que en primavera (ratio). */
+  stormWinter: 0.28,
+  /** Aire que baja en los subtrópicos y frena la lluvia: latitud y ancho (grados). */
+  sinkingDeg: 29,
+  sinkingWidthDeg: 5.6,
+  /** Aire seco de altura que mezcla al bajar (1/día): se lleva el agua sin llover. */
+  sinkingDryPerDay: 0.25,
+  /** Freno de la lluvia sobre agua fría: el aire no sube (e-folds con la anomalía máxima). */
+  inversion: 3.2,
+  /** Es más fuerte junto a las corrientes frías y más débil junto a las cálidas (ratio). */
+  sinkingByCurrent: 1.5,
+  /** Lluvia por día como parte del agua del aire (1/día): fondo y tormentas. */
+  rainPerDay: 0.086,
+  stormRainPerDay: 0.295,
+  /** Cuánto suma la convergencia del viento y resta la divergencia (ratio); piso (ratio del fondo). */
+  convergence: 0.42,
+  minRainShare: 0.23,
+  /** Metros de subida que exprimen el aire (m de escala). */
+  orographicScaleM: 20_000,
+  /** Multigrilla de la humedad: ancho más grueso (celdas) y vueltas allí y en cada nivel (count). */
+  coarsestWidth: 128,
+  coarsestRounds: 16,
+  moistureRounds: 3,
+  /** Barridos para llevar el carácter del mar tierra adentro (count). */
+  interiorSweeps: 32,
+
+  /** Relieve fino, bajo la grilla del clima: efecto de la ladera (ratio por m/km) y tope (ratio). */
+  slopeRain: 0.03,
+  slopeRainMax: 0.5,
+  minPrecipMm: 5,
 } as const;
 
 export const HYDROLOGY = {
@@ -110,6 +179,21 @@ export const PROVINCES = {
 } as const;
 
 /** Tectónica v2 (P3.1): distancias en km, velocidades en cm por año y alturas en m. */
+/** Biomas v2 (P3.4). */
+export const BIOME = {
+  /** Ruido que rompe las fronteras: longitud de onda (km), octavas (count) y atenuación (ratio). */
+  noiseKm: 2600,
+  noiseOctaves: 7,
+  noiseGain: 0.62,
+  /** Su amplitud en temperatura (celsius) y en el logaritmo de la lluvia (e-folds). */
+  noiseC: 11,
+  noiseRain: 1,
+  /** Vegetación: cuánto tapa la aridez (1/ratio) y calor de verano en que crece (celsius). */
+  vegetationByAridity: 1.1,
+  growthFromC: 3,
+  growthToC: 18,
+} as const;
+
 export const TECTONICS = {
   /** Candidatos por placa: queda el más lejano a las ya puestas (count). */
   plateCandidates: 10,
@@ -238,8 +322,8 @@ export const TECTONICS = {
 /** Corteza continental (P3.1). */
 export const CRUST = {
   /** Franja en que puede caer el centro de un continente (fraction del alto). */
-  centerMinY: 0.2,
-  centerMaxY: 0.8,
+  centerMinY: 0.12,
+  centerMaxY: 0.88,
   /** Cuánto se corre el continente hacia donde deriva su placa (fraction del radio de placa). */
   leadShare: 0.75,
   /** Cuánto se separan los continentes agrupados (ratio de la distancia entre placas). */
@@ -263,9 +347,12 @@ export const CRUST = {
   coastWavelengthKm: 3200,
   coastOctaves: 7,
   coastGain: 0.6,
-  /** Hundimiento polar de la corteza (unidades de corteza) y desde qué latitud (fraction de 90°). */
-  polarSink: 0.8,
-  polarSinkFrom: 0.66,
+  /**
+   * Hundimiento polar de la corteza (unidades de corteza) y desde qué latitud (fraction de 90°):
+   * deja mar en el borde del mapa y ≈ 9–22 % de la tierra más allá de los 60° (la Tierra, ≈ 18 %).
+   */
+  polarSink: 1,
+  polarSinkFrom: 0.84,
   /** Contenedores del histograma para el nivel de la costa (count). */
   levelBins: 65_536,
 } as const;

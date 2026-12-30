@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { ENGINE_VERSION } from '@ws/core';
 import { parseBenchArgs, runBench } from './bench';
+import { compareEarth, earthText } from './earth';
 import { parseGeoArgs, runGeo } from './geo';
 import { parseHealthArgs, runHealth, writeHealth } from './health';
 import { formatRun, parseRunArgs, runSim } from './run';
@@ -38,6 +39,7 @@ const HELP = [
   '  geo             Salud geográfica (P3): N mundos en paralelo contra los criterios del BRIEF de P3',
   '                  --seeds 30 · --seed-list 1,2 · --size · --map (sin esto, todos los tipos) · --land',
   '                  --maps (PNG de cada mundo) · --workers N · --out out/geo · --compare · --save',
+  '  earth           El clima del motor sobre el relieve de la Tierra, contra la lluvia medida (P3.3)',
   '  --help, -h      Esta ayuda',
 ].join('\n');
 
@@ -56,6 +58,9 @@ export function main(args: readonly string[], io: Io = consoleIo): Promise<numbe
     }
     case 'health':
       return health(args.slice(1), io);
+    case 'earth':
+      io.out(earthText(compareEarth().report));
+      return Promise.resolve(0);
     case 'geo':
       return geo(args.slice(1), io);
     case 'run': {

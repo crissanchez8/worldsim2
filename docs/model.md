@@ -164,11 +164,11 @@ la acuñación, los precios son de trueque expresados en la misma unidad de cuen
 | elevation | f32 | m | P1 |
 | plate | u8 | id | ⏳ no se guarda: la tectónica la expone al inspector del worldgen (`TectonicFields`) |
 | temperature | f32 | celsius | P1 (media anual) |
-| tempAmplitude | f32 | celsius | P3 (estacionalidad) |
+| tempAmplitude | f32 | celsius | P3: semiamplitud anual; estación cálida = media + amplitud |
 | precipitation | f32 | mm_per_year | P1 |
-| precipSeasonality | f32 | fraction | P3 |
-| biome | u8 | enum<Biome> | P1 (8–10 clases) / P3 (≈14) |
-| vegetation | f32 | fraction | P3 |
+| precipSeasonality | f32 | ratio [−1, 1] | P3: (verano − invierno) / (verano + invierno); > 0 monzón, < 0 mediterráneo |
+| biome | u8 | enum<Biome> | P1 (10 clases) / P3 (14, D77); primera fila de la tabla que cumple; 255 = agua |
+| vegetation | u8 | score [0, 255] | P3: crece con la aridez inversa y el calor del verano |
 | soil | u8 | enum<Soil> | P3 |
 | fertility | f32 | fraction | P3 |
 | flow | f32 | m3_per_s | P1 |

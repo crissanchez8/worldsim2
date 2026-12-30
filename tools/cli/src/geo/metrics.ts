@@ -120,10 +120,8 @@ function relief(w: WorldStatic, t: TectonicFields) {
   };
 }
 
-/** Desiertos cálidos de la tabla de biomas (v1 tiene uno solo; el frío no cuenta). */
-const HOT_DESERTS = new Set(
-  Biomes.rows.flatMap((b, i) => (b.key === 'desert' || b.key === 'hotDesert' ? [i] : [])),
-);
+/** El desierto frío (interior o de altura) no cuenta para la banda subtropical. */
+const HOT_DESERT = Biomes.indexOf('hotDesert');
 
 function climate(w: WorldStatic) {
   const { width, height, water, biome, precipitation } = w.raster;
@@ -147,7 +145,7 @@ function climate(w: WorldStatic) {
       land++;
       const b = biome[i] ?? 0;
       counts[b] = (counts[b] ?? 0) + 1;
-      if (HOT_DESERTS.has(b)) {
+      if (b === HOT_DESERT) {
         desert++;
         if (lat >= GEO.desertBand[0] && lat <= GEO.desertBand[1]) desertInBand++;
         const s = Math.min(17, Math.floor(lat / 5));
