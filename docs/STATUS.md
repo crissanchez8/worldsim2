@@ -5,12 +5,12 @@
 
 | | |
 |---|---|
-| **Última actualización** | 2026-12-29 |
-| **Fase actual** | P2 cerrada; la próxima es P3 — El planeta físico |
-| **Estado** | ✅ P2 cerrada el 2026-12-29 (OK de Cristian) · [REPORT](phases/P02/REPORT.md) · PR #3 listo para su revisión |
-| **Próximo paso** | Cristian revisa y mergea el PR #3 (conviene mirar antes el preview en Safari) → P3 en una sesión nueva con `docs/prompts/P03-planeta.md`, que empieza por el BRIEF |
-| **Bloqueos** | P3 espera el merge del PR #3 |
-| **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0 y P1 mergeadas (PR #1 y #2) · rama `phase/p02-diseno` · producción en https://worldsim2.pages.dev |
+| **Última actualización** | 2026-12-30 |
+| **Fase actual** | P3 — El planeta físico |
+| **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
+| **Próximo paso** | P3.0 medición → P3.1, P3.2 y P3.5 → checkpoint 1 (relieve) con Cristian |
+| **Bloqueos** | Ninguno |
+| **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0, P1 y P2 mergeadas (PR #1, #2 y #3) · rama `phase/p03-planeta` (local) · producción en https://worldsim2.pages.dev |
 
 ## Fases
 
@@ -19,7 +19,7 @@
 | P0 Fundaciones de arquitectura | ✅ cerrada | [BRIEF](phases/P00/BRIEF.md) | [REPORT](phases/P00/REPORT.md) | 2026-10-16 |
 | P1 Rebanada vertical | ✅ cerrada | [BRIEF](phases/P01/BRIEF.md) | [REPORT](phases/P01/REPORT.md) | 2026-10-19 |
 | P2 Dirección de diseño y DS | ✅ cerrada | [BRIEF](phases/P02/BRIEF.md) | [REPORT](phases/P02/REPORT.md) | 2026-12-29 |
-| P3 El planeta físico | ⚪ | — | — | — |
+| P3 El planeta físico | 🟢 en curso | [BRIEF](phases/P03/BRIEF.md) | — | — |
 | P4 Gente y sustento | ⚪ | — | — | — |
 | P5 Conocimiento | ⚪ | — | — | — |
 | P6 Economía | ⚪ | — | — | — |
@@ -34,6 +34,15 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2026-12-30 (sesión P3-1, apertura de P3):**
+  - leídos los docs de arranque, el worldgen entero y lo que lo consume (mapa, "Crear", simulación); rama `phase/p03-planeta` creada desde `main`;
+  - **`docs/phases/P03/BRIEF.md` escrito** (📋 en revisión), con el punto de partida medido en 18 mundos y 7 decisiones 🔶. BRIEF y STATUS quedan sin commitear hasta la aprobación;
+  - **hallazgos:** la altura es inestable entre semillas (2–60 % de la tierra sobre 2.000 m); la erosión en TypeScript entra en tiempo, pero no arregla sola cordilleras ni costas, así que la tectónica va primero; el Worker de simulación recibe una copia del ráster (48 MB) que no usa;
+  - **corrige al plan:** en el 12.000 a.C. el mar estaba cerca de −80 m, no de −120 (estimado desde dos fuentes); `troika-three-text` no dibuja bien con WebGPU según el foro de three.js;
+  - **sin verificar:** el valor publicado del nivel del mar para el 12.000 a.C. y la licencia de los datos de lluvia de GPCP;
+  - sin código en el repo: los scripts de medición eran descartables;
+  - **próximo:** la respuesta de Cristian.
+
 - **2026-12-29 (cierre de P2):** Cristian dio el OK de cierre, que confirma D74 (voz). CI en verde. El PR #3 salió de borrador y espera su revisión y merge. Sigue sin verificar Safari.
 - **2026-12-28 (sesión P2-1, P2.10 hecha y P2.12 lista para el OK):**
   - Cristian aprobó el 🎨 checkpoint 3;
@@ -387,4 +396,4 @@ Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA
   Plan aprobado como v1.0. No hay código todavía.
 
 ## Decisiones pendientes
-- Ninguna. BRIEF de P2 aprobado tal cual (D58–D67). La próxima decisión es la dirección y el nombre, en el checkpoint 🎨 1.
+- Ninguna. BRIEF de P3 aprobado tal cual (D75–D82).
