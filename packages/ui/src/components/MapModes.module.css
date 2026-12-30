@@ -1,0 +1,49 @@
+.modes {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.group {
+  padding: 0 var(--space-2) 0 20px;
+  color: var(--color-ink-muted);
+  font: var(--type-caption);
+}
+
+/* La columna de la izquierda queda reservada para la marca: elegir un modo no mueve el texto. */
+.mode {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 30px;
+  padding: 0 var(--space-2) 0 20px;
+  color: var(--color-ink-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.shortcut {
+  color: var(--color-ink-muted);
+  font: var(--type-caption);
+}
+
+.mode:hover {
+  background: var(--color-surface-hover);
+}
+
+.mode:has(:checked) {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* La marca de lo actual: un cuadrado rojo, el mismo de la fecha. */
+.mode:has(:checked)::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  width: 7px;
+  height: 7px;
+  background: var(--color-accent);
+}

@@ -66,13 +66,11 @@ export class MarkerIndex {
   }
 }
 
-/** Posición horizontal (px) del estado k en una línea de tiempo de `width` px. */
-export function kToX(k: number, endK: number, width: number): number {
-  return endK > 0 ? (k / endK) * width : 0;
-}
-
-/** Estado bajo el puntero, acotado a lo simulado (no se puede ir más allá de la cabeza). */
-export function xToK(x: number, endK: number, width: number, head: number): number {
-  if (width <= 0) return 0;
-  return Math.max(0, Math.min(head, Math.round((x / width) * endK)));
+/** Estados con marca de fecha en el eje: cada `every` años, y siempre el último. */
+export function axisTicks(endK: number, every: number = TIMELINE.tickYears): number[] {
+  const out: number[] = [];
+  // La última marca regular deja lugar para la fecha final.
+  for (let k = 1; k <= endK - every / 2; k += every) out.push(k);
+  if (endK > 0) out.push(endK);
+  return out;
 }

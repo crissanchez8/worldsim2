@@ -2,6 +2,7 @@
 // Apéndice A, invariantes de diversidad y reporte en Markdown + HTML (gráficos SVG en línea, sin
 // dependencias). La comparación contra la corrida anterior muestra las medianas lado a lado.
 import { EARTH_LAND_KM2, HEGEMON_SHARE, MILESTONES, POPULATION_BANDS } from './appendix';
+import { type PaletteSummary, paletteMarkdown, summarizePalette } from './palette';
 import type { SeedResult } from './seed';
 
 export interface BandCheck {
@@ -53,6 +54,8 @@ export interface HealthSummary {
   readonly worldgenSeconds: number;
   readonly events: Readonly<Record<string, number>>;
   readonly playback: PlaybackCheck;
+  /** Paleta política (P2.4); falta en las líneas base de P1. */
+  readonly palette?: PaletteSummary;
 }
 
 export interface HealthReport {
@@ -146,6 +149,7 @@ export function summarizeHealth(results: readonly SeedResult[]): HealthSummary {
       inside: minutes.filter((m) => m >= PLAYBACK_BAND_MINUTES[0] && m <= PLAYBACK_BAND_MINUTES[1])
         .length,
     },
+    palette: summarizePalette(results.map((r) => r.palette)),
   };
 }
 
@@ -169,6 +173,13 @@ function keyRows(s: HealthSummary): [string, number, (x: number) => string][] {
     ['ms por año (mediana)', s.msPerYear, (x) => x.toFixed(2)],
     ['Worldgen (s, mediana)', s.worldgenSeconds, (x) => x.toFixed(2)],
     ['Duración a 1× (min, mediana; D48: 10 ± 1)', s.playback.median, (x) => x.toFixed(1)],
+    ...(s.palette
+      ? ([
+          ['Paleta: pares vecinos en choque (total)', s.palette.clashPairYears, String],
+          ['Paleta: polities que nunca cambian de color', s.palette.neverChanged, pct],
+          ['Paleta: colorear la corrida (ms, mediana)', s.palette.coloringMs, (x) => x.toFixed(1)],
+        ] satisfies [string, number, (x: number) => string][])
+      : []),
     ...s.population.map((b): [string, number, (x: number) => string] => [
       `Población en ${fmtYear(b.year)} (mediana)`,
       b.median,
@@ -217,6 +228,15 @@ export function toMarkdown(report: HealthReport, baseline?: HealthReport): strin
     `Duración a 1×: mediana **${pb.median.toFixed(1)} min** (rango ${pb.min.toFixed(1)}–${pb.max.toFixed(1)}); ${pb.inside}/${s.seeds} seeds dentro de ${PLAYBACK_BAND_MINUTES[0]}–${PLAYBACK_BAND_MINUTES[1]} min.`,
   );
   lines.push('');
+  if (s.palette) {
+    lines.push(
+      ...paletteMarkdown(
+        s.palette,
+        report.results.map((r) => ({ seed: r.params.seed, palette: r.palette })),
+      ),
+    );
+    lines.push('');
+  }
   lines.push('## Métricas clave');
   lines.push('');
   const base = baseline ? new Map(keyRows(baseline.summary).map(([k, v]) => [k, v])) : undefined;

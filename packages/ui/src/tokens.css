@@ -1,0 +1,168 @@
+/* GENERADO por `pnpm --filter @ws/ui tokens` desde src/tokens/*.ts (D61). No editar a mano. */
+:root {
+  /* Color de la interfaz */
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f3f3f1;
+  --color-surface-hover: #eaeae7;
+  --color-surface-active: #dededa;
+  --color-rule: #d6d6d1;
+  --color-control-border: #81817c;
+  --color-ink: #1f1f1f;
+  --color-ink-hover: #3b3b3b;
+  --color-ink-secondary: #4a4a4a;
+  --color-ink-muted: #616161;
+  --color-ink-disabled: #8f8f8a;
+  --color-on-ink: #ffffff;
+  --color-accent: #c4262e;
+  --color-on-accent: #ffffff;
+  --color-accent-subtle: #fbecec;
+  --color-focus: #1f1f1f;
+  --color-success: #2a6a45;
+  --color-success-subtle: #e8f3ec;
+  --color-warning: #7d5200;
+  --color-warning-subtle: #fbf1dc;
+  --color-error: #a31d1f;
+  --color-error-subtle: #fbecec;
+  --color-info: #1d5c8c;
+  --color-info-subtle: #e8f1f7;
+
+  /* Mapa */
+  --map-water-shallow: #cfe2ee;
+  --map-water-deep: #a9c8de;
+  --map-water-lake: #c4dcea;
+  --map-water-river: #5e8fb8;
+  --map-label-ink: #2e2e2e;
+  --map-label-water: #2f5f86;
+  --map-symbol-ink: #1f1f1f;
+  --map-symbol-halo: #ffffff;
+  --map-symbol-battle: #a31d1f;
+  --biome-ice: #e6f3fa;
+  --biome-alpine: #aaa6a4;
+  --biome-tundra: #d5d7c9;
+  --biome-taiga: #648e74;
+  --biome-desert: #f6e7b4;
+  --biome-grassland: #c5c676;
+  --biome-temperate-forest: #829a49;
+  --biome-savanna: #dcb13c;
+  --biome-tropical-forest: #327243;
+  --era-0: #eef0f0;
+  --era-1: #e2e7e9;
+  --era-2: #d4dce0;
+  --era-3: #c4d0d6;
+  --era-4: #b1c1c9;
+  --series-0: #1f6fa8;
+  --series-1: #c96a12;
+  --series-2: #0f8f6a;
+  --series-3: #8a55b8;
+  --series-4: #a08200;
+  --series-5: #c4405c;
+  --polity-0: #d9837d;
+  --polity-1: #e1ce7f;
+  --polity-2: #a3a53e;
+  --polity-3: #dbf1c2;
+  --polity-4: #acccb3;
+  --polity-5: #c8f3e7;
+  --polity-6: #86cbcc;
+  --polity-7: #8898ed;
+  --polity-8: #9a99c7;
+  --polity-9: #d0c2ff;
+  --polity-10: #f5deff;
+  --polity-11: #bb90a4;
+  --ramp-quantity-0: #eaf5fc;
+  --ramp-quantity-1: #bddbf0;
+  --ramp-quantity-2: #90c1e4;
+  --ramp-quantity-3: #63a6d7;
+  --ramp-quantity-4: #447fb2;
+  --ramp-quantity-5: #275b8e;
+  --ramp-quantity-6: #0b376a;
+  --ramp-value-0: #f8f4de;
+  --ramp-value-1: #ebd9af;
+  --ramp-value-2: #e2bc82;
+  --ramp-value-3: #db9c55;
+  --ramp-value-4: #b37341;
+  --ramp-value-5: #8b4d2e;
+  --ramp-value-6: #622a1c;
+  --ramp-diverging-0: #0a4475;
+  --ramp-diverging-1: #4076a4;
+  --ramp-diverging-2: #74abd6;
+  --ramp-diverging-3: #b7d2e6;
+  --ramp-diverging-4: #f4f4f2;
+  --ramp-diverging-5: #e9cbb0;
+  --ramp-diverging-6: #d59466;
+  --ramp-diverging-7: #a15e3c;
+  --ramp-diverging-8: #6d2b16;
+
+  /* Tipografía */
+  --font-ui: 'Schibsted Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-reading: 'Newsreader Variable', Georgia, serif;
+  --numeric-text: lining-nums proportional-nums;
+  --numeric-tabular: lining-nums tabular-nums;
+  --measure: 70ch;
+  --type-caption: 400 0.75rem / 1rem var(--font-ui);
+  --tracking-caption: 0;
+  --type-body: 400 0.875rem / 1.25rem var(--font-ui);
+  --tracking-body: 0;
+  --type-label: 600 0.875rem / 1.25rem var(--font-ui);
+  --tracking-label: 0;
+  --type-title: 700 1.0625rem / 1.5rem var(--font-ui);
+  --tracking-title: 0;
+  --type-heading: 700 1.5rem / 1.875rem var(--font-ui);
+  --tracking-heading: -0.01em;
+  --type-display: 700 2.5rem / 2.75rem var(--font-ui);
+  --tracking-display: -0.015em;
+  --type-date: 700 1.5rem / 1.75rem var(--font-ui);
+  --tracking-date: -0.01em;
+  --type-reading: 400 1.0625rem / 1.625rem var(--font-reading);
+  --tracking-reading: 0;
+
+  /* Espacio y forma */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-none: 0;
+  --radius-control: 3px;
+  --rule-hairline: 1px;
+  --rule-strong: 2px;
+  --rule-focus: 2px;
+  --rule-focus-offset: 2px;
+  --control-compact: 24px;
+  --control-regular: 32px;
+  --control-large: 40px;
+  --shadow-popover: 0 2px 6px rgb(31 31 31 / 0.16);
+  --shadow-dialog: 0 4px 8px rgb(31 31 31 / 0.2);
+  --layer-map: 0;
+  --layer-panel: 10;
+  --layer-bar: 20;
+  --layer-dropdown: 30;
+  --layer-backdrop: 40;
+  --layer-dialog: 50;
+  --layer-toast: 60;
+  --layer-tooltip: 70;
+  --layout-top-bar: 56px;
+  --layout-rail: 216px;
+  --layout-inspector: 344px;
+  --layout-min-width: 1280px;
+  --layout-max-width: 2560px;
+
+  /* Movimiento */
+  --duration-instant: 90ms;
+  --duration-enter: 160ms;
+  --duration-exit: 110ms;
+  --duration-map: 200ms;
+  --easing-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-exit: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-enter: 0ms;
+    --duration-exit: 0ms;
+    --duration-map: 0ms;
+  }
+}

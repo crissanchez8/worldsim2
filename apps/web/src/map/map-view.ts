@@ -19,7 +19,7 @@ import {
   MapControls,
   normalizePose,
 } from './camera';
-import { CAMERA, LOD_BASE_DISTANCE, MAX_LAND_M, MEASURE, PALETTE, scaleForWidth } from './config';
+import { CAMERA, LOD_BASE_DISTANCE, MAX_LAND_M, MEASURE, scaleForWidth } from './config';
 import { RiverLayer, MarkerLayer } from './layers';
 import type { MapData } from './map-data';
 import {
@@ -39,6 +39,7 @@ import {
 import { type CellPick, pickCell, raycastSurface } from './picking';
 import type { MapReport } from './report';
 import { semanticState } from './semantic';
+import { MAP_STYLE } from './style';
 import { Terrain } from './terrain';
 import { colorTableTexels } from './textures';
 import { sampleBilinear } from './wrap';
@@ -179,8 +180,10 @@ export class MapView {
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.touchAction = 'none';
 
-    this.scene.background = new Color(PALETTE.sky);
-    this.fog = new Fog(PALETTE.sky, 100, this.limits.far);
+    const [sr, sg, sb] = MAP_STYLE.sky;
+    const sky = new Color(sr / 255, sg / 255, sb / 255).convertSRGBToLinear();
+    this.scene.background = sky;
+    this.fog = new Fog(sky, 100, this.limits.far);
     this.scene.fog = this.fog;
     this.camera = new PerspectiveCamera(
       CAMERA.fovDeg,
@@ -352,6 +355,23 @@ export class MapView {
     });
   }
 
+  /**
+   * Punto de mundo (celdas; x con wrap) → píxeles CSS del canvas, sobre el relieve dibujado; null
+   * si queda detrás de la cámara. Lo usan las maquetas de P2.2 para ubicar rótulos y símbolos.
+   */
+  project(x: number, z: number): readonly [number, number] | null {
+    const { raster } = this.world;
+    const W = raster.width;
+    const nearX = x + Math.round((this.camera.position.x - x) / W) * W;
+    const y =
+      Math.max(sampleBilinear(raster.elevation, W, raster.height, x, z), 0) *
+      this.uniforms.heightScale.value;
+    const v = new Vector3(nearX, y, z).project(this.camera);
+    if (v.z > 1) return null;
+    const el = this.renderer.domElement;
+    return [((v.x + 1) / 2) * el.clientWidth, ((1 - v.y) / 2) * el.clientHeight];
+  }
+
   /** Celda y provincia bajo un punto de la pantalla (coordenadas de cliente). */
   pick(clientX: number, clientY: number): MapPick | null {
     const el = this.renderer.domElement;
@@ -392,12 +412,7 @@ export class MapView {
       const m = (o as { material?: { dispose(): void } }).material;
       m?.dispose();
     });
-    for (const t of [
-      this.textures.height,
-      this.textures.surface,
-      this.textures.ids,
-      this.textures.colors,
-    ]) {
+    for (const t of [this.textures.height, this.textures.ids, this.textures.colors]) {
       t.dispose();
     }
     void this.renderer.dispose();
@@ -437,6 +452,8 @@ export class MapView {
     u.heightScale.value = s.heightScale;
     u.shadeScale.value = s.shadeScale;
     u.fillOpacity.value = s.fillOpacity;
+    u.politicalBorderPx.value = s.politicalBorderPx;
+    u.settlementMinLevel.value = s.settlementMinLevel;
     u.provinceBorderAlpha.value = s.provinceBorderAlpha;
     u.riverMinT.value = s.riverMinT;
     u.cameraX.value = cx;

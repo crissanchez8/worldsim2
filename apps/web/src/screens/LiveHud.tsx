@@ -1,208 +1,194 @@
-// Vista en vivo (P1.6, wireframe 2): barra superior, riel de modos de mapa, inspector a la fecha y
-// abajo los controles de tiempo, la línea de tiempo y el teletipo. El mapa está debajo.
+// Vista en vivo (P1.6, wireframe 2; con el Design System desde P2.11): una capa sobre el mapa con la
+// barra superior, el riel de modos, el inspector de lo seleccionado y el tiempo abajo.
 import { Eras } from '@ws/content';
 import { formatYear } from '@ws/i18n';
+import { Button, IconButton, Notice, Progress, useToast } from '@ws/ui/components';
+import { DateReadout, LiveShell, TopBar } from '@ws/ui/layout';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EntityCard } from '../entity/EntityCard';
+import { EntityScopeProvider } from '../entity/context';
+import { EntityFactList, EntityHead } from '../entity/EntityParts';
+import { HAS_WHY, WhyPanel } from '../entity/WhyPanel';
+import type { LiveSession, LiveStatus } from '../live/live-session';
 import { saveLive } from '../live/save';
 import { SharedBanner } from '../live/SharedBanner';
 import { Ticker } from '../live/Ticker';
-import { TimeBar } from '../live/TimeBar';
-import { COLOR_MODES, type ColorMode } from '../map/colors';
-import { downloadFile, wsimName } from '../storage/files';
+import { TimePanel } from '../live/TimePanel';
 import { createWorldStore } from '../storage/world-store';
-import { LanguageToggle } from '../ui/LanguageToggle';
-import { entityPath, WorldLink } from '../ui/links';
-import { SharePanel } from '../ui/SharePanel';
+import { entityPath, WorldButton } from '../ui/links';
 import { useUi } from '../ui/store';
+import { usePageTitle } from '../ui/use-page-title';
+import { worldTitle } from '../ui/world-title';
+import type { EntityRef } from '../worker/sim-protocol';
+import { HelpDialog } from './HelpDialog';
+import { HomeTitle } from './HomeTitle';
+import { MapRail } from './MapRail';
+import { ProblemNotice } from './ProblemNotice';
+import { ShareButton } from './ShareButton';
+import css from './world.module.css';
 
 export function LiveHud() {
   const { t, i18n } = useTranslation();
+  const toast = useToast();
   const session = useUi((s) => s.session);
   const status = useUi((s) => s.status);
   const world = useUi((s) => s.world);
-  const map = useUi((s) => s.map);
   const selected = useUi((s) => s.selected);
-  const trail = useUi((s) => s.trail);
-  const { select, back, patch } = useUi.getState();
-  const saving = useUi((s) => s.saving);
-  const savedYear = useUi((s) => s.savedYear);
-  const liveError = useUi((s) => s.liveError);
   const mapReady = useUi((s) => s.mapReady);
   const mapError = useUi((s) => s.mapError);
-  const [colorMode, setColorMode] = useState<ColorMode>('political');
-  const [sharing, setSharing] = useState(false);
+  const railOpen = useUi((s) => s.railOpen);
+  const patch = useUi((s) => s.patch);
+  const problem = useUi((s) => s.problem);
   const [store] = useState(createWorldStore);
+  const [saving, setSaving] = useState(false);
+  usePageTitle(world ? worldTitle(t, world.params).name : '');
   if (!world) return null;
-
-  const label = t('ui.world.label', {
-    seed: world.params.seed,
-    size: t(`content.worldSize.${world.params.size}` as 'content.worldSize.medium'),
-    mapType: t(`content.mapType.${world.params.mapType}` as 'content.mapType.continents'),
-  });
-  const eraKey = status ? (Eras.rows[status.era]?.key ?? 'prehistory') : 'prehistory';
 
   const onSave = () => {
     if (!session) return;
-    patch({ saving: true });
-    saveLive(session, store).then(
-      (r) => {
-        patch({ saving: false, savedYear: r.year });
-      },
-      (error: unknown) => {
-        patch({
-          saving: false,
-          liveError: t('live.saves.error', {
-            message: error instanceof Error ? error.message : String(error),
-          }),
-        });
-      },
-    );
-  };
-
-  const onExport = () => {
-    if (!session) return;
-    void session.save().then((saved) => {
-      downloadFile(saved.bytes, wsimName(world.params.seed, world.params.size, saved.year));
-    });
+    setSaving(true);
+    saveLive(session, store)
+      .then(
+        (r) => {
+          toast(t('live.saves.saved', { year: formatYear(i18n, r.year) }));
+        },
+        (error: unknown) => {
+          const message = error instanceof Error ? error.message : String(error);
+          patch({ problem: { key: 'live.saves.error', message } });
+        },
+      )
+      .finally(() => {
+        setSaving(false);
+      });
   };
 
   return (
-    <div className="hud">
-      <header className="top-bar">
-        <strong>{label}</strong>
-        {status && (
-          <span className="date">
-            {t('live.status.year', {
-              year: formatYear(i18n, status.year),
-              era: t(`content.era.${eraKey}` as 'content.era.prehistory'),
-            })}
-          </span>
-        )}
-        <span className="spacer" />
-        <WorldLink path="/mundo/resumen" className="button">
-          {t('ui.world.summary')}
-        </WorldLink>
-        <button
-          type="button"
-          disabled={!session || saving || !status?.canContinue}
-          onClick={onSave}
-        >
-          {saving ? t('live.saves.saving') : t('live.saves.save')}
-        </button>
-        <button type="button" disabled={!session || !status?.canContinue} onClick={onExport}>
-          {t('ui.world.export')}
-        </button>
-        <button
-          type="button"
-          aria-expanded={sharing}
-          disabled={!session}
-          onClick={() => {
-            setSharing((v) => !v);
-          }}
-        >
-          {t('ui.share.button')}
-        </button>
-        {savedYear !== null && (
-          <span className="meta">
-            {t('live.saves.saved', { year: formatYear(i18n, savedYear) })}
-          </span>
-        )}
-        <a href="/" className="button">
-          {t('ui.world.create')}
-        </a>
-        <LanguageToggle />
-      </header>
-
-      {sharing && (
-        <SharePanel
-          onClose={() => {
-            setSharing(false);
-          }}
-        />
-      )}
-      <div className="banners">
-        <SharedBanner />
-      </div>
-      <aside className="rail">
-        <p className="eyebrow">{t('ui.rail.mapMode')}</p>
-        <div role="radiogroup" aria-label={t('ui.rail.mapMode')}>
-          {COLOR_MODES.map((mode) => (
-            <label key={mode}>
-              <input
-                type="radio"
-                name="map-mode"
-                checked={colorMode === mode}
-                onChange={() => {
-                  setColorMode(mode);
-                  map?.setColorMode(mode);
-                }}
+    <LiveShell
+      topBar={
+        <TopBar
+          title={<HomeTitle heading params={world.params} />}
+          center={
+            status && (
+              <DateReadout
+                year={formatYear(i18n, status.year)}
+                era={t(
+                  `content.era.${Eras.rows[status.era]?.key ?? 'prehistory'}` as 'content.era.prehistory',
+                )}
               />
-              {t(`map.colors.${mode}`)}
-            </label>
-          ))}
-        </div>
-        <p className="eyebrow">{t('ui.rail.legend')}</p>
-        <ul className="legend">
-          <li>{t('ui.rail.legendPolity')}</li>
-          <li>{t('ui.rail.legendNoOwner')}</li>
-          <li>{t('ui.rail.legendSettlements')}</li>
-        </ul>
-      </aside>
-
-      <aside className="inspector" aria-label={t('ui.inspector.title')}>
-        <div className="inspector-bar">
-          <span className="eyebrow">{t('ui.inspector.title')}</span>
-          <span className="spacer" />
-          {trail.length > 0 && (
-            <button type="button" onClick={back}>
-              {t('ui.inspector.back')}
-            </button>
-          )}
-          {selected && (
+            )
+          }
+          actions={
             <>
-              <WorldLink path={entityPath(selected)} className="button">
-                {t('ui.inspector.open')}
-              </WorldLink>
-              <button
-                type="button"
-                onClick={() => {
-                  select(null);
-                }}
+              <WorldButton path="/mundo/resumen" variant="quiet" icon="summary">
+                {t('ui.world.summary')}
+              </WorldButton>
+              <Button
+                variant="quiet"
+                icon="save"
+                busy={saving}
+                disabled={!session || !status?.canContinue}
+                onClick={onSave}
               >
-                {t('ui.inspector.close')}
-              </button>
+                {t('live.saves.save')}
+              </Button>
+              <ShareButton />
+              <HelpDialog />
             </>
+          }
+        />
+      }
+      rail={{
+        label: t('ui.rail.mapMode'),
+        open: railOpen,
+        onToggle: () => {
+          patch({ railOpen: !railOpen });
+        },
+        toggleLabel: railOpen ? t('ui.rail.collapse') : t('ui.rail.expand'),
+        children: <MapRail />,
+      }}
+      banners={
+        <>
+          <ProblemNotice />
+          {mapError !== null ? (
+            <Notice tone="warning">{t('ui.world.mapError', { message: mapError })}</Notice>
+          ) : (
+            !mapReady && (
+              <div className={css['banner']}>
+                <Progress label={t('ui.world.preparingMap')} value={null} max={1} />
+              </div>
+            )
           )}
-        </div>
-        {selected && session && status ? (
-          <EntityCard
-            session={session}
-            entity={selected}
-            k={status.k}
-            density="panel"
-            canContinue={status.canContinue}
-          />
-        ) : (
-          <p className="meta">{t('ui.inspector.empty')}</p>
-        )}
-      </aside>
-
-      <footer className="bottom">
-        {mapError !== null && <p role="alert">{t('ui.world.mapError', { message: mapError })}</p>}
-        {mapError === null && !mapReady && <p className="meta">{t('ui.world.preparingMap')}</p>}
-        {liveError !== null && <p role="alert">{t('live.status.error', { message: liveError })}</p>}
-        {session && status ? (
+          <SharedBanner />
+        </>
+      }
+      inspector={
+        selected && session && status
+          ? {
+              label: t('ui.inspector.title'),
+              children: <Inspector session={session} status={status} entity={selected} />,
+            }
+          : null
+      }
+      bottomLabel={t('live.timeline.panel')}
+      bottom={
+        session && status ? (
           <>
-            <TimeBar session={session} status={status} />
-            <Ticker session={session} k={status.k} />
+            <TimePanel session={session} status={status} />
+            <div className={css['ticker']}>
+              <Ticker session={session} k={status.k} />
+            </div>
           </>
         ) : (
-          liveError === null && <p className="meta">{t('live.status.starting')}</p>
-        )}
-        <p className="meta shortcuts">{t('ui.world.shortcuts')}</p>
-      </footer>
-    </div>
+          !problem && <Progress label={t('live.status.starting')} value={null} max={1} />
+        )
+      }
+    />
+  );
+}
+
+/** La ficha corta de lo seleccionado, a la fecha mostrada (D50, D57). */
+function Inspector({
+  session,
+  status,
+  entity,
+}: {
+  readonly session: LiveSession;
+  readonly status: LiveStatus;
+  readonly entity: EntityRef;
+}) {
+  const { t } = useTranslation();
+  const trail = useUi((s) => s.trail);
+  const { select, back } = useUi.getState();
+  return (
+    <EntityScopeProvider value={{ session, k: status.k, density: 'panel' }}>
+      <div className={css['inspectorHead']}>
+        <EntityHead entity={entity} />
+        <div className={css['inspectorActions']}>
+          {trail.length > 0 && (
+            <IconButton icon="back" label={t('ui.inspector.back')} onClick={back} />
+          )}
+          <IconButton
+            icon="close"
+            label={t('ui.inspector.close')}
+            onClick={() => {
+              select(null);
+            }}
+          />
+        </div>
+      </div>
+      <EntityFactList entity={entity} />
+      <div>
+        <WorldButton path={entityPath(entity)} icon="open">
+          {t('ui.inspector.open')}
+        </WorldButton>
+      </div>
+      {HAS_WHY.has(entity.kind) && (
+        <WhyPanel
+          key={`${entity.kind}:${entity.id}`}
+          entity={entity}
+          canContinue={status.canContinue}
+        />
+      )}
+    </EntityScopeProvider>
   );
 }

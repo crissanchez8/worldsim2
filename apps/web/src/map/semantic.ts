@@ -1,6 +1,7 @@
 // Zoom semántico v0 (puro): de la distancia de la cámara salen los parámetros que leen los
 // shaders. De lejos plano coloreado, de cerca relieve.
-import { BORDERS, RIVERS, scaleForWidth, SEMANTIC_ZOOM, SHADING_EXAGGERATION } from './config';
+import { MAP_STYLE } from './style';
+import { RIVERS, scaleForWidth, SEMANTIC_ZOOM, SHADING_EXAGGERATION } from './config';
 
 export interface SemanticState {
   /** 1 = relieve completo, 0 = plano (adimensional). */
@@ -13,6 +14,10 @@ export interface SemanticState {
   readonly fillOpacity: number;
   /** Opacidad de las fronteras de provincia (fraction). */
   readonly provinceBorderAlpha: number;
+  /** Grosor de la frontera política (px). */
+  readonly politicalBorderPx: number;
+  /** Nivel mínimo de los asentamientos que se dibujan (0–4). */
+  readonly settlementMinLevel: number;
   /** Caudal relativo mínimo de los ríos visibles (0–1). */
   readonly riverMinT: number;
 }
@@ -39,15 +44,18 @@ export function semanticState(
   const relief = smoothstep(z.reliefFlatDistance * s, z.reliefFullDistance * s, distance);
   const metersToUnits = exaggeration / metersPerCell;
   const far = 1 - relief;
+  const { fill, borderPx } = MAP_STYLE.political;
   return {
     relief,
     heightScale: metersToUnits * relief,
     shadeScale:
       metersToUnits * SHADING_EXAGGERATION * (z.flatShading + (1 - z.flatShading) * relief),
-    fillOpacity: z.fillNear + (z.fillFar - z.fillNear) * far,
+    fillOpacity: fill.near + (fill.far - fill.near) * far,
     provinceBorderAlpha:
-      BORDERS.provinceAlpha *
+      MAP_STYLE.provinceBorder.opacity *
       smoothstep(z.provinceBordersHidden * s, z.provinceBordersFull * s, distance),
-    riverMinT: RIVERS.farMinFlowT * far,
+    politicalBorderPx: borderPx.near + (borderPx.far - borderPx.near) * far,
+    settlementMinLevel: z.settlementMinLevel.find(([from]) => distance >= from * s)?.[1] ?? 0,
+    riverMinT: RIVERS.nearMinFlowT + (RIVERS.farMinFlowT - RIVERS.nearMinFlowT) * far,
   };
 }

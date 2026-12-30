@@ -52,9 +52,12 @@ describe('texto de los eventos', () => {
         id: 5,
       },
     );
-    expect(eventText(es.t, registry, land)).toBe('provincia 5 pasa de tierra libre a Ashkur');
+    expect(eventText(es.t, registry, land)).toBe('la provincia 5 pasa de tierra libre a Ashkur');
     const grew = ev('settlement.grew', [{ kind: 'settlement', id: 7 }], { from: 0, to: 2 });
     expect(eventText(es.t, registry, grew)).toBe('Oru crece: ahora es ciudad');
+    const died = (age: number) => ev('person.died', [{ kind: 'person', id: 9 }], { age });
+    expect(eventText(es.t, registry, died(48))).toBe('Muere Taru con 48 años');
+    expect(eventText(es.t, registry, died(1))).toBe('Muere Taru con 1 año');
     const en = createI18n('en');
     expect(eventText(en.t, registry, war)).toBe('Ashkur declares war on Tell Bar');
   });

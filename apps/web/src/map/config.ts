@@ -4,7 +4,8 @@
 // Las distancias de cámara se dan para el mundo mediano (2048 celdas de ancho) y se escalan con
 // el ancho (`scaleForWidth`): el mundo chico se ve con el mismo encuadre.
 //
-// Colores y exageración son PROVISORIOS: los define el Design System (P2) y la inmersión (P12).
+// Los colores, opacidades y grosores del dibujo son tokens del Design System (`style.ts`). La
+// exageración vertical es provisoria hasta la inmersión visual (P12).
 
 /** Ancho de referencia (celdas) de las distancias de cámara. */
 export const REFERENCE_WIDTH = 2048;
@@ -62,20 +63,18 @@ export const SEMANTIC_ZOOM = {
   reliefFlatDistance: 420,
   /** Sombreado que queda con el mapa plano (fraction del de cerca). */
   flatShading: 0.35,
-  /** Opacidad del relleno de provincias de cerca y de lejos (fraction). */
-  fillNear: 0.28,
-  fillFar: 0.78,
   /** Las fronteras de provincia (no políticas) se desvanecen entre estas distancias. */
   provinceBordersFull: 180,
   provinceBordersHidden: 340,
-} as const;
-
-/** Fronteras (px de pantalla). Se detectan comparando el texel vecino a esta distancia. */
-export const BORDERS = {
-  politicalPx: 1.6,
-  provincePx: 0.9,
-  /** Opacidad de las fronteras de provincia (fraction). */
-  provinceAlpha: 0.35,
+  /**
+   * Generalización de asentamientos: desde esta distancia, solo los de este nivel o más (la
+   * capital, siempre). De mayor a menor distancia; más cerca que la última, se ven todos.
+   */
+  settlementMinLevel: [
+    [400, 3],
+    [220, 2],
+    [110, 1],
+  ],
 } as const;
 
 /** Ríos: líneas con ancho por caudal, siguiendo `flowDir` (D8). */
@@ -91,55 +90,22 @@ export const RIVERS = {
   maxWidthCells: 0.6,
   /** Iteraciones de Chaikin sobre el trazado D8 (count): menos serrucho de 45°. */
   smoothing: 1,
-  /** De lejos solo se ven los ríos con caudal relativo (0–1, escala log) ≥ esto. */
+  /**
+   * Caudal relativo mínimo (0–1, escala log) de los ríos que se dibujan de cerca y de lejos:
+   * generalización cartográfica.
+   */
+  nearMinFlowT: 0.3,
   farMinFlowT: 0.4,
   /** Altura sobre el terreno (celdas) y sesgo de profundidad: no se pelean con el terreno. */
   liftCells: 0.04,
 } as const;
 
-/** Marcadores instanciados (px de pantalla). */
-export const MARKERS = {
-  /** Radio de un asentamiento por nivel (0 = aldea … 4 = metrópolis). */
-  settlementRadiusPx: [2.5, 3.5, 4.5, 6, 7.5],
-  /** Radio de una batalla (px) según su recencia (0 = vieja, 1 = de este año). */
-  battleRadiusPx: [3, 7],
-  /** Altura del marcador sobre su radio (ratio). */
-  heightRatio: 1.6,
-  /** Tope de tamaño en el mundo (celdas). */
-  maxRadiusCells: 3,
-} as const;
-
-/** Colores provisorios (sRGB 0–255). */
-export const PALETTE = {
-  sky: 0xbfccd6,
-  waterShallow: [64, 120, 148],
-  waterDeep: [16, 38, 74],
-  lake: [86, 142, 166],
-  river: [62, 118, 160],
-  politicalBorder: [32, 30, 36],
-  provinceBorder: [40, 40, 40],
-  selection: [255, 255, 255],
-  /** Por clave de `Biomes` (content). */
-  biome: {
-    ice: [236, 240, 244],
-    alpine: [168, 160, 150],
-    tundra: [170, 172, 150],
-    taiga: [86, 112, 88],
-    desert: [222, 200, 150],
-    grassland: [168, 186, 110],
-    temperateForest: [96, 140, 82],
-    savanna: [196, 186, 112],
-    tropicalForest: [58, 120, 66],
-  },
-  /** Asentamiento por nivel y batalla. */
-  settlement: [
-    [250, 244, 230],
-    [250, 232, 190],
-    [250, 214, 140],
-    [246, 190, 90],
-    [240, 160, 50],
-  ],
-  battle: [200, 40, 40],
+/** Batallas en el mapa. */
+export const BATTLES = {
+  /** Años que una batalla queda dibujada; se va desvaneciendo. */
+  windowYears: 12,
+  /** Cuánto se corre hacia arriba del centro de la provincia (px): no tapa al asentamiento. */
+  offsetPx: 13,
 } as const;
 
 /** Luz (adimensional, sobre el albedo lineal). Dirección desde el terreno hacia el sol. */

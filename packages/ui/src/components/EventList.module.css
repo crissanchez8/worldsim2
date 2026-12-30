@@ -1,0 +1,104 @@
+.row {
+  display: grid;
+  grid-template-columns: var(--year-column) 20px minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.row {
+  cursor: pointer;
+}
+
+button.row:hover .text {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.year {
+  font: var(--type-label);
+}
+
+.year[data-repeated] {
+  color: var(--color-ink-muted);
+  font-weight: 400;
+}
+
+.symbol {
+  /* En una lista el rojo queda para lo actual: los símbolos van en tinta. */
+  --map-symbol-ink: currentColor;
+  --map-symbol-battle: currentColor;
+
+  display: grid;
+  place-items: center;
+  align-self: center;
+  color: var(--color-ink-muted);
+}
+
+.ticker {
+  --year-column: 76px;
+
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-columns: minmax(280px, 1fr);
+  column-gap: var(--space-5);
+}
+
+.ticker .row {
+  min-height: var(--control-compact);
+}
+
+.ticker .text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history {
+  --year-column: 84px;
+}
+
+.history .item {
+  padding: var(--space-1) 0;
+}
+
+.history .text {
+  max-width: var(--measure);
+  font: var(--type-reading);
+}
+
+.cause {
+  padding-left: calc(var(--year-column) + 20px + 2 * var(--space-2));
+  color: var(--color-ink-secondary);
+  font: var(--type-reading);
+  font-size: 0.9375rem;
+  font-style: italic;
+}
+
+.by {
+  margin-right: var(--space-2);
+  color: var(--color-ink-muted);
+  font: var(--type-caption);
+}
+
+/* Con zoom de texto las tres columnas no entran: una sola, con las oraciones enteras. */
+@media (width < 1000px) {
+  .ticker {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ticker .text {
+    white-space: normal;
+  }
+}

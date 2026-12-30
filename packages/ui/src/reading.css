@@ -1,0 +1,3 @@
+/* Serif de lectura larga (eventos, ficha, crónica): se carga con el mundo, no con "Crear". */
+@import '@fontsource-variable/newsreader/index.css';
+@import '@fontsource-variable/newsreader/wght-italic.css';

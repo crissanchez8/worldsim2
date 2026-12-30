@@ -1,0 +1,23 @@
+.panel {
+  border-top: var(--rule-strong) solid var(--color-ink);
+  padding-top: var(--space-2);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-regular);
+  margin-bottom: var(--space-2);
+}
+
+.title {
+  flex: 1;
+  font: var(--type-label);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}

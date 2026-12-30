@@ -10,7 +10,6 @@ import {
   dilateProvinceIds,
   heightTexels,
   provinceIdTexels,
-  surfaceTexels,
 } from './textures';
 
 describe('textura de ids de provincia (RG8)', () => {
@@ -75,7 +74,7 @@ describe('tabla de colores por provincia', () => {
   });
 });
 
-describe('altura y superficie', () => {
+describe('altura', () => {
   it('RG16F: elevación en medio flotante y máscara de lago', () => {
     const elevation = Float32Array.from([-4000, 0, 812.5, 6497]);
     const water = Uint8Array.from([1, 0, 2, 0]);
@@ -86,17 +85,5 @@ describe('altura y superficie', () => {
     expect(DataUtils.fromHalfFloat(t[6] ?? 0)).toBe(6496); // R16F: ≈ 4 m de paso a 6.000 m
     expect([t[1], t[3], t[7]].map((v) => DataUtils.fromHalfFloat(v ?? 0))).toEqual([0, 0, 0]);
     expect(DataUtils.fromHalfFloat(t[5] ?? 0)).toBe(1);
-  });
-
-  it('superficie premultiplicada: tierra con su color y alfa 255; océano y lago en cero', () => {
-    const water = Uint8Array.from([0, 1, 2, 0]);
-    const biome = Uint8Array.from([1, 255, 255, 0]);
-    const colors = [
-      [10, 20, 30],
-      [40, 50, 60],
-    ] as const;
-    const t = surfaceTexels(water, biome, colors);
-    expect([...t]).toEqual([40, 50, 60, 255, 0, 0, 0, 0, 0, 0, 0, 0, 10, 20, 30, 255]);
-    expect(() => surfaceTexels(Uint8Array.from([0]), Uint8Array.from([5]), colors)).toThrow();
   });
 });

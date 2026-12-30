@@ -1,7 +1,7 @@
 // Datos de render que salen del `WorldStatic` (CPU, puro): texturas y cintas de río. Se mide su
 // costo en la carga (`MapReport.load.mapDataMs`).
 import type { WorldStatic } from '@ws/worldgen';
-import { biomeColors, provinceColors, type ColorMode } from './colors';
+import { provinceColors, type ColorMode } from './colors';
 import { CHUNK_SIZE, RIVERS } from './config';
 import {
   buildRiverGeometry,
@@ -10,12 +10,11 @@ import {
   smoothRiver,
   traceRivers,
 } from './rivers';
-import { colorTableTexels, heightTexels, provinceIdTexels, surfaceTexels } from './textures';
+import { colorTableTexels, heightTexels, provinceIdTexels } from './textures';
 
 export interface MapData {
   readonly texels: {
     readonly height: Uint16Array;
-    readonly surface: Uint8Array;
     readonly ids: Uint8Array;
     readonly colors: Uint8Array;
   };
@@ -33,7 +32,6 @@ export function buildMapData(world: WorldStatic, colorMode: ColorMode): MapData 
   return {
     texels: {
       height: heightTexels(r.elevation, r.water),
-      surface: surfaceTexels(r.water, r.biome, biomeColors()),
       ids: provinceIdTexels(r.province, r.width, r.height),
       colors: colorTableTexels(provinceColors(colorMode, world.provinces), world.provinces.count),
     },

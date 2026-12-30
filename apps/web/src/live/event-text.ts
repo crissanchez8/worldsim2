@@ -52,9 +52,25 @@ export function eventProvince(e: events.GameEvent): number {
   return e.place?.kind === 'province' ? e.place.id : 0;
 }
 
+/** El mismo texto como oración suelta: con mayúscula inicial ("Provincia 5 pasa…"). */
+export function eventSentence(
+  t: TFunction,
+  registry: Registry,
+  e: events.GameEvent,
+  language: string,
+): string {
+  return capitalize(eventText(t, registry, e), language);
+}
+
+export function capitalize(text: string, language: string): string {
+  return text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
+}
+
 export function eventText(t: TFunction, registry: Registry, e: events.GameEvent): string {
   const name = (kind: EntityKind, id: number) =>
     id === 0 ? t('live.entity.none') : entityName(t, registry, { kind, id });
+  // Las provincias todavía no tienen nombre propio (P4): en una oración llevan artículo.
+  const place = e.place?.kind === 'province' ? e.place.id : 0;
   const actor = (kind: string, n = 0) => e.actors.filter((a) => a.kind === kind)[n]?.id ?? 0;
   const data = e.data as Readonly<Record<string, number | string | boolean>>;
   const num = (key: string) => Number(data[key] ?? 0);
@@ -64,7 +80,7 @@ export function eventText(t: TFunction, registry: Registry, e: events.GameEvent)
       `content.settlementLevel.${SettlementLevels.rows[level]?.key ?? 'village'}` as 'content.settlementLevel.village',
     ).toLocaleLowerCase();
   const params = {
-    province: name('province', e.place?.kind === 'province' ? e.place.id : 0),
+    province: place === 0 ? t('live.entity.none') : t('live.entity.province', { id: place }),
     polity: name('polity', actor('polity')),
     by: name('polity', num('by')),
     from: name('polity', num('from')),
@@ -78,6 +94,7 @@ export function eventText(t: TFunction, registry: Registry, e: events.GameEvent)
     ),
     level: levelName(num('to')),
     age: num('age'),
+    ageYears: t('ui.inspector.ageYears', { count: num('age') }),
   };
   return t(`events.${e.type}` as 'events.war.declared', params);
 }

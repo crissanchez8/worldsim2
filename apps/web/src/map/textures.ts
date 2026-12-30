@@ -4,16 +4,13 @@
 //   R = elevación (m; los lagos a su nivel de desborde), G = máscara de lago (0/1). La máscara va
 //   aparte porque la elevación filtrada no distingue un lago de una costa de mar: a media celda
 //   de la orilla, tierra (+500 m) y mar (−10 m) promedian positivo.
-// - Superficie: RGBA8 con el color del bioma PREMULTIPLICADO por la máscara de tierra (alfa). Con
-//   filtro lineal, rgb / a es el promedio de los colores de tierra vecinos: el agua no ensucia el
-//   color de la costa (la costa misma sale del cruce por cero de la elevación).
 // - Ids de provincia: RG8 (16 bits) con filtro NEAREST; el shader lo decodifica igual que
 //   `decodeProvinceId`.
 // - Tabla de colores por provincia: RGBA8 de `COLOR_TABLE_WIDTH` de ancho (≈1.500 colores en 6
 //   filas); cambiar de año = reescribir esta tabla (≈ 6 KB).
 import { Water } from '@ws/worldgen';
 import { DataUtils } from 'three';
-import { COLOR_STRIDE, type Rgb } from './colors';
+import { COLOR_STRIDE } from './colors';
 
 /** Medio flotante de 1 (la máscara de lago). */
 const HALF_ONE = DataUtils.toHalfFloat(1);
@@ -23,26 +20,6 @@ export function heightTexels(elevation: Float32Array, water: Uint8Array): Uint16
   for (let i = 0; i < elevation.length; i++) {
     out[i * 2] = DataUtils.toHalfFloat(elevation[i] ?? 0);
     out[i * 2 + 1] = water[i] === Water.lake ? HALF_ONE : 0;
-  }
-  return out;
-}
-
-/** Tierra = `water` 0 (el océano y los lagos van con alfa 0). */
-export function surfaceTexels(
-  water: Uint8Array,
-  biome: Uint8Array,
-  colors: readonly Rgb[],
-): Uint8Array {
-  const out = new Uint8Array(water.length * 4);
-  for (let i = 0; i < water.length; i++) {
-    if (water[i] !== Water.land) continue;
-    const c = colors[biome[i] ?? 0];
-    if (!c) throw new Error(`mapa: bioma ${biome[i] ?? '?'} sin color en la celda ${i}`);
-    const o = i * 4;
-    out[o] = c[0];
-    out[o + 1] = c[1];
-    out[o + 2] = c[2];
-    out[o + 3] = 255;
   }
   return out;
 }

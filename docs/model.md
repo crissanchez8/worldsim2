@@ -363,7 +363,7 @@ conectividad (§13).
 
 | Entidad | Almacén | Campos (tipo · unidad) | Dueño | Fase |
 |---|---|---|---|---|
-| `Polity` | S | name (ref<Name>), capital (ref<Province>), primaryTitle (ref<Title>), founded (year), ended (year), endReason (enum: activa, absorbida, conquistada), colorSeed (u32 · id: color estable, D25/P2), succession (enum<Law>), warCooldownUntil (year · dueño **diplomacy**: no declara guerras antes de ese año) | statecraft (salvo warCooldownUntil) | P1 |
+| `Polity` | S | name (ref<Name>), capital (ref<Province>), primaryTitle (ref<Title>), founded (year), ended (year), endReason (enum: activa, absorbida, conquistada), colorSeed (u32 · id: semilla del slot preferido de la paleta política, `colorSeed mod K`; P2.4, D63), succession (enum<Law>), warCooldownUntil (year · dueño **diplomacy**: no declara guerras antes de ese año) | statecraft (salvo warCooldownUntil) | P1 |
 | ″ régimen | S (campos de Polity) | authority (enum: tribal, divina, hereditaria, electiva, burocrática), powerBalance (score [−1 gobernante, +1 estamentos]), landTenure (enum: clanes, feudos hereditarios, gobernadores designados, familias patricias) | regime | P7 |
 | ″ leyes | S | laws (por categoría · enum<Law>: sucesión, impuestos, levas, religión, comercio, servidumbre) | statecraft | P1 (sucesión) / P7 |
 | ″ fisco | S | treasury (coins ≥ 0), debt (coins ≥ 0), interestRate (per_year), taxIncome, spending (coins_per_year) | statecraft | P7 |

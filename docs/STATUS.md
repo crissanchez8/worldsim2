@@ -5,12 +5,12 @@
 
 | | |
 |---|---|
-| **Última actualización** | 2026-10-19 |
-| **Fase actual** | P1 — Rebanada vertical (cerrada) |
-| **Estado** | ✅ P1 cerrada el 2026-10-19 (OK de Cristian) · el merge del PR #2 a `main` espera su revisión |
-| **Próximo paso** | Cristian revisa y aprueba el merge del PR #2 (`phase/p01-rebanada` → `main`, con merge commit). Después P2 en una sesión nueva con `docs/prompts/P02-diseno.md` (BRIEF primero) |
-| **Bloqueos** | Ninguno |
-| **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0 mergeada (PR #1) · producción en https://worldsim2.pages.dev |
+| **Última actualización** | 2026-12-29 |
+| **Fase actual** | P2 cerrada; la próxima es P3 — El planeta físico |
+| **Estado** | ✅ P2 cerrada el 2026-12-29 (OK de Cristian) · [REPORT](phases/P02/REPORT.md) · PR #3 listo para su revisión |
+| **Próximo paso** | Cristian revisa y mergea el PR #3 (conviene mirar antes el preview en Safari) → P3 en una sesión nueva con `docs/prompts/P03-planeta.md`, que empieza por el BRIEF |
+| **Bloqueos** | P3 espera el merge del PR #3 |
+| **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0 y P1 mergeadas (PR #1 y #2) · rama `phase/p02-diseno` · producción en https://worldsim2.pages.dev |
 
 ## Fases
 
@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | P0 Fundaciones de arquitectura | ✅ cerrada | [BRIEF](phases/P00/BRIEF.md) | [REPORT](phases/P00/REPORT.md) | 2026-10-16 |
 | P1 Rebanada vertical | ✅ cerrada | [BRIEF](phases/P01/BRIEF.md) | [REPORT](phases/P01/REPORT.md) | 2026-10-19 |
-| P2 Dirección de diseño y DS | ⚪ | — | — | — |
+| P2 Dirección de diseño y DS | ✅ cerrada | [BRIEF](phases/P02/BRIEF.md) | [REPORT](phases/P02/REPORT.md) | 2026-12-29 |
 | P3 El planeta físico | ⚪ | — | — | — |
 | P4 Gente y sustento | ⚪ | — | — | — |
 | P5 Conocimiento | ⚪ | — | — | — |
@@ -34,6 +34,78 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2026-12-29 (cierre de P2):** Cristian dio el OK de cierre, que confirma D74 (voz). CI en verde. El PR #3 salió de borrador y espera su revisión y merge. Sigue sin verificar Safari.
+- **2026-12-28 (sesión P2-1, P2.10 hecha y P2.12 lista para el OK):**
+  - Cristian aprobó el 🎨 checkpoint 3;
+  - **`docs/design-system.md` v1.0:** voz es/en (D74: voseo e inglés de Estados Unidos), tabla AA y cómo agregar un componente;
+  - **auditoría** con `impeccable`, `ui-ux-pro-max` y `frontend-design`: 8 problemas encontrados y corregidos (tabla en el REPORT §6). Los que más se notan: la app se puede usar con el zoom del navegador al 200 %, el mapa se acerca con + y −, y un gobernante ya no figura como heredero de sí mismo;
+  - **QA:** `pnpm check` en verde (684 tests), E2E 11 de 11 en Chromium y Firefox, galería 25 de 25, bench sin regresiones, salud de 30 semillas igual a la línea base;
+  - **hallazgo del motor, sin tocar:** hay el doble de finales de hambruna que de comienzos, porque los dos eventos usan umbrales de importancia distintos (P4);
+  - **sin verificar:** Safari;
+  - LEARNINGS L-035;
+  - la rama `claude/p02-paleta-politica-504a22` sigue con un commit de docs sin integrar (044f2f7): espera el OK de Cristian.
+
+- **2026-12-28 (sesión P2-1, P2.11 hecha):**
+  - **toda la app usa el Design System:** crear, vista en vivo, inspector, resumen y ficha en dos columnas; `base.css` y los looks de prueba del mapa se borraron;
+  - **mapa:** un solo aspecto (suizo) desde los tokens, frontera por zoom, y capitales, asentamientos y batallas con los símbolos del DS;
+  - **accesibilidad:** axe en el E2E con 0 violaciones serias o críticas en crear, vivo, resumen y ficha; los atajos de una tecla se apagan en la ayuda;
+  - **mediciones** (semilla 1 mediano, Chrome, los dos builds seguidos): corrida completa 18,84 → 19,07 s (+1,2%), 0 tareas largas en la corrida, misma huella política (56a799bc). Cuadro a 2560×1440: 1,1 → 1,7 ms; los símbolos no se distinguen del ruido;
+  - **peso de "Crear":** archivo principal 299 kB (límite 340); todo el JS que baja, 499 → 518 kB; fuentes 47 kB (límite 120);
+  - **pruebas:** E2E 11 de 11 en Chromium y Firefox (una omitida a propósito en Firefox), galería 25 de 25;
+  - **cambia respecto de P1:** las listas de gobernantes y guerras pasan del inspector a la ficha; "Al final" se habilita con la historia ya vista entera; borrar un mundo pide confirmación; ←/→ mueven solo el tiempo;
+  - **falta en P2:** Safari a mano (checkpoint 3), `ws health --seeds 30` y bench del cierre, P2.10 y P2.12;
+  - **visto y no tocado:** de lejos las fronteras se ven escalonadas, porque siguen la grilla del mundo (P3.13 / P12); ríos en diagonal (P3);
+  - LEARNINGS L-033 y L-034; L-029 arreglada de raíz;
+  - la rama de la paleta (`claude/p02-paleta-politica-504a22`) tiene un commit de docs sin integrar (044f2f7), que choca en LEARNINGS: espera el OK de Cristian.
+
+- **2026-12-28 (sesión P2-1, P2.5 a P2.9 hechas):**
+  - **componentes** en `packages/ui` (`/components`, `/charts`, `/icons`, `/layout`): primitivos, datos, dominio, 3 gráficos sobre uPlot, íconos (Lucide), símbolos propios del mapa, emblema v1 y estructura de pantalla;
+  - **galería** en `tools/gallery` (`pnpm --filter @ws/gallery dev`, `/tools/gallery/` en el preview): 17 páginas con datos reales de la semilla 1, tabla AA, 3 mundos en 3 fechas y dos pantallas completas (vista en vivo y ficha en dos columnas);
+  - **pruebas:** 25 de Playwright (axe en las 17 páginas con 0 violaciones, más teclado), sumadas al CI;
+  - **compuerta de peso (D60 → D73):** los controles simples son nativos; "Crear" sumaría ≈ 22 kB (≈ 320 de 340). Es una estimación: se confirma en P2.11;
+  - la app **no cambió todavía**: sigue con la UI de P1 hasta la aprobación;
+  - **para P2.11:** interruptor para apagar los atajos de una tecla (WCAG 2.1.4), `M` para los modos de mapa, "0 d.C." en los ejes, mayúscula inicial en "provincia 518 pasa…", guardia de colores literales;
+  - LEARNINGS L-031 y L-032; L-029 volvió a pasar.
+
+- **2026-12-27 (sesión P2-1, P2.3 y P2.4 hechas):**
+  - **decisiones de Cristian:** C · Atlas suizo (D68), el nombre sigue siendo worldSim2 (D69), plugin `ui-ux-pro-max` completo + `frontend-design` para toda la UI (D70), merge de la paleta política (D71);
+  - **merge** de `claude/p02-paleta-politica-504a22`: coloreo de grafo en vivo, al rebobinar, con archivo y con link; chequeo en `ws health`;
+  - **tokens** en `packages/ui/src/tokens/` → `tokens.css` generado (`pnpm --filter @ws/ui tokens`): color con todos los pares AA probados, rampas y biomas aptos para daltonismo, tipografía con jerarquía de rótulos, espacio, capas y movimiento. Tests validados con 7 mutaciones;
+  - **paleta política final** K = 12 (D72), medida sobre la tierra ya pintada: 0 choques en 30 mundos, 91,0% nunca cambia de color;
+  - **mapa:** `?look=suizo` lee los tokens; los looks A y B se sacaron. Por defecto sigue el de P1 hasta P2.11;
+  - **`docs/design-system.md`** v0.1;
+  - **verificación:** `pnpm check` y E2E de Chromium en verde. El Firefox de Playwright no arranca en macOS 27.2 (L-012): lo cubre el CI;
+  - LEARNINGS L-028 (medir la paleta como se ve) y L-029 (caché de Vitest);
+  - **pendiente de P2.4:** la guardia de colores literales en `apps/web` va con P2.11, porque hoy `base.css` y `map/config.ts` están llenos;
+  - **próximo:** P2.5. Fuentes a instalar: `@fontsource-variable/schibsted-grotesk` y `newsreader` 5.3.1 (46 kB en la primera carga).
+
+- **2026-10-21 (sesión P2-1, P2.1 y P2.2 hechas):**
+  - **P2.1:** `docs/design/research.md` (inventario de superficies, moodboard enlazado, anti-referencias con su regla, escenas, requisitos) y `docs/PRODUCT.md` (contexto estratégico que pide la skill `impeccable`);
+  - **P2.2:**
+    - `?look=` en el mapa (`apps/web/src/map/looks.ts` + `atlasTerrainMaterial`): renders reales de cada dirección; `p1` sigue igual por defecto;
+    - asas `window.__mapDebug` (proyección) y `__live.frameData/names/timeline`;
+    - workspace `tools/design` con portada, maquetas (vivo, inspector, ficha, atlas) y hoja por dirección, todo con datos reales de la semilla 1 en el 1000 d.C. (Mautu);
+    - registro en `docs/phases/P02/direcciones.md` y capturas en `docs/phases/P02/img/`;
+  - **crítica:** detector de `impeccable` con 0 hallazgos; revisión propia en secuencia (sin subagentes). Lo corregido está en `direcciones.md`;
+  - **recomendación:** A · Grabado con las reglas de gráficos de C; B como alternativa para "mirar de noche";
+  - **scope `design`** agregado a commitlint (maquetas en `tools/design`);
+  - LEARNINGS L-025 (el worktree de la sesión paralela entraba en `prettier --check .`);
+  - **sesión paralela** [P2.4 Paleta política](#local_f5fcba15-e73e-4830-b22a-c39ba064f456): trabaja en su worktree (rama `p02-paleta-politica`); se integra cuando termine;
+  - **próximo:** la elección de Cristian (P2.3) → nombres → P2.4.
+
+- **2026-10-21 (sesión P2-1, BRIEF aprobado):**
+  - Cristian aprobó el BRIEF tal cual: D58–D67 registradas (D02-a…h como se recomendaron, dependencias nuevas, ficha en dos columnas) y sesión paralela para la paleta política (D63);
+  - **próximo:** P2.1 y P2.2 acá; la paleta política en su propia sesión.
+
+- **2026-10-19 (sesión P2-1, apertura de P2):**
+  - leídos los docs de arranque del prompt de P2, las capturas y los wireframes de P1 y el código de la UI (`apps/web/src`, `map/colors.ts`, `map/config.ts`, `base.css`, E2E, lint de texto, fronteras); confirmado que P1 está ✅ cerrada (OK en `decisions.md`) y que el PR #2 ya está mergeado a `main` (653bcbb), aunque el handoff anterior lo daba como pendiente;
+  - **`docs/phases/P02/BRIEF.md` escrito y presentado** (📋 en revisión):
+    - tareas P2.1–P2.12 refinadas con el estado real; Δ: renders por dirección con `?look=`, maquetas en `tools/design`, galería en `tools/gallery`, axe en la galería y en el E2E, guardia de colores literales, presupuesto de peso de "Crear" y cierre P2.12;
+    - 🔶 D02-a tres direcciones (Grabado, Observatorio, Atlas suizo; "Crónica iluminada" descartada) · D02-b un solo tema · D02-c Base UI · D02-d tokens en TS → `tokens.css` + CSS Modules · D02-e galería propia (Ladle trae Vite 6 y no publica desde 2025-11) · D02-f paleta política como vista derivada en el hilo principal · D02-g construir solo lo que tiene datos reales · D02-h marca en P2 e infraestructura en P13;
+  - **hallazgo:** la ficha implementada en P1 quedó en una columna; el wireframe aprobado (D57) tiene dos. El BRIEF propone volver al wireframe (pregunta 4);
+  - sin código ni commits: el BRIEF y este STATUS quedan sin commitear en `phase/p02-diseno` hasta la aprobación;
+  - **próximo:** respuesta de Cristian → registrar la aprobación (D# nuevas) → P2.1.
+
 - **2026-10-19 (sesión P1-2, cierre de P1):**
   - **checkpoint 1 (Cristian):**
     - primer cuadro en frío / recargando: Chrome 8,1 / 4,5 s, Firefox 12,2 / 6,6 s, Safari 9,8 / 20,9 s;
@@ -315,4 +387,4 @@ Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA
   Plan aprobado como v1.0. No hay código todavía.
 
 ## Decisiones pendientes
-- Ninguna. BRIEF de P1 aprobado tal cual (D48–D54). La sesión paralela para P1.2 (mapa) se propone cuando P1.1 fije `WorldStatic`.
+- Ninguna. BRIEF de P2 aprobado tal cual (D58–D67). La próxima decisión es la dirección y el nombre, en el checkpoint 🎨 1.

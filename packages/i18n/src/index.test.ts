@@ -38,11 +38,20 @@ describe('@ws/i18n', () => {
     }
   });
 
+  it('el signo % nunca se separa de su número (es: espacio duro; en: pegado)', () => {
+    for (const lng of LANGUAGES) {
+      const i18n = createI18n(lng);
+      for (const key of keyPaths(resources[lng].common)) {
+        expect(i18n.t(key as never), key).not.toMatch(lng === 'es' ? /[^\u00a0]%/ : /\s%/);
+      }
+    }
+  });
+
   it('inicializa de forma síncrona e interpola', () => {
     const es = createI18n('es');
     const en = createI18n('en');
-    expect(es.t('placeholder.engineVersion', { version: '1.2.3' })).toBe('Motor v1.2.3');
-    expect(en.t('placeholder.engineVersion', { version: '1.2.3' })).toBe('Engine v1.2.3');
+    expect(es.t('engine.version', { version: '1.2.3' })).toBe('Motor 1.2.3');
+    expect(en.t('engine.version', { version: '1.2.3' })).toBe('Engine 1.2.3');
   });
 
   it('las instancias son independientes', () => {

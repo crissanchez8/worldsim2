@@ -59,7 +59,7 @@ const routeTree = rootRoute.addChildren([
 ]);
 
 export function createAppRouter() {
-  return createRouter({ routeTree });
+  return createRouter({ routeTree, scrollRestoration: true });
 }
 
 declare module '@tanstack/react-router' {

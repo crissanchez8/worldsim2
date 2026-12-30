@@ -17,6 +17,7 @@
     "@ws/core": "workspace:*",
     "@ws/history": "workspace:*",
     "@ws/sim": "workspace:*",
+    "@ws/ui": "workspace:*",
     "@ws/worldgen": "workspace:*",
     "tsx": "catalog:"
   },

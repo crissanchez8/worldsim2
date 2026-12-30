@@ -1,0 +1,113 @@
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.status {
+  color: var(--color-ink-muted);
+}
+
+.timeline {
+  position: relative;
+}
+
+.track {
+  position: relative;
+  height: 32px;
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.ahead,
+.band {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  width: calc(var(--span) * 100%);
+}
+
+/* Simulado y todavía no visto: una guía fina, sin adelantar nada de lo que pasa (D49). */
+.ahead {
+  bottom: 0;
+  height: 3px;
+  background: var(--color-control-border);
+}
+
+.band {
+  top: 0;
+  height: 20px;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.band + .band {
+  box-shadow: -1px 0 0 var(--color-surface);
+}
+
+.era {
+  display: none;
+  padding: 2px var(--space-2);
+  color: var(--color-ink-secondary);
+  font: var(--type-caption);
+  white-space: nowrap;
+}
+
+@container (min-width: 132px) {
+  .era {
+    display: block;
+  }
+}
+
+.marker {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--at) * 100%);
+  width: 1px;
+  height: 10px;
+  background: var(--color-ink);
+}
+
+.head {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: calc(var(--at) * 100%);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-accent);
+}
+
+.head::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 10px;
+  height: 6px;
+  background: var(--color-accent);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.ticks {
+  position: relative;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--color-ink-muted);
+  font: var(--type-caption);
+}
+
+.ticks span {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.ticks span:first-child {
+  transform: none;
+}
+
+.ticks span:last-child {
+  transform: translateX(-100%);
+}

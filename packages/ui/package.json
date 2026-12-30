@@ -5,14 +5,47 @@
   "type": "module",
   "description": "Design System (desde P2)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./political": "./src/political/index.ts",
+    "./tokens": "./src/tokens/index.ts",
+    "./tokens.css": "./src/tokens.css",
+    "./components": "./src/components/index.ts",
+    "./charts": "./src/charts/index.ts",
+    "./layout": "./src/layout/index.ts",
+    "./icons": "./src/icons/index.ts",
+    "./emblem": "./src/emblem.ts",
+    "./base.css": "./src/base.css",
+    "./reading.css": "./src/reading.css"
   },
   "scripts": {
+    "tokens": "tsx scripts/build-tokens.ts",
     "typecheck": "tsc --noEmit -p .",
     "lint": "eslint --max-warnings=0 .",
     "test": "vitest run"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "culori": "catalog:",
+    "fast-check": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tsx": "catalog:",
     "vitest": "catalog:"
-  }
+  },
+  "dependencies": {
+    "@base-ui/react": "catalog:",
+    "@fontsource-variable/newsreader": "catalog:",
+    "@fontsource-variable/schibsted-grotesk": "catalog:",
+    "@tanstack/react-virtual": "catalog:",
+    "uplot": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
 }

@@ -1,9 +1,11 @@
 // Sesión en vivo (P1.5): une el Worker de simulación, el espejo de la historia, el reloj por era y
 // el director. Corre su propio bucle de cuadros: avanza la reproducción, avisa al mapa cuando cambia
 // el año mostrado, le marca al Worker hasta dónde simular (D49) y le pasa a React un estado resumido.
+// El color político (P2.4, D63) es una vista derivada del espejo: avanza con cada lote.
 import type { events } from '@ws/core';
 import { History, PlaybackClock, type VisualFrame } from '@ws/history';
 import type { WorldStatic } from '@ws/worldgen';
+import { PoliticalTrack } from '../map/political';
 import {
   createSimClient,
   type SimBatch,
@@ -45,8 +47,11 @@ export interface LiveStatus {
 export type FastForward = 'off' | 'running' | 'done';
 
 export interface LiveCallbacks {
-  /** El año mostrado cambió: el mapa se actualiza con este marco. */
-  onFrame(frame: VisualFrame, k: number): void;
+  /**
+   * El año mostrado cambió: el mapa se actualiza con este marco y con el slot político de cada
+   * provincia a esa fecha (`NO_SLOT` sin dueño).
+   */
+  onFrame(frame: VisualFrame, k: number, political: Uint8Array): void;
   onStatus(status: LiveStatus): void;
   onError(message: string): void;
 }
@@ -86,6 +91,7 @@ export class LiveSession {
   private readonly client: SimClient;
   private readonly loop: FrameLoop;
   private historyValue: History | null = null;
+  private politicalValue: PoliticalTrack | null = null;
   private clock: PlaybackClock | null = null;
   private directorValue: Director | null = null;
   private ready: SimReady | null = null;
@@ -127,6 +133,11 @@ export class LiveSession {
 
   get director(): Director | null {
     return this.directorValue;
+  }
+
+  /** Color político (slots por año) de lo que ya llegó del Worker. */
+  get political(): PoliticalTrack | null {
+    return this.politicalValue;
   }
 
   get endK(): number {
@@ -207,6 +218,11 @@ export class LiveSession {
     this.registry.apply(ready.registry);
     const history = History.fromData(this.world, ready.data);
     this.historyValue = history;
+    // Con un archivo cargado, acá se colorea la corrida entera de una vez.
+    const political = new PoliticalTrack(this.world, history);
+    political.addSeeds(ready.seeds);
+    political.sync(history);
+    this.politicalValue = political;
     const clock = new PlaybackClock(ready.endK);
     for (const era of history.data.aggregates.era) clock.push(era);
     this.clock = clock;
@@ -227,7 +243,10 @@ export class LiveSession {
     const clock = this.clock;
     if (this.disposed || !history || !clock) return;
     const before = history.data.aggregates.era.length;
+    // Las semillas de las polities nuevas llegan con el lote en que aparecen: antes de colorearlo.
+    this.politicalValue?.addSeeds(message.seeds);
     history.append(message.batch);
+    this.politicalValue?.sync(history);
     const eras = history.data.aggregates.era;
     for (let i = before; i < eras.length; i++) clock.push(eras[i] ?? 0);
     this.head = message.head;
@@ -269,9 +288,10 @@ export class LiveSession {
     const history = this.historyValue;
     if (!director || !history) return;
     const k = Math.floor(director.playhead);
-    if (k !== this.shownK) {
+    if (k !== this.shownK && this.politicalValue) {
       this.shownK = k;
-      this.callbacks.onFrame(history.frameAtIndex(k), k);
+      const frame = history.frameAtIndex(k);
+      this.callbacks.onFrame(frame, k, this.politicalValue.slotsAt(frame.owner, k));
     }
     const target = director.target();
     const endK = this.endK;

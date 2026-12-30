@@ -3,8 +3,10 @@
 // También avisa si el link es de otra versión del motor.
 import { ENGINE_VERSION } from '@ws/core';
 import { formatNumber, formatYear } from '@ws/i18n';
+import { Button, Notice, Progress } from '@ws/ui/components';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import css from '../screens/world.module.css';
 import { useUi } from '../ui/store';
 
 export function SharedBanner() {
@@ -32,37 +34,38 @@ export function SharedBanner() {
   return (
     <>
       {mismatch && (
-        <p role="alert" className="banner">
+        <Notice tone="warning">
           {t('ui.shared.versionMismatch', { link: linkVersion, engine: ENGINE_VERSION })}
-        </p>
+        </Notice>
       )}
       {status.fastForward === 'running' && (
-        <div className="banner" role="status">
-          <p>
-            {t('ui.shared.running', {
-              year: formatYear(i18n, session.yearAt(status.head)),
-              pct: formatNumber(i18n, Math.floor((status.head / Math.max(1, status.endK)) * 100)),
-            })}
-          </p>
-          <progress max={status.endK} value={status.head} />
+        <div className={css['banner']}>
+          <Progress
+            label={t('ui.shared.running')}
+            value={status.head}
+            max={status.endK}
+            valueText={formatYear(i18n, session.yearAt(status.head))}
+          />
         </div>
       )}
       {done && (
-        <div className="banner" role="status">
-          <p>
-            {t('ui.shared.done', { years: formatNumber(i18n, status.endK) })}{' '}
-            {hash && <code>{t('ui.shared.finalHash', { hash })}</code>}
-          </p>
-          <button
-            type="button"
-            className="primary"
-            onClick={() => {
-              session.setSpeed(1);
-            }}
-          >
-            {t('ui.shared.play')}
-          </button>
-        </div>
+        <Notice
+          tone="success"
+          action={
+            <Button
+              variant="primary"
+              icon="play"
+              onClick={() => {
+                session.setSpeed(1);
+              }}
+            >
+              {t('ui.shared.play')}
+            </Button>
+          }
+        >
+          <p>{t('ui.shared.done', { years: formatNumber(i18n, status.endK) })}</p>
+          {hash && <p className={css['code']}>{t('ui.shared.finalHash', { hash })}</p>}
+        </Notice>
       )}
     </>
   );

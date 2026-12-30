@@ -1,88 +1,167 @@
 // "¿Por qué?" (P1.6, D50): el estado exacto a la fecha, a pedido (keyframe + re-simulación en el
-// Worker: ≤ 500 ms en vivo; desde un archivo, hasta 999 años de re-simulación). Muestra base,
-// innovaciones y modificadores de cada stat de P1 con su fuente, y los valores del estado.
+// Worker: ≤ 500 ms en vivo; desde un archivo, hasta 999 años de re-simulación). Cada stat muestra su
+// base y lo que suma o multiplica cada innovación y modificador, con su fuente.
 import { Innovations } from '@ws/content';
-import { formatYear } from '@ws/i18n';
+import { formatNumber, formatYear } from '@ws/i18n';
 import type { StatExplanation } from '@ws/sim';
-import { useState } from 'react';
+import {
+  Breakdown,
+  type BreakdownOp,
+  type BreakdownTerm,
+  Button,
+  Fact,
+  Facts,
+  InlineList,
+  Notice,
+  Panel,
+  Skeleton,
+} from '@ws/ui/components';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { entityName } from '../live/event-text';
 import type { LiveSession } from '../live/live-session';
 import type { SimInspected } from '../worker/sim-client';
 import type { EntityRef } from '../worker/sim-protocol';
-import { type Density, EntityLink } from './EntityLink';
-import { Fact, Facts, Inline } from './Facts';
+import { useEntityScope } from './context';
+import css from './entity.module.css';
+import { EntityLink } from './EntityLink';
 import { formatPercent, formatPersons, formatStat } from './format';
 
 type State =
   | { readonly kind: 'idle' }
-  | { readonly kind: 'loading'; readonly k: number }
+  | { readonly kind: 'loading' }
   | { readonly kind: 'done'; readonly result: SimInspected }
   | { readonly kind: 'error'; readonly message: string };
 
-function StatRow({ e }: { readonly e: StatExplanation }) {
+const OP_SIGN: Readonly<Record<BreakdownOp, string>> = { add: '+', mul: '×', min: '≤', max: '≥' };
+
+function Stat({ e }: { readonly e: StatExplanation }) {
   const { t, i18n } = useTranslation();
-  const unit = t(`ui.unit.${e.unit}` as 'ui.unit.days');
+  const { density } = useEntityScope();
+  // Un factor no tiene unidad; lo demás va en la del stat, con la escala del sistema aplicada.
+  const term = (key: string, source: string, op: BreakdownOp, value: number): BreakdownTerm => {
+    const amount = op === 'mul' ? value : value * e.scale;
+    const text = op === 'mul' ? formatNumber(i18n, value) : formatStat(i18n, e.unit, amount);
+    const sign = op === 'add' && amount < 0 ? '' : OP_SIGN[op];
+    return { key, source, op, amount, text: `${sign} ${text}`.trim() };
+  };
   return (
-    <li className="stat">
-      <div>
-        <strong>{t(`ui.stat.${e.stat}` as 'ui.stat.cropYield')}</strong>{' '}
-        {formatStat(i18n, e.unit, e.value)} <span className="meta">{unit}</span>
-      </div>
-      <ul className="terms">
-        <li>
-          <span className="meta">{t('ui.why.base')}</span>{' '}
-          {formatStat(i18n, e.unit, e.base * e.scale)}
-        </li>
-        {e.innovations.map((term) => (
-          <li key={`i${term.source.id}`} className={term.op === 'mul' ? 'op-mul' : 'op-add'}>
-            {term.op === 'mul' ? term.value : formatStat(i18n, e.unit, term.value * e.scale)}{' '}
-            <span className="meta">
-              {t(
-                `content.innovation.${Innovations.rows[term.source.id]?.key ?? 'agriculture'}` as 'content.innovation.agriculture',
-              )}
-            </span>
-          </li>
-        ))}
-        {e.modifiers.map((m) => (
-          <li key={`m${m.modifier}`} className={m.op === 'mul' ? 'op-mul' : 'op-add'}>
-            {m.value}{' '}
-            <span className="meta">
-              {t('ui.why.modifier', { source: `${m.source.kind} ${m.source.id}` })}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </li>
+    <Breakdown
+      level={density === 'panel' ? 4 : 3}
+      label={t(`ui.stat.${e.stat}` as 'ui.stat.cropYield')}
+      value={formatStat(i18n, e.unit, e.value)}
+      unit={e.unit === 'fraction' ? '' : t(`ui.unit.${e.unit}` as 'ui.unit.days')}
+      base={{
+        label: t('ui.why.base'),
+        amount: e.base * e.scale,
+        text: formatStat(i18n, e.unit, e.base * e.scale),
+      }}
+      terms={[
+        ...e.innovations.map((i) =>
+          term(
+            `i${i.source.id}`,
+            t(
+              `content.innovation.${Innovations.rows[i.source.id]?.key ?? 'agriculture'}` as 'content.innovation.agriculture',
+            ),
+            i.op,
+            i.value,
+          ),
+        ),
+        ...e.modifiers.map((m) =>
+          term(
+            `m${m.modifier}`,
+            t('ui.why.modifier', { source: `${m.source.kind} ${m.source.id}` }),
+            m.op,
+            m.value,
+          ),
+        ),
+      ]}
+    />
   );
 }
 
+/** Lo que solo sabe el estado completo; lo demás ya está en los datos de la ficha. */
+function ExactFacts({ result }: { readonly result: SimInspected }) {
+  const { t, i18n } = useTranslation();
+  const d = result.detail;
+  const pct = (f: number) => t('ui.inspector.percent', { value: formatPercent(i18n, f) });
+  const polities = (ids: readonly number[]): ReactNode =>
+    ids.length === 0 ? (
+      t('ui.inspector.none')
+    ) : (
+      <InlineList>
+        {ids.map((id) => (
+          <EntityLink key={id} entity={{ kind: 'polity', id }} />
+        ))}
+      </InlineList>
+    );
+  switch (d.kind) {
+    case 'province':
+      return (
+        <Facts>
+          <Fact label={t('ui.why.cropShare')}>{pct(d.cropShare)}</Fact>
+          <Fact label={t('ui.why.foodSecurity')}>{pct(d.foodSecurity)}</Fact>
+          <Fact label={t('ui.why.cultures')}>
+            <InlineList>
+              {d.cultures.map((c) => (
+                <span key={c.culture}>
+                  <EntityLink entity={{ kind: 'culture', id: c.culture }} />{' '}
+                  <span className={css['muted']}>{formatPersons(i18n, c.persons)}</span>
+                </span>
+              ))}
+            </InlineList>
+          </Fact>
+        </Facts>
+      );
+    case 'polity':
+      return (
+        <Facts>
+          <Fact label={t('ui.inspector.heir')}>
+            {d.heir === 0 ? (
+              t('ui.inspector.none')
+            ) : (
+              <EntityLink entity={{ kind: 'person', id: d.heir }} />
+            )}
+          </Fact>
+        </Facts>
+      );
+    case 'person':
+      return (
+        <Facts>
+          <Fact label={t('ui.inspector.heirOf')}>{polities(d.heirOf)}</Fact>
+        </Facts>
+      );
+    case 'settlement':
+    case 'culture':
+    case 'war':
+      return null;
+  }
+}
+
+/**
+ * De quién se calcula el porqué. El de un asentamiento es el de su provincia: la gente en ciudades
+ * sale de ahí, y se muestra solo ese término.
+ */
+function whySource(session: LiveSession, entity: EntityRef): EntityRef {
+  if (entity.kind !== 'settlement') return entity;
+  const province = session.registry.settlements.get(entity.id)?.province ?? 0;
+  return province === 0 ? entity : { kind: 'province', id: province };
+}
+
+/** Usar con `key` por entidad: al cambiar de ficha, el cálculo anterior no sirve. */
 export function WhyPanel({
-  session,
   entity,
-  k,
-  density,
   canContinue,
 }: {
-  readonly session: LiveSession;
   readonly entity: EntityRef;
-  readonly k: number;
-  readonly density: Density;
   readonly canContinue: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const { session, k, density } = useEntityScope();
   const [state, setState] = useState<State>({ kind: 'idle' });
-  const key = `${entity.kind}:${entity.id}`;
-  const [forKey, setForKey] = useState(key);
-  if (forKey !== key) {
-    setForKey(key);
-    setState({ kind: 'idle' });
-  }
-  if (!canContinue) return <p className="meta">{t('ui.why.notAvailable')}</p>;
 
   const compute = () => {
-    setState({ kind: 'loading', k });
-    session.inspect(k, entity).then(
+    setState({ kind: 'loading' });
+    session.inspect(k, whySource(session, entity)).then(
       (result) => {
         setState({ kind: 'done', result });
       },
@@ -94,127 +173,61 @@ export function WhyPanel({
       },
     );
   };
-
   const year = (at: number) => formatYear(i18n, session.yearAt(at));
-  const name = (ref: EntityRef) => entityName(t, session.registry, ref);
-  return (
-    <section className="why">
-      <p className="eyebrow">{t('ui.why.title')}</p>
-      {state.kind === 'idle' && (
-        <button type="button" onClick={compute}>
-          {t('ui.why.compute')}
-        </button>
-      )}
-      {state.kind === 'loading' && <p className="meta">{t('ui.why.computing')}</p>}
-      {state.kind === 'error' && (
-        <p role="alert">{t('ui.why.error', { message: state.message })}</p>
-      )}
-      {state.kind === 'done' && (
-        <>
-          <p className="meta">
-            {t('ui.why.at', { year: year(state.result.k), ms: Math.round(state.result.ms) })}
-            {state.result.k !== k && (
-              <>
-                {' '}
-                <button type="button" onClick={compute}>
+
+  const body = () => {
+    if (!canContinue) return <p>{t('ui.why.notAvailable')}</p>;
+    switch (state.kind) {
+      case 'idle':
+        return (
+          <Button icon="why" onClick={compute}>
+            {t(entity.kind === 'person' ? 'ui.why.computeSuccession' : 'ui.why.compute')}
+          </Button>
+        );
+      case 'loading':
+        return <Skeleton lines={4} label={t('ui.why.computing')} />;
+      case 'error':
+        return (
+          <Notice tone="error" action={<Button onClick={compute}>{t('ui.world.retry')}</Button>}>
+            {t('ui.why.error', { message: state.message })}
+          </Notice>
+        );
+      case 'done': {
+        const { detail } = state.result;
+        return (
+          <>
+            <div className={css['at']}>
+              <p role="status">{t('ui.why.at', { year: year(state.result.k) })}</p>
+              {state.result.k !== k && (
+                <Button size="compact" onClick={compute}>
                   {t('ui.why.refresh', { year: year(k) })}
-                </button>
-              </>
-            )}
-          </p>
-          {(() => {
-            const d = state.result.detail;
-            const pct = (f: number) => t('ui.inspector.percent', { value: formatPercent(i18n, f) });
-            const person = (id: number) =>
-              id === 0 ? (
-                t('ui.inspector.none')
-              ) : (
-                <EntityLink entity={{ kind: 'person', id }} density={density}>
-                  {name({ kind: 'person', id })}
-                </EntityLink>
-              );
-            const polities = (ids: readonly number[]) =>
-              ids.length === 0 ? (
-                t('ui.inspector.none')
-              ) : (
-                <Inline>
-                  {ids.map((p) => (
-                    <EntityLink key={p} entity={{ kind: 'polity', id: p }} density={density}>
-                      {name({ kind: 'polity', id: p })}
-                    </EntityLink>
-                  ))}
-                </Inline>
-              );
-            switch (d.kind) {
-              case 'province':
-                return (
-                  <>
-                    <Facts>
-                      <Fact label={t('ui.why.cropShare')}>{pct(d.cropShare)}</Fact>
-                      <Fact label={t('ui.why.foodSecurity')}>{pct(d.foodSecurity)}</Fact>
-                      <Fact label={t('ui.why.cultures')}>
-                        <Inline>
-                          {d.cultures.map((c) => (
-                            <span key={c.culture}>
-                              <EntityLink
-                                entity={{ kind: 'culture', id: c.culture }}
-                                density={density}
-                              >
-                                {name({ kind: 'culture', id: c.culture })}
-                              </EntityLink>{' '}
-                              {formatPersons(i18n, c.persons)}
-                            </span>
-                          ))}
-                        </Inline>
-                      </Fact>
-                    </Facts>
-                    <ul className="stats">
-                      {d.stats.map((e) => (
-                        <StatRow key={e.stat} e={e} />
-                      ))}
-                    </ul>
-                  </>
-                );
-              case 'polity':
-                return (
-                  <>
-                    <Facts>
-                      <Fact label={t('ui.inspector.provinces')}>{d.provinces}</Fact>
-                      <Fact label={t('ui.inspector.population')}>
-                        {formatPersons(i18n, d.population)}
-                      </Fact>
-                      <Fact label={t('ui.inspector.ruler')}>{person(d.ruler)}</Fact>
-                      <Fact label={t('ui.inspector.heir')}>{person(d.heir)}</Fact>
-                    </Facts>
-                    <ul className="stats">
-                      {d.stats.map((e) => (
-                        <StatRow key={e.stat} e={e} />
-                      ))}
-                    </ul>
-                  </>
-                );
-              case 'settlement':
-                return (
-                  <p>
-                    {d.exists
-                      ? t('ui.inspector.urban', { pct: formatPercent(i18n, d.urbanShare) })
-                      : t('ui.inspector.notYet')}
-                  </p>
-                );
-              case 'person':
-                return (
-                  <Facts>
-                    <Fact label={t('ui.inspector.ruler')}>{polities(d.rules)}</Fact>
-                    <Fact label={t('ui.inspector.heir')}>{polities(d.heirOf)}</Fact>
-                  </Facts>
-                );
-              case 'culture':
-              case 'war':
-                return null;
-            }
-          })()}
-        </>
-      )}
-    </section>
+                </Button>
+              )}
+            </div>
+            {entity.kind !== 'settlement' && <ExactFacts result={state.result} />}
+            {(detail.kind === 'province' || detail.kind === 'polity') &&
+              detail.stats
+                .filter((e) => entity.kind !== 'settlement' || e.stat === 'urbanShare')
+                .map((e) => <Stat key={e.stat} e={e} />)}
+          </>
+        );
+      }
+    }
+  };
+  return (
+    <Panel
+      title={t(entity.kind === 'person' ? 'ui.why.succession' : 'ui.why.title')}
+      level={density === 'panel' ? 3 : 2}
+    >
+      <div className={css['stack']}>{body()}</div>
+    </Panel>
   );
 }
+
+/** Qué entidades tienen algo que solo sabe el estado completo. */
+export const HAS_WHY: ReadonlySet<EntityRef['kind']> = new Set([
+  'province',
+  'polity',
+  'settlement',
+  'person',
+]);

@@ -1,0 +1,31 @@
+/* Disposición de las partes de una ficha; el aspecto es del Design System. */
+.muted {
+  color: var(--color-ink-muted);
+  font: var(--type-caption);
+}
+
+.cause + .cause {
+  display: block;
+}
+
+.stack {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+}
+
+.stack > * {
+  width: 100%;
+}
+
+.stack > button {
+  width: auto;
+}
+
+.at {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-ink-muted);
+}

@@ -17,7 +17,7 @@
     "lint": "turbo run lint && pnpm lint:root && pnpm lint:deps",
     "lint:root": "eslint --max-warnings=0 \"*.js\" \"scripts/**/*.mjs\"",
     "lint:deps": "depcruise apps packages tools --config .dependency-cruiser.cjs",
-    "test": "turbo run test",
+    "test": "node scripts/clean-test-cache.mjs && turbo run test",
     "bench": "ws bench",
     "ws": "ws",
     "format": "prettier --write .",

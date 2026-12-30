@@ -1,9 +1,11 @@
 // Colores por provincia (RGBA8 por id) y paleta de biomas. La API del mapa recibe un array de
-// colores por provincia: el relleno político (P1.5: un color estable por id de polity con
-// `colorFromSeed`; el coloreo de grafo es P2.4) y modos de prueba (bioma dominante, id).
+// colores por provincia: el relleno político (P2.4, D63: el slot de la polity dueña, que sale del
+// coloreo de grafo de `map/political.ts`, pintado con la paleta política) y modos de prueba
+// (bioma dominante, id).
 import { Biomes } from '@ws/content';
+import { NO_SLOT, POLITICAL_PALETTE } from '@ws/ui/political';
+import { BIOME_COLOR } from '@ws/ui/tokens';
 import type { ProvinceStatic } from '@ws/worldgen';
-import { PALETTE } from './config';
 
 export type Rgb = readonly [number, number, number];
 
@@ -14,13 +16,13 @@ export function isColorMode(value: string): value is ColorMode {
   return (COLOR_MODES as readonly string[]).includes(value);
 }
 
-/** Color provisorio de cada bioma, en el orden de `Biomes` (índice = valor del ráster). */
+/** Color de cada bioma (token), en el orden de `Biomes` (índice = valor del ráster). */
 export function biomeColors(): Rgb[] {
-  const palette: Readonly<Record<string, Rgb>> = PALETTE.biome;
+  const palette: Readonly<Record<string, string>> = BIOME_COLOR;
   return Biomes.rows.map((row) => {
     const color = palette[row.key];
     if (!color) throw new Error(`mapa: el bioma "${row.key}" no tiene color`);
-    return color;
+    return hexToRgb(color);
   });
 }
 
@@ -71,26 +73,47 @@ function fill(count: number, colorOf: (id: number) => Rgb | null): Uint8Array {
   return out;
 }
 
-/** Relleno político: un color por polity dueña (los ids no se reutilizan); sin dueño, sin relleno. */
-export function politicalColors(owner: ArrayLike<number>, count: number): Uint8Array {
+/** `#rrggbb` → sRGB 0–255. */
+export function hexToRgb(hex: string): Rgb {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) throw new Error(`mapa: color inválido ${hex}`);
+  return [parseInt(m[1] ?? '', 16), parseInt(m[2] ?? '', 16), parseInt(m[3] ?? '', 16)];
+}
+
+/** Color de cada slot de la paleta política (token del Design System). */
+export const POLITICAL_RGB: readonly Rgb[] = POLITICAL_PALETTE.colors.map(hexToRgb);
+
+/** Relleno político: el color del slot de la polity dueña de cada provincia; sin dueño, sin relleno. */
+export function politicalColors(
+  slots: ArrayLike<number>,
+  count: number,
+  palette: readonly Rgb[] = POLITICAL_RGB,
+): Uint8Array {
   return fill(count, (id) => {
-    const polity = owner[id] ?? 0;
-    return polity === 0 ? null : colorFromSeed(polity);
+    const slot = slots[id] ?? NO_SLOT;
+    if (slot === NO_SLOT) return null;
+    const color = palette[slot];
+    if (!color)
+      throw new Error(`mapa: slot ${slot} fuera de la paleta política (K = ${palette.length})`);
+    return color;
   });
 }
 
 /**
- * Colores por modo. `none` = sin relleno (alfa 0: tampoco hay fronteras políticas); `political`
- * sin dueños todavía (antes del primer año) = sin relleno.
+ * Colores por modo. `political` recibe el slot de cada provincia (`PoliticalTrack.slotsAt`); sin
+ * slots todavía (antes del primer año) = sin relleno. `none` = sin relleno (alfa 0: tampoco hay
+ * fronteras políticas).
  */
 export function provinceColors(
   mode: ColorMode,
   provinces: Pick<ProvinceStatic, 'count' | 'dominantBiome'>,
-  owner?: ArrayLike<number>,
+  political?: ArrayLike<number>,
 ): Uint8Array {
   switch (mode) {
     case 'political':
-      return owner ? politicalColors(owner, provinces.count) : fill(provinces.count, () => null);
+      return political
+        ? politicalColors(political, provinces.count)
+        : fill(provinces.count, () => null);
     case 'biome': {
       const colors = biomeColors();
       return fill(provinces.count, (id) => colors[provinces.dominantBiome[id] ?? 0] ?? null);
