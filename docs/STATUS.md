@@ -5,11 +5,11 @@
 
 | | |
 |---|---|
-| **Última actualización** | 2026-12-28 |
-| **Fase actual** | P2 — Dirección de diseño y Design System |
-| **Estado** | 🧪 P2 en QA · P2.1–P2.11 hechas, checkpoints 🎨 1, 2 y 3 aprobados · [REPORT](phases/P02/REPORT.md) escrito · espera el OK de cierre |
-| **Próximo paso** | OK de cierre de Cristian (incluye D74, la voz) → registrarlo en `decisions.md` → su revisión y merge del PR #3 → P3 con `docs/prompts/P03-planeta.md` en una sesión nueva |
-| **Bloqueos** | Espera el OK de cierre de P2 |
+| **Última actualización** | 2026-12-29 |
+| **Fase actual** | P2 cerrada; la próxima es P3 — El planeta físico |
+| **Estado** | ✅ P2 cerrada el 2026-12-29 (OK de Cristian) · [REPORT](phases/P02/REPORT.md) · PR #3 listo para su revisión |
+| **Próximo paso** | Cristian revisa y mergea el PR #3 (conviene mirar antes el preview en Safari) → P3 en una sesión nueva con `docs/prompts/P03-planeta.md`, que empieza por el BRIEF |
+| **Bloqueos** | P3 espera el merge del PR #3 |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0 y P1 mergeadas (PR #1 y #2) · rama `phase/p02-diseno` · producción en https://worldsim2.pages.dev |
 
 ## Fases
@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | P0 Fundaciones de arquitectura | ✅ cerrada | [BRIEF](phases/P00/BRIEF.md) | [REPORT](phases/P00/REPORT.md) | 2026-10-16 |
 | P1 Rebanada vertical | ✅ cerrada | [BRIEF](phases/P01/BRIEF.md) | [REPORT](phases/P01/REPORT.md) | 2026-10-19 |
-| P2 Dirección de diseño y DS | 🧪 | [BRIEF](phases/P02/BRIEF.md) | [REPORT](phases/P02/REPORT.md) | — |
+| P2 Dirección de diseño y DS | ✅ cerrada | [BRIEF](phases/P02/BRIEF.md) | [REPORT](phases/P02/REPORT.md) | 2026-12-29 |
 | P3 El planeta físico | ⚪ | — | — | — |
 | P4 Gente y sustento | ⚪ | — | — | — |
 | P5 Conocimiento | ⚪ | — | — | — |
@@ -34,6 +34,7 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2026-12-29 (cierre de P2):** Cristian dio el OK de cierre, que confirma D74 (voz). CI en verde. El PR #3 salió de borrador y espera su revisión y merge. Sigue sin verificar Safari.
 - **2026-12-28 (sesión P2-1, P2.10 hecha y P2.12 lista para el OK):**
   - Cristian aprobó el 🎨 checkpoint 3;
   - **`docs/design-system.md` v1.0:** voz es/en (D74: voseo e inglés de Estados Unidos), tabla AA y cómo agregar un componente;

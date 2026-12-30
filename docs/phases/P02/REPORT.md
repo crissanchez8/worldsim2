@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Fecha de cierre** | 2026-12-28 |
-| **Estado** | 🧪 Esperando OK de Cristian |
+| **Fecha de cierre** | 2026-12-29 |
+| **Estado** | ✅ Cerrada el 2026-12-29 (OK de Cristian); el merge a `main` espera su revisión del PR #3 |
 | **BRIEF** | `docs/phases/P02/BRIEF.md` (aprobado el 2026-10-21, D58–D67) |
 | **PR / rama** | https://github.com/crissanchez8/worldsim2/pull/3 · `phase/p02-diseno` |
 | **Preview** | https://phase-p02-diseno.worldsim2.pages.dev · galería en `/tools/gallery/` · maquetas en `/tools/design/` |
@@ -34,7 +34,7 @@ El motor no cambió: misma versión (0.1.3) y mismos mundos.
 | P2.9 Galería 🎨 | ✅ hecha | 17 páginas; checkpoint 2 aprobado |
 | P2.10 Documentación | ✅ hecha | `docs/design-system.md` v1.0 |
 | P2.11 Re-vestir la rebanada | ✅ hecha | Checkpoint 3 aprobado |
-| P2.12 Cierre | 🧪 | Falta el OK de Cristian |
+| P2.12 Cierre | ✅ hecha | OK de Cristian el 2026-12-29 |
 
 ## 3. Desvíos respecto del BRIEF
 - **Dirección:** se eligió C; la recomendación de Claude era A (D68).
@@ -56,7 +56,7 @@ El motor no cambió: misma versión (0.1.3) y mismos mundos.
 | D68 · D69 | Atlas suizo · el nombre no cambia |
 | D70 · D71 | Herramientas de diseño para toda la UI · merge de la paleta política |
 | D72 · D73 | Paleta final K = 12 · nativo primero |
-| D74 | Voz: voseo en español, inglés de Estados Unidos (**a confirmar en este cierre**) |
+| D74 | Voz: voseo en español, inglés de Estados Unidos (confirmada en el cierre) |
 
 ## 5. Métricas
 | Métrica | Antes (P1) | Después (P2) | Objetivo |
@@ -139,7 +139,7 @@ autoevaluación):
 - [x] Rendimiento: presupuestos de "Crear", corrida y bench cumplidos (§5)
 - [x] `packages/ui` sin imports del motor y sin colores literales en la app (dependency-cruiser y test)
 - [x] Salud sin regresiones y bench dentro del presupuesto
-- [ ] CI verde en el último commit de la fase
+- [x] CI verde en `d25034e`, el último commit con cambios de la fase (después solo se registró el cierre)
 - [x] REPORT, documentos actualizados y prompt de P3 refrescado
 - [ ] ⚠️ **Safari:** Claude no pudo probarlo (L-012) y Cristian no detalló en qué navegadores hizo el
   recorrido del checkpoint 3

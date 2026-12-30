@@ -308,10 +308,10 @@ Solo lo que usa la rebanada o una fase cercana del plan (D02-g); cada componente
 - [x] **Mediciones:** `measure-live.mjs chrome` antes y después; el bench del motor no cambia.
 
 **P2.12 Cierre (Δ explícita)**
-- [ ] QA gate con evidencia, auditoría `impeccable` y checklist anti-slop marcada.
-- [ ] REPORT, `docs/design-system.md`, `model.md` (semántica de `colorSeed`), plan si cambió,
+- [x] QA gate con evidencia, auditoría `impeccable` y checklist anti-slop marcada.
+- [x] REPORT, `docs/design-system.md`, `model.md` (semántica de `colorSeed`), plan si cambió,
   `CLAUDE.md` (comandos de la galería y las maquetas), STATUS y prompt de P3 refrescado.
-- [ ] Tu OK de cierre.
+- [x] Tu OK de cierre.
 
 ### Sub-hitos y checkpoints con Cristian
 | Checkpoint | Qué se muestra | Cuándo |
@@ -493,29 +493,29 @@ Contexto:
 | El panel oculto del navegador integrado frena todo (L-019) | Capturas y tiempos con `measure-map.mjs` y `measure-live.mjs` sobre el Chrome instalado |
 
 ## 8. Criterios de salida (QA gate)
-- [ ] Dirección elegida y registrada en `decisions.md`; nombre (Q5) decidido o diferido de forma
+- [x] Dirección elegida y registrada en `decisions.md`; nombre (Q5) decidido o diferido de forma
   explícita
-- [ ] Contraste AA del 100% de los pares documentados (texto ≥ 4,5:1, texto grande y no-texto
+- [x] Contraste AA del 100% de los pares documentados (texto ≥ 4,5:1, texto grande y no-texto
   ≥ 3:1), con test programático en el CI validado con una mutación
-- [ ] Rampas de modos de mapa con luminosidad monótona y distinguibles bajo las 3 simulaciones de
+- [x] Rampas de modos de mapa con luminosidad monótona y distinguibles bajo las 3 simulaciones de
   daltonismo (test)
-- [ ] Paleta política: 0 pares de polities vecinas con colores en choque, en ningún año de 30
+- [x] Paleta política: 0 pares de polities vecinas con colores en choque, en ningún año de 30
   mundos medianos. Se reporta el % de polities que nunca cambian de color (objetivo propuesto:
   ≥ 90%)
-- [ ] Galería completa (cada componente × cada estado), navegable por teclado, con 0 violaciones de
+- [x] Galería completa (cada componente × cada estado), navegable por teclado, con 0 violaciones de
   axe en el CI
-- [ ] Δ App: 0 violaciones serias o críticas de axe en crear, vivo, resumen y ficha
-- [ ] Auditoría `impeccable` aprobada y checklist anti-slop cumplida (marcada en el REPORT)
-- [ ] Rebanada re-vestida sin regresiones: E2E verde en Chromium y Firefox, cero errores de
+- [x] Δ App: 0 violaciones serias o críticas de axe en crear, vivo, resumen y ficha
+- [x] Auditoría `impeccable` aprobada y checklist anti-slop cumplida (marcada en el REPORT)
+- [x] Rebanada re-vestida sin regresiones: E2E verde en Chromium y Firefox, cero errores de
   consola, es/en completos
-- [ ] Δ Rendimiento:
+- [x] Δ Rendimiento:
   - "Crear" ≤ 340 kB de JS (hoy 298) y ≤ 120 kB de fuentes en la primera carga;
   - `measure-live` sin tareas largas nuevas y la corrida a máx. sin empeorar más de 10%;
   - bench del motor sin cambios
-- [ ] Δ `packages/ui` sin imports del motor (dependency-cruiser) y sin colores literales en
+- [x] Δ `packages/ui` sin imports del motor (dependency-cruiser) y sin colores literales en
   `apps/web` fuera de los tokens (test)
-- [ ] CI verde · salud sin regresiones · bench dentro del presupuesto
-- [ ] REPORT escrito, docs actualizados (`design-system.md`, `research.md`, `model.md`,
+- [x] CI verde · salud sin regresiones · bench dentro del presupuesto
+- [x] REPORT escrito, docs actualizados (`design-system.md`, `research.md`, `model.md`,
   `CLAUDE.md`), prompt de P3 refrescado
 
 ## 9. Preguntas para Cristian
