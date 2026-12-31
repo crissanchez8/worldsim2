@@ -5,6 +5,7 @@
 // v1 (P1.1): ráster, provincias, grafo de movimiento (tierra + estrechos), zonas marítimas y sus
 // adyacencias. P3 agrega suelos, recursos, especies y deglaciación sin cambiar lo que ya existe.
 import { hash, serialize } from '@ws/core';
+import type { Deposits } from './deposits';
 
 /** Parámetros del mundo (`WorldParams`, docs/model.md §4.1). */
 export interface WorldParams {
@@ -40,6 +41,10 @@ export interface WorldRaster {
   readonly biome: Uint8Array;
   /** Cobertura vegetal (score [0, 255]). */
   readonly vegetation: Uint8Array;
+  /** Índice de `Soils` (content); 255 en el agua. */
+  readonly soil: Uint8Array;
+  /** Fertilidad natural del suelo (score [0, 255]). */
+  readonly fertility: Uint8Array;
   /** m3_per_s. */
   readonly flow: Float32Array;
   /** Desagüe D8 (0–7) de tierra y lagos; 255 sin desagüe. */
@@ -78,6 +83,16 @@ export interface ProvinceStatic {
   readonly meanPrecipitation: Float32Array;
   /** Índice de `Biomes`. */
   readonly dominantBiome: Uint8Array;
+  /** Índice de `Soils`: el que ocupa más tierra. */
+  readonly soil: Uint8Array;
+  /** Fertilidad media de la tierra cultivable (fraction). */
+  readonly fertility: Float32Array;
+  /** Parte de la superficie con piedra, con arcilla y bajo bosque (fraction). */
+  readonly stone: Float32Array;
+  readonly clay: Float32Array;
+  readonly woodland: Float32Array;
+  /** Bits de `WildSpecies`: qué especies domesticables viven acá. */
+  readonly wildSpecies: Uint32Array;
   /** m3_per_s. */
   readonly maxRiverFlow: Float32Array;
   /** flag. */
@@ -131,6 +146,7 @@ export interface WorldStatic {
   readonly params: WorldParams;
   readonly raster: WorldRaster;
   readonly provinces: ProvinceStatic;
+  readonly deposits: Deposits;
   readonly graph: ProvinceGraph;
   readonly seaZones: SeaZoneStatic;
   readonly seaGraph: SeaGraph;
@@ -145,7 +161,7 @@ type NumericArray =
 
 /** Todos los arrays del mundo en un orden fijo (hash, validación y transferencia). */
 export function worldArrays(world: WorldStaticData): readonly [string, NumericArray][] {
-  const { raster: r, provinces: p, graph: g, seaZones: s, seaGraph: sg } = world;
+  const { raster: r, provinces: p, deposits: d, graph: g, seaZones: s, seaGraph: sg } = world;
   return [
     ['raster.elevation', r.elevation],
     ['raster.water', r.water],
@@ -155,6 +171,8 @@ export function worldArrays(world: WorldStaticData): readonly [string, NumericAr
     ['raster.precipSeasonality', r.precipSeasonality],
     ['raster.biome', r.biome],
     ['raster.vegetation', r.vegetation],
+    ['raster.soil', r.soil],
+    ['raster.fertility', r.fertility],
     ['raster.flow', r.flow],
     ['raster.flowDir', r.flowDir],
     ['raster.riverOrder', r.riverOrder],
@@ -172,12 +190,24 @@ export function worldArrays(world: WorldStaticData): readonly [string, NumericAr
     ['provinces.meanTemperature', p.meanTemperature],
     ['provinces.meanPrecipitation', p.meanPrecipitation],
     ['provinces.dominantBiome', p.dominantBiome],
+    ['provinces.soil', p.soil],
+    ['provinces.fertility', p.fertility],
+    ['provinces.stone', p.stone],
+    ['provinces.clay', p.clay],
+    ['provinces.woodland', p.woodland],
+    ['provinces.wildSpecies', p.wildSpecies],
     ['provinces.maxRiverFlow', p.maxRiverFlow],
     ['provinces.navigableRiver', p.navigableRiver],
     ['provinces.centroidX', p.centroidX],
     ['provinces.centroidY', p.centroidY],
     ['provinces.centroidLat', p.centroidLat],
     ['provinces.centroidLon', p.centroidLon],
+    ['deposits.province', d.province],
+    ['deposits.cell', d.cell],
+    ['deposits.resource', d.resource],
+    ['deposits.quantity', d.quantity],
+    ['deposits.accessibility', d.accessibility],
+    ['provinceDeposits.start', d.start],
     ['graph.offsets', g.offsets],
     ['graph.neighbors', g.neighbors],
     ['graph.kind', g.kind],
@@ -233,7 +263,7 @@ function fail(message: string): never {
 
 /** Valida la forma del mundo (tamaños, ids, simetría del grafo). Lanza con el primer error. */
 export function validateWorldStatic(world: WorldStaticData): void {
-  const { raster: r, provinces: p, graph: g, seaZones: s, seaGraph: sg } = world;
+  const { raster: r, provinces: p, deposits: d, graph: g, seaZones: s, seaGraph: sg } = world;
   const cells = r.width * r.height;
   const n = p.count;
   if (!Number.isInteger(n) || n < 1 || n > 0xffff) fail(`provincias: count ${n}`);
@@ -244,13 +274,26 @@ export function validateWorldStatic(world: WorldStaticData): void {
         ? cells
         : part === 'provinces'
           ? n + 1
-          : part === 'seaZones'
-            ? s.count + 1
-            : array.length;
+          : part === 'deposits'
+            ? d.count + 1
+            : part === 'provinceDeposits'
+              ? n + 2
+              : part === 'seaZones'
+                ? s.count + 1
+                : array.length;
     if (array.length !== want) fail(`${name}: largo ${array.length} (esperado ${want})`);
   }
   for (const id of r.province) if (id > n) fail(`raster.province: id ${id} > ${n}`);
   for (const id of r.seaZone) if (id > s.count) fail(`raster.seaZone: id ${id} > ${s.count}`);
+  for (let k = 1; k <= d.count; k++) {
+    const p = d.province[k] ?? 0;
+    if (r.province[d.cell[k] ?? 0] !== p)
+      fail(`yacimiento ${k}: su celda no es de la provincia ${p}`);
+    if (k < (d.start[p] ?? 0) || k >= (d.start[p + 1] ?? 0))
+      fail(`yacimiento ${k}: fuera de orden`);
+    if (!((d.quantity[k] ?? 0) > 0)) fail(`yacimiento ${k}: sin mineral`);
+  }
+  if (d.start[n + 1] !== d.count + 1) fail('yacimientos: el índice por provincia no cierra');
   if (g.offsets.length !== n + 2) fail(`grafo: offsets de largo ${g.offsets.length}`);
   const edges = g.offsets[n + 1] ?? 0;
   for (const [name, array] of [

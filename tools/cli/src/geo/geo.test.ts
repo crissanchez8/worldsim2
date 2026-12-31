@@ -1,5 +1,5 @@
 import { inflateSync } from 'node:zlib';
-import { Biomes } from '@ws/content';
+import { Biomes, Resources } from '@ws/content';
 import {
   createGridWorld,
   NO_DIR,
@@ -90,6 +90,32 @@ describe('ws geo · métricas', () => {
     water[width * 3 + 4] = Water.lake;
     expect(measureWorld(w, t).lakes).toBe(2);
   });
+
+  it('riquezas: provincias con cada mineral, especies del mundo y provincias sin ninguna', () => {
+    const { w, t } = base();
+    const n = w.provinces.count;
+    w.provinces.wildSpecies[1] = 0b11;
+    w.provinces.wildSpecies[2] = 0b110;
+    w.provinces.fertility.fill(0.2);
+    w.provinces.arableFraction.fill(0);
+    w.provinces.arableFraction[1] = 0.5;
+    w.provinces.fertility[1] = 0.9;
+    const [iron, tin] = [Resources.indexOf('iron'), Resources.indexOf('tin')];
+    const deposits = {
+      ...w.deposits,
+      count: 3,
+      province: Uint16Array.from([0, 1, 1, 2]),
+      resource: Uint8Array.from([0, iron, iron, tin]),
+    };
+    const m = measureWorld({ ...w, deposits }, t);
+    expect([m.species, m.minerals]).toEqual([3, 2]);
+    expect(m.barrenShare).toBeCloseTo((n - 2) / n, 10);
+    // Dos yacimientos en la misma provincia cuentan una vez.
+    expect(m.ironShare).toBeCloseTo(1 / n, 10);
+    expect(m.tinShare).toBeCloseTo(1 / n, 10);
+    // Pesa la tierra que se cultiva.
+    expect(m.fertility).toBeCloseTo(0.9, 5);
+  });
 });
 
 describe('ws geo · criterios y reporte', () => {
@@ -116,6 +142,11 @@ describe('ws geo · criterios y reporte', () => {
       'highland',
       'straightRivers',
     ]);
+    // El desierto en el ecuador se tolera solo en pangeas (D87).
+    const dry = { ...good, desertInBand: 0.6, desertPeakLat: 27.5 };
+    expect(failedChecks({ ...dry, mapType: 'continents' })).toEqual(['desertBand']);
+    expect(failedChecks({ ...dry, mapType: 'pangaea' })).toEqual([]);
+    expect(failedChecks({ ...dry, mapType: 'pangaea', desertInBand: 0.5 })).toEqual(['desertBand']);
     const report = (bad: number): GeoReport => ({
       engine: 'x',
       size: 'small',
@@ -133,6 +164,14 @@ describe('ws geo · criterios y reporte', () => {
     const md = toMarkdown(report(2), report(0));
     expect(md).toContain('8 de 10 mundos con todo en verde');
     for (const c of GEO_CHECKS) expect(md).toContain(c.label);
+    // Una línea base sin una medida nueva no inventa un número.
+    const { species: _, ...older } = good;
+    const old = report(0);
+    const before = {
+      ...old,
+      results: old.results.map((r) => ({ ...r, metrics: older as typeof good })),
+    };
+    expect(toMarkdown(report(0), before)).toMatch(/Especies silvestres \| — \| \d/);
   });
 
   it('reparte las semillas entre los tipos de mapa y valida los parámetros', () => {

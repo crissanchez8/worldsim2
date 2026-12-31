@@ -1,7 +1,7 @@
 // Biomas y vegetación por celda (P3.4). Los umbrales de cada bioma se prueban en `@ws/content`.
 import { Biomes } from '@ws/content';
 import { describe, expect, it } from 'vitest';
-import { computeBiomes, NO_BIOME } from './biomes';
+import { computeBiomes, localClimate, NO_BIOME } from './biomes';
 import { BIOME, PLANET } from './config';
 import { Water } from './hydrology';
 
@@ -21,15 +21,17 @@ function planet(options: {
 }) {
   const { rain = 900, temperature = (y) => 30 - (50 * y) / g.height, seed = 1 } = options;
   const at = (i: number) => temperature(Math.floor(i / g.width));
-  return computeBiomes(seed, g, cellKm, {
+  const climate = {
+    temperature: Float32Array.from({ length: n }, (_, i) => at(i)),
+    tempAmplitude: new Float32Array(n).fill(options.amplitude ?? 10),
+    precipitation: new Float32Array(n).fill(rain),
+    precipSeasonality: new Float32Array(n).fill(options.seasonality ?? 0),
+  };
+  return computeBiomes(g, {
     elevation: new Float32Array(n).fill(options.elevation ?? 200),
     water: new Uint8Array(n).fill(Water.land),
-    climate: {
-      temperature: Float32Array.from({ length: n }, (_, i) => at(i)),
-      tempAmplitude: new Float32Array(n).fill(options.amplitude ?? 10),
-      precipitation: new Float32Array(n).fill(rain),
-      precipSeasonality: new Float32Array(n).fill(options.seasonality ?? 0),
-    },
+    climate,
+    local: localClimate(seed, g, cellKm, climate),
     floodplain: new Uint8Array(n).fill(options.floodplain ?? 0),
   });
 }
@@ -40,15 +42,17 @@ const average = (v: Uint8Array) => v.reduce((s, x) => s + x, 0) / v.length;
 
 describe('computeBiomes', () => {
   it('el agua no tiene bioma ni vegetación', () => {
-    const out = computeBiomes(1, g, cellKm, {
+    const climate = {
+      temperature: new Float32Array(n).fill(20),
+      tempAmplitude: new Float32Array(n),
+      precipitation: new Float32Array(n).fill(1000),
+      precipSeasonality: new Float32Array(n),
+    };
+    const out = computeBiomes(g, {
       elevation: new Float32Array(n),
       water: new Uint8Array(n).fill(Water.ocean),
-      climate: {
-        temperature: new Float32Array(n).fill(20),
-        tempAmplitude: new Float32Array(n),
-        precipitation: new Float32Array(n).fill(1000),
-        precipSeasonality: new Float32Array(n),
-      },
+      climate,
+      local: localClimate(1, g, cellKm, climate),
       floodplain: new Uint8Array(n),
     });
     expect(out.biome.every((b) => b === NO_BIOME)).toBe(true);

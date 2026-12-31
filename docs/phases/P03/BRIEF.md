@@ -98,9 +98,9 @@ En orden de trabajo. Lo marcado **Δ** cambia o agrega algo respecto del plan.
 - [x] Colores en el Design System **antes** de pintarlos, con los tests de daltonismo
 
 **P3.6 Suelos · P3.7 Recursos · P3.8 Especies**
-- [ ] Suelos por material, clima y edad; fertilidad y laboreo
-- [ ] Yacimientos por origen geológico, con cantidad (toneladas) y accesibilidad
-- [ ] Unas 20 especies con envolvente climática y continente de origen; algún continente pobre en
+- [x] Suelos por material, clima y edad; fertilidad y laboreo
+- [x] Yacimientos por origen geológico, con cantidad (toneladas) y accesibilidad
+- [x] Unas 20 especies con envolvente climática y continente de origen; algún continente pobre en
   grandes mamíferos
 
 **P3.10 Provincias v2**
@@ -253,14 +253,14 @@ Aru", "Aru Sea"). **No recomiendo B:** en la lista entran unos 40 caracteres. **
 
 ## 8. Criterios de salida (QA gate)
 - [ ] `ws geo` en verde en ≥ 27 de 30 semillas:
-  - [ ] ≥ 70 % del desierto cálido entre 15° y 35°, con máximo en 20–35°
+  - [ ] ≥ 70 % del desierto cálido entre 15° y 35° (≥ 55 % en pangeas, D87), con máximo en 20–35°
   - [ ] Banda ecuatorial más húmeda que la subtropical
   - [ ] Ningún tramo de río sube; todo río termina en mar o lago
   - [ ] ≥ 70 % de las cordilleras en bordes convergentes
   - [ ] Fracción de tierra a ± 5 % del parámetro
   - [ ] **Δ** Tierra por encima de 2.000 m entre 5 % y 20 %
   - [ ] **Δ** ≤ 10 % del largo de los ríos grandes en tramos rectos de 10 celdas o más
-  - [ ] **Δ** Bioma más común por fila: ≤ 55 % de la tierra
+  - [ ] **Δ** Bioma más común por fila: ≤ 60 % de la tierra (D87; antes 55)
   - [ ] Tamaño de provincias y conectividad dentro de rango
 - [ ] Mundo mediano en ≤ 20 s en Chrome y, **Δ**, en Firefox (el de Playwright no arranca en esta Mac,
   L-012: lo mide Cristian)

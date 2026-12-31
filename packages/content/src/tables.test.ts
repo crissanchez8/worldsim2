@@ -26,7 +26,13 @@ describe('Biomes', () => {
   it('la última fila no tiene condiciones: toda celda de tierra tiene bioma', () => {
     const last = Biomes.rows.at(-1);
     // Igualdad exacta: si la fila sumara una condición, sobraría un campo.
-    expect(last).toEqual({ key: 'tropicalForest', habitability: 0.45, arable: 0.2, moveCost: 2.2 });
+    expect(last).toEqual({
+      key: 'tropicalForest',
+      habitability: 0.45,
+      arable: 0.2,
+      trees: 1,
+      moveCost: 2.2,
+    });
   });
 
   it('son las 14 clases de D77', () => {

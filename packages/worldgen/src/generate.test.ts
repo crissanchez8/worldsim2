@@ -1,3 +1,4 @@
+import { Resources, Soils, WildSpecies } from '@ws/content';
 import { describe, expect, it, vi } from 'vitest';
 import {
   D8_DX,
@@ -5,6 +6,7 @@ import {
   generateWorld,
   isLake,
   NO_DIR,
+  speciesIn,
   validateParams,
   type TectonicFields,
   Water,
@@ -51,7 +53,7 @@ describe('worldgen v2 · determinismo', () => {
   });
 
   it('golden del mundo chico (si cambia a propósito, subir ENGINE_VERSION y actualizar)', () => {
-    expect(world().hash).toBe('114f6daadbf6e96a');
+    expect(world().hash).toBe('06eb687137550dd2');
   });
 
   it('avisa cada etapa en orden', () => {
@@ -284,6 +286,93 @@ describe('worldgen v2 · provincias y mares', () => {
   it('el archipiélago tiene estrechos que conectan islas', () => {
     const w = world({ mapType: 'archipelago', landFraction: 0.2 });
     expect([...w.graph.kind].filter((k) => k === 1).length).toBeGreaterThan(0);
+  });
+});
+
+describe('worldgen v2 · suelos, recursos y especies', () => {
+  const worlds = () => [world(), world({ mapType: 'pangaea' }), world({ seed: 2 })];
+  /** Celdas de tierra de cada suelo (count), con un filtro. */
+  const soilCells = (w: WorldStatic, keep: (i: number) => boolean = () => true) => {
+    const out = new Array<number>(Soils.rows.length).fill(0);
+    w.raster.soil.forEach((s, i) => {
+      if (w.raster.water[i] === Water.land && keep(i)) out[s] = (out[s] ?? 0) + 1;
+    });
+    return out;
+  };
+
+  it('casi todas las clases de suelo aparecen y ninguna se come el mapa', () => {
+    for (const w of worlds()) {
+      const cells = soilCells(w);
+      const land = cells.reduce((s, x) => s + x, 0);
+      expect(cells.filter((c) => c > land * 0.002).length).toBeGreaterThanOrEqual(12);
+      expect(Math.max(...cells)).toBeLessThan(land * 0.5);
+    }
+  });
+  it('el valle inundado es más fértil y más cultivable que lo que lo rodea', () => {
+    for (const w of worlds()) {
+      const { floodplain, fertility } = w.raster;
+      let [valley, valleyCells, rest, restCells] = [0, 0, 0, 0];
+      w.raster.water.forEach((v, i) => {
+        if (v !== Water.land) return;
+        if ((floodplain[i] ?? 0) > 100) {
+          valley += fertility[i] ?? 0;
+          valleyCells++;
+        } else {
+          rest += fertility[i] ?? 0;
+          restCells++;
+        }
+      });
+      expect(valley / valleyCells).toBeGreaterThan(1.8 * (rest / restCells));
+    }
+  });
+  it('el loess y la tierra negra están en latitudes medias', () => {
+    for (const w of worlds()) {
+      const { width, height } = w.raster;
+      const lat = (i: number) => Math.abs(90 - ((Math.floor(i / width) + 0.5) * 180) / height);
+      const middle = soilCells(w, (i) => lat(i) > 30 && lat(i) < 62);
+      const all = soilCells(w);
+      for (const key of ['loess', 'blackEarth']) {
+        const s = Soils.indexOf(key);
+        expect((middle[s] ?? 0) / Math.max(1, all[s] ?? 0), key).toBeGreaterThan(0.85);
+      }
+    }
+  });
+  it('hierro en muchas provincias, estaño en pocas; los siete minerales están', () => {
+    for (const w of worlds()) {
+      const provincesWith = (key: string) => {
+        const r = Resources.indexOf(key);
+        return new Set(
+          [...w.deposits.province].filter((_, k) => k > 0 && w.deposits.resource[k] === r),
+        ).size;
+      };
+      const n = w.provinces.count;
+      for (const r of Resources.rows.filter((x) => x.origins.length > 0))
+        expect(provincesWith(r.key), r.key).toBeGreaterThan(0);
+      expect(provincesWith('iron') / n).toBeGreaterThan(0.45);
+      expect(provincesWith('tin') / n).toBeLessThan(0.12);
+      expect(provincesWith('tin')).toBeLessThan(provincesWith('copper'));
+    }
+  });
+  it('fracciones por provincia en rango', () => {
+    const p = world().provinces;
+    for (let i = 1; i <= p.count; i++) {
+      for (const v of [p.fertility[i], p.stone[i], p.clay[i], p.woodland[i], p.arableFraction[i]]) {
+        expect(v).toBeGreaterThanOrEqual(0);
+        expect(v).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+  it('cada mundo tiene con qué empezar: cereales, animales grandes y casi todas las especies', () => {
+    for (const w of worlds()) {
+      const all = speciesIn(w.provinces.wildSpecies.reduce((a, b) => (a | b) >>> 0, 0));
+      const kinds = all.map((s) => WildSpecies.at(s).kind);
+      expect(all.length).toBeGreaterThanOrEqual(18);
+      expect(kinds.filter((k) => k === 'cereal').length).toBeGreaterThanOrEqual(4);
+      expect(kinds.filter((k) => k === 'largeMammal').length).toBeGreaterThanOrEqual(6);
+      // Y ninguna provincia las tiene todas.
+      const most = Math.max(...[...w.provinces.wildSpecies].map((b) => speciesIn(b).length));
+      expect(most).toBeLessThan(WildSpecies.rows.length / 2);
+    }
   });
 });
 

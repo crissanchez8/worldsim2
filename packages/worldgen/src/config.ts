@@ -150,6 +150,8 @@ export const HYDROLOGY = {
 } as const;
 
 export const PROVINCES = {
+  /** Pendiente con la que siempre hay piedra a la vista (m por km). */
+  stoneSlope: 15,
   /** Bonos de habitabilidad de una celda por río y por costa (score). */
   riverHabitability: 0.2,
   coastHabitability: 0.1,
@@ -192,6 +194,95 @@ export const BIOME = {
   vegetationByAridity: 1.1,
   growthFromC: 3,
   growthToC: 18,
+} as const;
+
+/** Especies silvestres (P3.8). */
+export const SPECIES = {
+  /** Tierra conectada desde la que hay fauna y flora propias (km2). */
+  minContinentKm2: 3_000_000,
+  /** Parte de la provincia con su clima que le alcanza para vivir ahí (fraction). */
+  minShare: 0.2,
+  /** Cuánto más cuesta cruzar tierra de otro clima (ratio de distancia). */
+  hostileCost: 5,
+  /** Continentes pobres en grandes mamíferos: probabilidad (fraction) y qué chance queda de que uno
+   *  aparezca ahí (fraction), como la llama en Sudamérica. */
+  poorChance: 0.4,
+  poorShare: 0.05,
+  /** Chance de que otro foco de la misma especie caiga en un continente que ya la tiene (ratio). */
+  sameLandShare: 0.2,
+} as const;
+
+/** Yacimientos (P3.7). */
+export const DEPOSITS = {
+  /** Lado del bloque donde se sortea un punto (km): a lo sumo un yacimiento por origen. */
+  blockKm: 80,
+  /** Ancho real de una costa o un río como lugar de yacimientos (km). */
+  lineKm: 20,
+  /** Franjas ricas y pobres: ancho de la grilla (count), escala (km), octavas (count), valores del ruido
+   *  entre los que crece y riqueza máxima (ratio). */
+  clusterWidth: 256,
+  clusterKm: 5000,
+  clusterOctaves: 3,
+  clusterFrom: 0.15,
+  clusterTo: 0.3,
+  clusterPeak: 7,
+  /** Placeres: cuánto de cordillera alcanza para que el río traiga metal (fraction). */
+  placerRange: 0.2,
+  /** Sal de cuenca seca: aridez entre la que se apaga (ratio) y parte que queda sin cuenca (fraction). */
+  evaporiteDry: 0.3,
+  evaporiteWet: 0.7,
+  evaporiteFlat: 0.25,
+  /** Salinas: aridez entre la que se apagan (ratio) y calor que piden (celsius). */
+  saltCoastDry: 0.7,
+  saltCoastWet: 2,
+  saltCoastFromC: 8,
+  saltCoastToC: 16,
+  /** Pendiente que deja a la vista toda la veta (m por km). */
+  exposedSlope: 25,
+} as const;
+
+/** Suelos (P3.6). */
+export const SOIL = {
+  /** Latitud desde la que pasó el hielo y desde la que tapó todo (grados): suelos nuevos. */
+  iceFromLat: 50,
+  iceFullLat: 60,
+  /** Cuánto renuevan la superficie una cordillera vieja y una cuenca (fraction). */
+  oldOrogenRenewal: 0.6,
+  basinRenewal: 0.6,
+  /** Polvo del borde de los hielos: fuerza (fraction), franja (grados) y altura máxima (m). */
+  outwash: 0.75,
+  outwashFromLat: 40,
+  outwashFullLat: 50,
+  outwashToLat: 62,
+  outwashMaxM: 500,
+  /** Lóbulos del borde del hielo: ancho (km), octavas (count) y avance (grados por unidad de ruido). */
+  iceLobeKm: 2400,
+  iceLobeOctaves: 4,
+  iceLobeDeg: 22,
+  /** Días que el polvo queda en el aire, mezcla (km2 por día) y vueltas del transporte (count). */
+  dustDays: 2,
+  dustEddyKm2PerDay: 60_000,
+  dustRounds: 4,
+  /** Polvo en el aire que cuenta como 1 (fraction del que habría sobre un desierto infinito). */
+  dustFull: 0.1,
+  /** Vegetación (score [0, 255]) que frena todo el polvo. */
+  dustTrapVegetation: 110,
+  /** Lavado por lluvia cálida: aridez (ratio) y temperatura (celsius) en que crece, y pérdida (fraction). */
+  leachFromAridity: 1,
+  leachToAridity: 2.6,
+  leachFromC: 12,
+  leachToC: 24,
+  leachLoss: 0.45,
+  /** Manchas de tierra mejor y peor: escala (km), octavas (count) y fuerza (ratio por unidad de ruido). */
+  patchKm: 700,
+  patchOctaves: 4,
+  patchShare: 0.9,
+  /** Parte cultivable de una llanura de inundación (fraction) y calor de verano que necesita (celsius). */
+  floodArable: 0.6,
+  growFromC: 8,
+  growToC: 16,
+  /** Siempre queda monte, camino o piedra (fraction). */
+  maxArable: 0.85,
 } as const;
 
 export const TECTONICS = {
@@ -258,6 +349,16 @@ export const TECTONICS = {
   sutureTurn: 1.2,
   sutureStepKm: 40,
   sutureMinRadiusKm: 1200,
+  /** Altura (m) desde la que un perfil cuenta entero como cordillera joven o vieja. */
+  orogenFullM: 1800,
+  oldOrogenFullM: 450,
+  /** Cuenca al pie de una cordillera: ancho (km) y altura media de los alrededores que la llena (m). */
+  forelandKm: 380,
+  forelandFullM: 420,
+  /** Cuenca del interior: valor del ruido (con signo cambiado) desde y hasta donde crece; en la plataforma (ratio). */
+  sagFrom: 0.05,
+  sagTo: 0.25,
+  sagShelf: 0.7,
   /** Puntos calientes (count), margen polar (fraction del alto) y volcanes de la cadena (count). */
   hotspots: 7,
   hotspotMargin: 0.12,

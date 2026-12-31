@@ -1,12 +1,13 @@
 // Métricas de salud geográfica (P3.0/P3.14): qué tan creíble es un mundo, medido sobre el ráster y
 // el grafo. Son funciones puras de `WorldStatic` y de los campos de tectónica.
-import { Biomes } from '@ws/content';
+import { Biomes, Resources } from '@ws/content';
 import {
   D8_DX,
   D8_DY,
   isLake,
   neighborsOf,
   NO_DIR,
+  speciesIn,
   type TectonicFields,
   Water,
   type WorldStatic,
@@ -33,6 +34,8 @@ export const GEO = {
 } as const;
 
 export interface GeoMetrics {
+  /** Clave de `MapTypes`: algún criterio depende del tipo de mapa (D87). */
+  readonly mapType: string;
   /** Tierra y lagos sobre el total, y su desvío relativo del parámetro (fraction). */
   readonly landShare: number;
   readonly landError: number;
@@ -65,6 +68,15 @@ export interface GeoMetrics {
   readonly maxDegree: number;
   /** Provincias sin ningún vecino (count). */
   readonly isolated: number;
+  /** Fertilidad media de las provincias, pesada por su tierra cultivable (fraction). */
+  readonly fertility: number;
+  /** Provincias con hierro y con estaño (fraction), y minerales distintos en el mundo (count). */
+  readonly ironShare: number;
+  readonly tinShare: number;
+  readonly minerals: number;
+  /** Especies silvestres distintas (count) y provincias sin ninguna (fraction). */
+  readonly species: number;
+  readonly barrenShare: number;
 }
 
 /** Celda aguas abajo, o −1 si no tiene desagüe. */
@@ -273,6 +285,39 @@ function provinces(w: WorldStatic) {
   };
 }
 
+/** Lo que ofrece la tierra: suelo, minerales y especies. */
+function riches(w: WorldStatic) {
+  const { count, area, arableFraction, fertility, wildSpecies } = w.provinces;
+  let farmland = 0;
+  let fertile = 0;
+  let all = 0;
+  let barren = 0;
+  for (let p = 1; p <= count; p++) {
+    const km2 = (area[p] ?? 0) * (arableFraction[p] ?? 0);
+    farmland += km2;
+    fertile += km2 * (fertility[p] ?? 0);
+    all |= wildSpecies[p] ?? 0;
+    if (wildSpecies[p] === 0) barren++;
+  }
+  const { deposits } = w;
+  const withResource = (key: string) => {
+    const resource = Resources.indexOf(key);
+    const found = new Set<number>();
+    for (let k = 1; k <= deposits.count; k++) {
+      if (deposits.resource[k] === resource) found.add(deposits.province[k] ?? 0);
+    }
+    return found.size / count;
+  };
+  return {
+    fertility: fertile / Math.max(1, farmland),
+    ironShare: withResource('iron'),
+    tinShare: withResource('tin'),
+    minerals: new Set(deposits.resource.subarray(1)).size,
+    species: speciesIn(all >>> 0).length,
+    barrenShare: barren / count,
+  };
+}
+
 /** La tectónica se calcula en una grilla más gruesa: la lleva a la del mundo (celda más cercana). */
 export function onRaster(t: TectonicFields, width: number, height: number): TectonicFields {
   if (t.grid.width === width) return t;
@@ -295,5 +340,14 @@ export function onRaster(t: TectonicFields, width: number, height: number): Tect
 
 /** `t` tiene que estar en la grilla del mundo (`onRaster`). */
 export function measureWorld(w: WorldStatic, t: TectonicFields): GeoMetrics {
-  return { ...relief(w, t), ...climate(w), ...rivers(w), ...lakes(w), ...provinces(w) };
+  const { mapType } = w.params;
+  return {
+    mapType,
+    ...relief(w, t),
+    ...climate(w),
+    ...rivers(w),
+    ...lakes(w),
+    ...provinces(w),
+    ...riches(w),
+  };
 }

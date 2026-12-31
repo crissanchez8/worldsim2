@@ -16,6 +16,12 @@ export interface GeoCheck {
 
 const pct = (x: number | null) => (x === null ? '—' : `${(x * 100).toFixed(0)} %`);
 
+/**
+ * Desierto cálido en la franja subtropical (fraction). En una pangea el agua no llega al centro del
+ * ecuador y ahí también hay desierto, como en la Pangea real del Pérmico (D87).
+ */
+const desertShare = (mapType: string) => (mapType === 'pangaea' ? 0.55 : 0.7);
+
 export const GEO_CHECKS: readonly GeoCheck[] = [
   {
     key: 'land',
@@ -41,11 +47,13 @@ export const GEO_CHECKS: readonly GeoCheck[] = [
   {
     key: 'desertBand',
     label: 'Desierto cálido entre 15° y 35°',
-    target: '≥ 70 %, máximo en 20–35°',
+    target: '≥ 70 % (pangeas: 55 %), máximo en 20–35°',
     test: (m) =>
       m.desertInBand === null || m.desertPeakLat === null
         ? null
-        : m.desertInBand >= 0.7 && m.desertPeakLat >= 20 && m.desertPeakLat <= 35,
+        : m.desertInBand >= desertShare(m.mapType) &&
+          m.desertPeakLat >= 20 &&
+          m.desertPeakLat <= 35,
     show: (m) => `${pct(m.desertInBand)} (${m.desertPeakLat ?? '—'}°)`,
   },
   {
@@ -72,8 +80,9 @@ export const GEO_CHECKS: readonly GeoCheck[] = [
   {
     key: 'rowBiome',
     label: 'Bioma más común por fila',
-    target: '≤ 55 %',
-    test: (m) => m.rowBiome <= 0.55,
+    // La Tierra, con las mismas reglas, da entre 55 y 59 % (D87).
+    target: '≤ 60 %',
+    test: (m) => m.rowBiome <= 0.6,
     show: (m) => pct(m.rowBiome),
   },
   {

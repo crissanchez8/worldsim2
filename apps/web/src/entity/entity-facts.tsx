@@ -10,14 +10,9 @@ import type { i18n as I18n, TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import type { LiveSession } from '../live/live-session';
 import type { EntityKind, EntityRef } from '../worker/sim-protocol';
+import type { FactRow } from './fact-row';
 import { formatPercent, formatPersons } from './format';
-
-export interface FactRow {
-  /** Clave de `ui.inspector.*`: también es el rótulo. */
-  readonly key: string;
-  readonly value: ReactNode;
-  readonly note?: ReactNode;
-}
+import { landRows } from './land-facts';
 
 export interface EntityFacts {
   readonly rows: readonly FactRow[];
@@ -118,6 +113,7 @@ export function entityFacts(entity: EntityRef, input: FactsInput): EntityFacts |
                 </InlineList>
               ),
           },
+          ...landRows(t, i18n, session.world, id),
         ],
       };
     }

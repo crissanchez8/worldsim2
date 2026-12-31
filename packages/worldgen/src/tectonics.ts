@@ -37,6 +37,10 @@ export interface Tectonics {
   /** Actividad volcánica y sísmica (fraction). */
   readonly volcanism: Float32Array;
   readonly seismicity: Float32Array;
+  /** De qué está hecho el suelo (fraction): cordillera joven, cordillera vieja, cuenca de sedimento. */
+  readonly orogen: Float32Array;
+  readonly oldOrogen: Float32Array;
+  readonly basin: Float32Array;
 }
 
 const SUB_SUTURE = 30;
@@ -231,7 +235,8 @@ export function buildTectonics(
     const cx = ((Math.floor(x / cellKm) % width) + width) % width;
     return plate[math.clamp(Math.floor(y / cellKm), 0, height - 1) * width + cx] ?? 0;
   };
-  plantHotspots(seed, heightKm, plates, plateAt, isLand, cones, layers.volcanic);
+  const hotspots = layer(T.volcanismKm);
+  plantHotspots(seed, heightKm, plates, plateAt, isLand, cones, hotspots);
 
   const belt = layers.belt.done();
   const plateau = layers.plateau.done();
@@ -243,7 +248,11 @@ export function buildTectonics(
   const shoulder = layers.shoulder.done();
   const active = layers.active.done();
   const volcanic = layers.volcanic.done();
+  const hot = hotspots.done();
   const seismic = layers.seismic.done();
+  // Al pie de una cordillera la corteza se hunde y junta sedimento: ahí quedan el carbón y la sal.
+  const foreland = Float64Array.from(belt, (v, i) => v + (old[i] ?? 0));
+  gaussianBlur(g, foreland, T.forelandKm / cellKm);
 
   // Edad del fondo oceánico: distancia a la dorsal más cercana (borde que se separa).
   const siteCell = (s: BoundarySite) => {
@@ -278,6 +287,10 @@ export function buildTectonics(
 
   const base = new Float64Array(n);
   const uplift = new Float64Array(n);
+  const orogen = new Float32Array(n);
+  const oldOrogen = new Float32Array(n);
+  const basin = new Float32Array(n);
+  const volcanism = new Float32Array(n);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
@@ -287,7 +300,9 @@ export function buildTectonics(
       const sx = x + (T.reliefWarpKm / cellKm) * (warpX[i] ?? 0);
       const sy = y + (T.reliefWarpKm / cellKm) * (warpY[i] ?? 0);
       const at = (f: Float64Array) => sample(g, f, sx, sy);
-      const ranges = at(belt) + at(old);
+      const young = at(belt);
+      const worn = at(old);
+      const ranges = young + worn;
       const arcs = at(arc);
       let u = at(plateau);
       if (ranges + arcs > 1) {
@@ -329,6 +344,14 @@ export function buildTectonics(
         volcano *= math.clamp(-h / T.hotspotFloorM, T.hotspotShallow, 1);
       }
       uplift[i] = Math.max(0, u + at(shoulder) + volcano);
+      // Los volcanes siguen a su cordillera; los de punto caliente, a su cono.
+      volcanism[i] = math.clamp01(at(volcanic) + (hot[i] ?? 0));
+      orogen[i] = math.clamp01((young + arcs) / T.orogenFullM);
+      oldOrogen[i] = math.clamp01(worn / T.oldOrogenFullM);
+      const mountain = Math.max(orogen[i] ?? 0, oldOrogen[i] ?? 0);
+      const foot = math.smoothstep(0, T.forelandFullM, foreland[i] ?? 0) * (1 - mountain);
+      const sag = math.smoothstep(T.sagFrom, T.sagTo, -(swells[i] ?? 0)) * (d > 0 ? 1 : T.sagShelf);
+      basin[i] = Math.max(foot, sag * (1 - mountain));
       base[i] = h + at(trench) + at(rift);
     }
   }
@@ -336,7 +359,6 @@ export function buildTectonics(
   const elevation = new Float64Array(n);
   for (let i = 0; i < n; i++) elevation[i] = (base[i] ?? 0) + (uplift[i] ?? 0);
 
-  const volcanism = Float32Array.from(volcanic, (v) => math.clamp01(v));
   const seismicity = Float32Array.from(seismic, (v) => math.clamp01(v));
   return {
     fields: boundaryFields(g, cellKm, plate, boundary, siteConvergence),
@@ -345,6 +367,9 @@ export function buildTectonics(
     rift,
     volcanism,
     seismicity,
+    orogen,
+    oldOrogen,
+    basin,
   };
 }
 

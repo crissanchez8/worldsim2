@@ -35,39 +35,51 @@ export const Biomes = defineTable(
       habitability: fraction,
       /** Parte de la tierra apta para cultivo (fraction). */
       arable: fraction,
+      /** Qué parte de la vegetación son árboles (fraction): de ahí sale la madera. */
+      trees: fraction,
       /** Multiplicador del tiempo de viaje por el terreno (ratio; 1 = llanura abierta). */
       moveCost: z.number().positive(),
     })
     .strict(),
   [
-    { key: 'ice', summerMax: 1, habitability: 0, arable: 0, moveCost: 3 },
+    { key: 'ice', summerMax: 1, habitability: 0, arable: 0, trees: 0, moveCost: 3 },
     {
       key: 'alpine',
       summerMax: 10,
       minElevation: 1500,
       habitability: 0.05,
       arable: 0.02,
+      trees: 0.15,
       moveCost: 3,
     },
-    { key: 'tundra', summerMax: 10, habitability: 0.1, arable: 0.01, moveCost: 1.5 },
+    { key: 'tundra', summerMax: 10, habitability: 0.1, arable: 0.01, trees: 0.05, moveCost: 1.5 },
     {
       key: 'hotDesert',
       tMin: 17,
       aridityMax: 0.5,
       habitability: 0.06,
       arable: 0.02,
+      trees: 0.05,
       moveCost: 1.8,
     },
-    { key: 'coldDesert', aridityMax: 0.5, habitability: 0.1, arable: 0.04, moveCost: 1.6 },
+    {
+      key: 'coldDesert',
+      aridityMax: 0.5,
+      habitability: 0.1,
+      arable: 0.04,
+      trees: 0.05,
+      moveCost: 1.6,
+    },
     {
       key: 'wetland',
       floodedMin: 0.5,
       aridityMin: 1.2,
       habitability: 0.45,
       arable: 0.25,
+      trees: 0.4,
       moveCost: 2,
     },
-    { key: 'taiga', tMax: 3.5, habitability: 0.25, arable: 0.08, moveCost: 1.6 },
+    { key: 'taiga', tMax: 3.5, habitability: 0.25, arable: 0.08, trees: 0.95, moveCost: 1.6 },
     {
       key: 'mediterranean',
       tMin: 9,
@@ -78,9 +90,18 @@ export const Biomes = defineTable(
       seasonalityMax: -0.25,
       habitability: 0.85,
       arable: 0.5,
+      trees: 0.5,
       moveCost: 1.2,
     },
-    { key: 'steppe', tMax: 17, aridityMax: 1.2, habitability: 0.4, arable: 0.25, moveCost: 1 },
+    {
+      key: 'steppe',
+      tMax: 17,
+      aridityMax: 1.2,
+      habitability: 0.4,
+      arable: 0.25,
+      trees: 0.05,
+      moveCost: 1,
+    },
     {
       key: 'grassland',
       tMax: 18,
@@ -88,6 +109,7 @@ export const Biomes = defineTable(
       aridityMax: 1.8,
       habitability: 0.75,
       arable: 0.6,
+      trees: 0.1,
       moveCost: 1,
     },
     {
@@ -96,6 +118,7 @@ export const Biomes = defineTable(
       aridityMin: 1.2,
       habitability: 0.8,
       arable: 0.45,
+      trees: 0.95,
       moveCost: 1.4,
     },
     {
@@ -103,6 +126,7 @@ export const Biomes = defineTable(
       aridityMax: 1.6,
       habitability: 0.55,
       arable: 0.3,
+      trees: 0.3,
       moveCost: 1.1,
     },
     {
@@ -110,9 +134,10 @@ export const Biomes = defineTable(
       aridityMax: 2.2,
       habitability: 0.7,
       arable: 0.4,
+      trees: 0.85,
       moveCost: 1.6,
     },
-    { key: 'tropicalForest', habitability: 0.45, arable: 0.2, moveCost: 2.2 },
+    { key: 'tropicalForest', habitability: 0.45, arable: 0.2, trees: 1, moveCost: 2.2 },
   ],
 );
 
@@ -135,7 +160,9 @@ export interface BiomeSite {
  * Lluvia sobre el umbral de aridez de Köppen (ratio). El umbral (mm) sube con el calor y con la parte
  * de la lluvia que cae en verano, cuando más se evapora.
  */
-export function aridityOf(site: BiomeSite): number {
+export function aridityOf(
+  site: Pick<BiomeSite, 'temperature' | 'precipitation' | 'seasonality'>,
+): number {
   const threshold = 20 * site.temperature + 140 * (1 + site.seasonality);
   return site.precipitation / Math.max(MIN_THRESHOLD_MM, threshold);
 }

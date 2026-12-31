@@ -1,7 +1,7 @@
 // Mundo de grilla: un `WorldStatic` chico y determinista para tests de la simulación. No es un
 // planeta: cada provincia es una celda de 100 × 100 km, con wrap E-O y habitabilidad en ondas;
 // sin agua ni zonas marítimas.
-import { Biomes } from '@ws/content';
+import { Biomes, Soils } from '@ws/content';
 import { math, rng } from '@ws/core';
 import { NO_DIR } from './raster';
 import {
@@ -30,6 +30,7 @@ export function createGridWorld(options: GridOptions): WorldStatic {
   const n = w * h;
   const cells = n;
   const grassland = Biomes.indexOf('grassland');
+  const brownEarth = Soils.indexOf('brownEarth');
 
   const habitability = new Float32Array(n + 1);
   const coastal = new Uint8Array(n + 1);
@@ -101,6 +102,8 @@ export function createGridWorld(options: GridOptions): WorldStatic {
       precipSeasonality: new Float32Array(cells),
       biome: new Uint8Array(cells).fill(grassland),
       vegetation: new Uint8Array(cells).fill(150),
+      soil: new Uint8Array(cells).fill(brownEarth),
+      fertility: new Uint8Array(cells).fill(165),
       flow: new Float32Array(cells),
       flowDir: new Uint8Array(cells).fill(NO_DIR),
       riverOrder: new Uint8Array(cells),
@@ -121,12 +124,27 @@ export function createGridWorld(options: GridOptions): WorldStatic {
       meanTemperature: new Float32Array(n + 1).fill(15),
       meanPrecipitation: new Float32Array(n + 1).fill(800),
       dominantBiome: new Uint8Array(n + 1).fill(grassland),
+      soil: new Uint8Array(n + 1).fill(brownEarth),
+      fertility: new Float32Array(n + 1).fill(0.65),
+      stone: new Float32Array(n + 1).fill(0.2),
+      clay: new Float32Array(n + 1).fill(0.5),
+      woodland: new Float32Array(n + 1).fill(0.2),
+      wildSpecies: new Uint32Array(n + 1),
       maxRiverFlow: new Float32Array(n + 1),
       navigableRiver: new Uint8Array(n + 1),
       centroidX,
       centroidY,
       centroidLat,
       centroidLon,
+    },
+    deposits: {
+      count: 0,
+      start: new Uint32Array(n + 2).fill(1),
+      province: new Uint16Array(1),
+      cell: new Uint32Array(1),
+      resource: new Uint8Array(1),
+      quantity: new Float64Array(1),
+      accessibility: new Float32Array(1),
     },
     graph,
     seaZones: { count: 0, area: new Float64Array(1), coastal: new Uint8Array(1) },

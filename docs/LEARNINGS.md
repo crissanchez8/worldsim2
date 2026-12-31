@@ -461,6 +461,33 @@
 - **Cómo detectarlo antes:** la lista de lugares de `tables.test.ts`, ahora con 25.
 - **Promovido a CLAUDE.md:** no.
 
+### L-041 · Los centroides de provincia están en celdas, no en km
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** error propio (alcance de las especies)
+- **Contexto:** la expansión de cada especie desde su foco tiene un tope en km.
+- **Qué pasó:** se midió con `centroidX/Y` como si fueran km. El alcance quedó casi ilimitado y nada falló.
+- **Regla:** multiplicar por `cellKm` y dar la vuelta con `width`. Un tope de distancia lleva un test en el que algo queda del otro lado.
+- **Cómo detectarlo antes:** el test "desde un foco nadie llega más lejos que su alcance".
+- **Promovido a CLAUDE.md:** no.
+
+### L-042 · Dos versiones del motor se comparan en semillas nuevas, no en las de siempre
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** observación propia (salud histórica del motor 0.5.0)
+- **Contexto:** la población mediana en el 1 d.C. bajó 38 % en las 12 semillas habituales, con solo 5 % menos de tierra cultivable.
+- **Qué pasó:** en tres semillas se perdió un invento único y un continente quedó sin agricultura. En 12 semillas nuevas la baja fue de 14 %: real, pero menos de la mitad.
+- **Regla:** antes de sacar una conclusión, repetir las dos versiones en semillas que no se miraron, con una semilla de control que dé el mismo hash que el informe viejo.
+- **Cómo detectarlo antes:** mirar la tabla por semilla y no solo la mediana.
+- **Promovido a CLAUDE.md:** no.
+
+### L-043 · Romper el código a propósito no prueba nada si los tests ya fallaban
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** error propio (mutaciones de P3.7 y P3.8)
+- **Contexto:** 14 roturas a propósito, corridas de a tres, daban todas "detectada".
+- **Qué pasó:** tres tests pasaban los 5 s por la carga y fallaban siempre. Corridas bien, 12 de 37 roturas no las detectaba nadie. Repite L-017: a los archivos nuevos les faltaba el límite holgado.
+- **Regla:** cada tanda incluye una corrida sin romper nada, con la misma carga, y tiene que pasar.
+- **Cómo detectarlo antes:** el mismo test aparece en todas las roturas, también en las que no lo tocan.
+- **Promovido a CLAUDE.md:** no (L-017 ya está).
+
 ---
 
 ## Herencia del proyecto anterior (`human-history-simulator`)

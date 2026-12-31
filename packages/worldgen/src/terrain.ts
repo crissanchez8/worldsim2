@@ -20,7 +20,18 @@ export interface Terrain {
   /** score [0, 255]. */
   readonly volcanism: Uint8Array;
   readonly seismicity: Uint8Array;
+  readonly geology: Geology;
   readonly tectonics: TectonicFields;
+}
+
+/** Origen de la roca por celda (score [0, 255]): decide suelos y yacimientos. */
+export interface Geology {
+  /** Cordillera joven o arco de islas. */
+  readonly orogen: Uint8Array;
+  /** Cordillera vieja, ya gastada. */
+  readonly oldOrogen: Uint8Array;
+  /** Cuenca que juntó sedimento. */
+  readonly basin: Uint8Array;
 }
 
 const SUB_DETAIL = 1;
@@ -87,6 +98,7 @@ export function buildTerrain(
     ocean,
     volcanism: byte(t.volcanism),
     seismicity: byte(t.seismicity),
+    geology: { orogen: byte(t.orogen), oldOrogen: byte(t.oldOrogen), basin: byte(t.basin) },
     tectonics: t.fields,
   };
 }

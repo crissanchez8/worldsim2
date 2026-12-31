@@ -177,6 +177,15 @@ test('UI v1: crear → vivo → inspector → resumen → ficha; es/en sin regen
   expect(await seriousViolations(page)).toEqual([]);
   await fitsAt200(page);
 
+  // La ficha de una provincia muestra su tierra (D82).
+  await page.locator('a[href*="/resumen/province/"]').first().click();
+  await page.waitForURL(/\/mundo\/resumen\/province\//);
+  for (const label of ['Paisaje', 'Suelo', 'Materiales', 'Yacimientos', 'Especies silvestres'])
+    await expect(page.getByRole('term').filter({ hasText: label })).toBeVisible();
+  await expect(page.getByText(/fertilidad .+ cultivable/)).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+  await fitsAt200(page);
+
   // Cambiar de idioma cambia la UI y los textos de eventos, sin regenerar el mundo: la sesión es
   // el mismo objeto antes y después (regenerar crearía otra).
   await page.evaluate(() => {

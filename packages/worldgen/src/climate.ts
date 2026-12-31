@@ -347,13 +347,19 @@ function solveMoisture(
 
 const DAYS_PER_YEAR = 365.25;
 
+/** Viento medio del año en la grilla del clima (km por día): lleva el polvo de los suelos. */
+export interface MeanWind extends Wind {
+  readonly grid: Grid;
+  readonly cellKm: number;
+}
+
 export function computeClimate(
   g: Grid,
   elevation: Float32Array,
   ocean: Uint8Array,
   cellKm: number,
   options: ClimateOptions = {},
-): Climate {
+): Climate & { readonly wind: MeanWind } {
   const coarse = coarseClimate(g, elevation, ocean, cellKm, options);
   const { grid: c, seasons } = coarse;
   const n = c.width * c.height;
@@ -363,6 +369,11 @@ export function computeClimate(
   const windX = new Float64Array(n);
   const windY = new Float64Array(n);
   const [winter, equinox, summer] = seasons;
+  const yearly = (k: 'u' | 'v') =>
+    Float64Array.from(
+      equinox?.wind[k] ?? [],
+      (b, j) => ((winter?.wind[k][j] ?? 0) + 2 * b + (summer?.wind[k][j] ?? 0)) / 4,
+    );
   const wetter = 1 + CLIMATE.rainfallSwing * (options.rainfall ?? 0);
   for (let j = 0; j < n; j++) {
     const a = winter?.rain[j] ?? 0;
@@ -416,5 +427,6 @@ export function computeClimate(
       precipitation[i] = Math.max(CLIMATE.minPrecipMm, rain);
     }
   }
-  return { temperature, tempAmplitude, precipitation, precipSeasonality };
+  const wind = { grid: c, cellKm: coarse.cellKm, u: yearly('u'), v: yearly('v') };
+  return { temperature, tempAmplitude, precipitation, precipSeasonality, wind };
 }

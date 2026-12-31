@@ -2,13 +2,16 @@
 // en Node y en los tests). Cada etapa avisa su comienzo para la barra de progreso (la génesis
 // animada es P3.12).
 import { MapTypes, WorldSizes } from '@ws/content';
-import { computeBiomes, computeHabitability } from './biomes';
+import { computeBiomes, computeHabitability, localClimate } from './biomes';
 import { computeClimate } from './climate';
+import { computeDeposits } from './deposits';
 import { PLANET } from './config';
 import { provinceGraph, seaGraph } from './graph';
 import { computeHydrology } from './hydrology';
 import { assignProvinces, provinceStatics } from './provinces';
 import { assignSeaZones, seaZoneStatics } from './seas';
+import { computeSoils } from './soils';
+import { computeSpecies } from './species';
 import type { TectonicFields } from './tectonics';
 import { buildTerrain } from './terrain';
 import {
@@ -26,9 +29,12 @@ export const WORLDGEN_STAGES = [
   'climate',
   'hydrology',
   'biomes',
+  'soils',
   'provinces',
+  'resources',
   'seas',
   'graph',
+  'species',
   'hash',
 ] as const;
 export type WorldgenStage = (typeof WORLDGEN_STAGES)[number];
@@ -78,7 +84,7 @@ export function generateWorld(
   inspector?.tectonics?.(terrain.tectonics);
 
   stage('climate');
-  const climate = computeClimate(g, elevation, terrain.ocean, cellKm);
+  const { wind, ...climate } = computeClimate(g, elevation, terrain.ocean, cellKm);
   const { temperature, precipitation } = climate;
 
   stage('hydrology');
@@ -94,13 +100,29 @@ export function generateWorld(
   const { water, flow } = rivers;
 
   stage('biomes');
-  const { biome, vegetation } = computeBiomes(params.seed, g, cellKm, {
+  const local = localClimate(params.seed, g, cellKm, climate);
+  const { biome, vegetation } = computeBiomes(g, {
     elevation,
     water,
     climate,
+    local,
     floodplain: rivers.floodplain,
   });
   const habitability = computeHabitability(g, elevation, water, biome, flow);
+
+  stage('soils');
+  const { arable, ...soils } = computeSoils(params.seed, g, cellKm, {
+    elevation,
+    water,
+    climate,
+    local,
+    wind,
+    biome,
+    vegetation,
+    floodplain: rivers.floodplain,
+    volcanism: terrain.volcanism,
+    geology: terrain.geology,
+  });
 
   stage('provinces');
   const input = {
@@ -110,11 +132,26 @@ export function generateWorld(
     flow,
     navigable,
     habitability,
+    vegetation,
+    ...soils,
+    arable,
     temperature,
     precipitation,
   };
   const { province, count } = assignProvinces(params.seed, g, size.provinceTarget, cellKm, input);
   const { moveCost, ...provinces } = provinceStatics(g, cellKm, province, count, input);
+
+  stage('resources');
+  const deposits = computeDeposits(params.seed, g, cellKm, count, {
+    elevation,
+    water,
+    climate,
+    flow,
+    soil: soils.soil,
+    volcanism: terrain.volcanism,
+    geology: terrain.geology,
+    province,
+  });
 
   stage('seas');
   const zones = assignSeaZones(params.seed, g, size.seaZoneTarget, water);
@@ -134,6 +171,19 @@ export function generateWorld(
   );
   const seas = seaGraph(g, province, zones.seaZone, count, zones.count);
 
+  stage('species');
+  const wildSpecies = computeSpecies(params.seed, {
+    climate,
+    local,
+    province,
+    graph,
+    width: g.width,
+    cellKm,
+    area: provinces.area,
+    centroidX: provinces.centroidX,
+    centroidY: provinces.centroidY,
+  });
+
   stage('hash');
   const data: WorldStaticData = {
     params: { ...params },
@@ -146,12 +196,14 @@ export function generateWorld(
       ...climate,
       biome,
       vegetation,
+      ...soils,
       volcanism: terrain.volcanism,
       seismicity: terrain.seismicity,
       province,
       seaZone: zones.seaZone,
     },
-    provinces,
+    provinces: { ...provinces, wildSpecies },
+    deposits,
     graph,
     seaZones,
     seaGraph: seas,

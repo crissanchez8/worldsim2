@@ -1,12 +1,12 @@
 // Mapas de `ws geo` para mirar un mundo sin abrir la app: relieve con sombra y ríos, biomas,
-// lluvia y placas. Usan los tokens cartográficos del Design System.
+// lluvia, fertilidad y placas. Usan los tokens cartográficos del Design System.
 import { Biomes } from '@ws/content';
 import { BIOME_COLOR, MAP, RAMP } from '@ws/ui/tokens';
 import { isLake, type TectonicFields, Water, type WorldStatic } from '@ws/worldgen';
 
 type Rgb = readonly [number, number, number];
 
-export const MAP_KINDS = ['relief', 'biome', 'rain', 'plates'] as const;
+export const MAP_KINDS = ['relief', 'biome', 'rain', 'fertility', 'plates'] as const;
 export type MapKind = (typeof MAP_KINDS)[number];
 
 const hex = (c: string): Rgb => [
@@ -33,7 +33,7 @@ const BIOME = Biomes.rows.map((b) => {
   if (c === undefined) throw new Error(`ws geo: el bioma ${b.key} no tiene color`);
   return hex(c);
 });
-const RAIN = RAMP.quantity.map(hex);
+const QUANTITY = RAMP.quantity.map(hex);
 const PLATE = RAMP.diverging.map(hex);
 /** Lluvia que satura la rampa (mm_per_year). */
 const RAIN_MAX_MM = 2800;
@@ -57,7 +57,7 @@ function tint(h: number): Rgb {
 
 /** Imagen RGB del mundo, un píxel por celda. */
 export function drawMap(w: WorldStatic, t: TectonicFields, kind: MapKind): Uint8Array {
-  const { width, height, elevation, water, flow, biome, precipitation } = w.raster;
+  const { width, height, elevation, water, flow, biome, precipitation, fertility } = w.raster;
   const out = new Uint8Array(width * height * 3);
   const shadeM = (SHADE_M * 2048) / width;
   for (let y = 0; y < height; y++) {
@@ -69,10 +69,12 @@ export function drawMap(w: WorldStatic, t: TectonicFields, kind: MapKind): Uint8
         c = mix(WATER.shallow, WATER.deep, Math.min(1, -h / DEEP_M));
       } else if (isLake(water[i])) {
         c = WATER.lake;
-      } else if (kind === 'rain') {
-        const q = Math.min(0.999, (precipitation[i] ?? 0) / RAIN_MAX_MM) * (RAIN.length - 1);
+      } else if (kind === 'rain' || kind === 'fertility') {
+        const share =
+          kind === 'rain' ? (precipitation[i] ?? 0) / RAIN_MAX_MM : (fertility[i] ?? 0) / 255;
+        const q = Math.min(0.999, share) * (QUANTITY.length - 1);
         const k = Math.floor(q);
-        c = mix(RAIN[k] ?? SHADOW, RAIN[k + 1] ?? SHADOW, q - k);
+        c = mix(QUANTITY[k] ?? SHADOW, QUANTITY[k + 1] ?? SHADOW, q - k);
       } else {
         c = kind === 'biome' ? (BIOME[biome[i] ?? 0] ?? SHADOW) : tint(h);
       }

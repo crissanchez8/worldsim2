@@ -5,7 +5,10 @@ import { canonicalJson } from './canonical';
 import type { ContentRow, ContentTable } from './table';
 import { Biomes } from './tables/biomes';
 import { Eras, Innovations, SettlementLevels } from './tables/knowledge';
+import { Resources } from './tables/resources';
 import { Laws, Strata } from './tables/society';
+import { Soils } from './tables/soils';
+import { WildSpecies } from './tables/species';
 import { MapTypes, WorldSizes } from './tables/world';
 
 export { canonicalJson } from './canonical';
@@ -13,6 +16,15 @@ export { ContentError, type ContentRow, type ContentTable, defineTable } from '.
 export { aridityOf, Biomes, type BiomeSite, classifyBiome } from './tables/biomes';
 export { Eras, INNOVATION_STATS, Innovations, SettlementLevels } from './tables/knowledge';
 export { Laws, Strata } from './tables/society';
+export { DEPOSIT_ORIGINS, type DepositOrigin, Resources } from './tables/resources';
+export { classifySoil, Soils, type SoilSite } from './tables/soils';
+export {
+  type Habitat,
+  SPECIES_KINDS,
+  SPECIES_USES,
+  toleratesClimate,
+  WildSpecies,
+} from './tables/species';
 export { MapTypes, WorldSizes } from './tables/world';
 
 /** Todas las tablas, en orden fijo (el del hash). Cada tabla nueva se agrega acá. */
@@ -20,6 +32,9 @@ export const CONTENT_TABLES: readonly ContentTable<ContentRow>[] = Object.freeze
   WorldSizes,
   MapTypes,
   Biomes,
+  Soils,
+  Resources,
+  WildSpecies,
   Strata,
   Laws,
   SettlementLevels,

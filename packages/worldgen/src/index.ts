@@ -1,6 +1,7 @@
 export { NO_BIOME } from './biomes';
 export { type Climate, type ClimateOptions, computeClimate } from './climate';
 export { PLANET } from './config';
+export { type Deposits, depositsOf } from './deposits';
 export {
   generateWorld,
   LAND_FRACTION_RANGE,
@@ -14,6 +15,7 @@ export { createGridWorld, type GridOptions } from './grid';
 export { MinHeap } from './heap';
 export { isLake, Water } from './hydrology';
 export { D8_DX, D8_DY, NO_DIR } from './raster';
+export { speciesIn } from './species';
 export type { TectonicFields } from './tectonics';
 export {
   EdgeKind,

@@ -33,7 +33,9 @@ tamaño completo: `pnpm ws geo --seeds 30 --maps`. Para la comparación con la T
 - **Bioma más común por fila en la propia Tierra:** 55–59 % (sin la Antártida). El límite de 55 %
   (D84) le pide a los mundos más variedad que la que da la Tierra.
 
-## Para decidir
+## Decidido (D87)
+
+Cristian aprobó los dos cambios el 2026-12-30 ("Apruebo, ambos límites"). La propuesta era:
 
 1. **Bioma por fila:** subir el límite de 55 a 60 %, el valor de la Tierra. Pasarían 29 de 30.
 2. **Desierto en pangeas:** en un continente tan grande el agua no llega al centro del ecuador y ahí
@@ -41,7 +43,7 @@ tamaño completo: `pnpm ws geo --seeds 30 --maps`. Para la comparación con la T
    trópicos también eran secos en el Pérmico, según los estudios que se citan abajo. Propuesta: pedir
    ≥ 55 % solo en pangeas. Pasarían 29 de 30.
 
-Con los dos cambios quedarían 18 de 30 mundos en verde. De los otros 12, 9 fallan solo en
+Con los dos cambios quedan 18 de 30 mundos en verde (medido con el motor 0.5.0). De los otros 12, 9 fallan solo en
 provincias, que es la tarea P3.10.
 
 Fuentes de la Pangea: [Parrish 1993](https://www.ldeo.columbia.edu/~polsen/cpcp/parrish_93_sm.pdf) ·

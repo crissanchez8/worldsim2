@@ -18,24 +18,29 @@ export interface BiomeInput {
   readonly elevation: Float32Array;
   readonly water: Uint8Array;
   readonly climate: Climate;
+  readonly local: LocalClimate;
   /** score [0, 255]. */
   readonly floodplain: Uint8Array;
 }
 
+/** Clima de cada celda con sus diferencias locales (laderas, bolsones): lo que ven planta y suelo. */
+export interface LocalClimate {
+  /** celsius. */
+  readonly temperature: Float64Array;
+  /** mm_per_year. */
+  readonly precipitation: Float64Array;
+}
+
 /**
- * Bioma y vegetación (score [0, 255]) por celda de tierra. Las fronteras no siguen la isoterma: un
- * ruido hace de lo que el modelo no ve (suelos, incendios, exposición).
+ * Suma ruido al clima, que es liso: hace de lo que el modelo no ve (laderas, incendios, exposición).
+ * Sin él las fronteras seguirían la isoterma.
  */
-export function computeBiomes(
+export function localClimate(
   seed: number,
   g: Grid,
   cellKm: number,
-  input: BiomeInput,
-): { biome: Uint8Array; vegetation: Uint8Array } {
-  const { elevation, water, climate, floodplain } = input;
-  const n = g.width * g.height;
-  const biome = new Uint8Array(n);
-  const vegetation = new Uint8Array(n);
+  climate: Climate,
+): LocalClimate {
   const stream = rng.createRng(seed).stream(rng.Streams.worldgenClimate);
   const noise = (sub: number) =>
     fbmField(
@@ -48,6 +53,26 @@ export function computeBiomes(
     );
   const warmer = noise(SUB_WARMER);
   const wetter = noise(SUB_WETTER);
+  const n = g.width * g.height;
+  const temperature = new Float64Array(n);
+  const precipitation = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    temperature[i] = (climate.temperature[i] ?? 0) + BIOME.noiseC * (warmer[i] ?? 0);
+    precipitation[i] =
+      (climate.precipitation[i] ?? 0) * math.exp(BIOME.noiseRain * (wetter[i] ?? 0));
+  }
+  return { temperature, precipitation };
+}
+
+/** Bioma y vegetación (score [0, 255]) por celda de tierra. */
+export function computeBiomes(
+  g: Grid,
+  input: BiomeInput,
+): { biome: Uint8Array; vegetation: Uint8Array } {
+  const { elevation, water, climate, local, floodplain } = input;
+  const n = g.width * g.height;
+  const biome = new Uint8Array(n);
+  const vegetation = new Uint8Array(n);
   const site = {
     temperature: 0,
     amplitude: 0,
@@ -61,10 +86,9 @@ export function computeBiomes(
       biome[i] = NO_BIOME;
       continue;
     }
-    site.temperature = (climate.temperature[i] ?? 0) + BIOME.noiseC * (warmer[i] ?? 0);
+    site.temperature = local.temperature[i] ?? 0;
     site.amplitude = climate.tempAmplitude[i] ?? 0;
-    site.precipitation =
-      (climate.precipitation[i] ?? 0) * math.exp(BIOME.noiseRain * (wetter[i] ?? 0));
+    site.precipitation = local.precipitation[i] ?? 0;
     site.seasonality = climate.precipSeasonality[i] ?? 0;
     site.elevation = elevation[i] ?? 0;
     site.flooded = (floodplain[i] ?? 0) / 255;

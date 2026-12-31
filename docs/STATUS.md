@@ -7,8 +7,8 @@
 |---|---|
 | **Última actualización** | 2026-12-30 |
 | **Fase actual** | P3 — El planeta físico |
-| **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82; checkpoint 1 aprobado, D84) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
-| **Próximo paso** | 🔎 Checkpoint 2 (clima y biomas): Cristian revisa los [seis mundos y la comparación con la Tierra](phases/P03/checkpoint-2.md) y decide dos límites (bioma por fila, desierto en pangeas). Después, P3.6 suelos, P3.7 recursos y P3.8 especies |
+| **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82; checkpoints 1 y 2 aprobados, D84 y D87) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
+| **Próximo paso** | P3.10 provincias v2 (densidad por habitabilidad, fronteras por crestas y ríos, mares y estrechos, nombres provisorios). Después P3.9 deglaciación, P3.11 parámetros y presets, y frenar en el 🎨 checkpoint 3 (maquetas) |
 | **Bloqueos** | Ninguno |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0, P1 y P2 mergeadas (PR #1, #2 y #3) · rama `phase/p03-planeta` (local) · producción en https://worldsim2.pages.dev |
 
@@ -34,6 +34,20 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2026-12-30 (sesión P3-1, checkpoint 2 aprobado; P3.6, P3.7 y P3.8 hechas):**
+  - Cristian aprobó los dos límites de `ws geo` (D87);
+  - **suelos (motor 0.5.0):** 14 clases por material, clima y edad, con fertilidad, laboreo y tierra cultivable; loess a sotavento de desiertos y hielo, limo en las llanuras de inundación;
+  - **yacimientos:** cobre, estaño, hierro, oro, plata, carbón y sal según el origen de la roca, con toneladas y accesibilidad. Piedra, arcilla y madera, como parte de cada provincia (D88);
+  - **23 especies silvestres** con clima propio y continente de origen; siempre hay un continente pobre en grandes mamíferos si hay más de uno (D89);
+  - **se ven en la ficha de cada provincia** (D82): paisaje, suelo, materiales, yacimientos y especies. Todavía no afectan la historia, salvo la tierra cultivable;
+  - **30 mundos medianos:** 18 de 30 con todo en verde (objetivo 27). De los 12 que faltan, casi todo es provincias (P3.10): 26 y 20 de 30 en sus dos criterios;
+  - **la historia empeoró y queda pendiente (D90):** ≈ 14 % menos población en el 1 d.C. y ≈ 17 % menos en 1900, medido en 12 semillas nuevas contra el motor 0.4.0. En las semillas 1, 7 y 11 un continente queda además sin agricultura en el 1 d.C. Se recalibra en P3.14 (D83);
+  - **historia** en 24 semillas: 0 errores, 0 choques de color y todas con estados en el 1 d.C. (6–120);
+  - **tiempo:** mundo mediano 9,7 s en Node (tope 12); "Crear", 299 kB (tope 340);
+  - determinismo Node = Chromium en la corrida completa; E2E de la web 5 de 6 (la que falla abre Firefox, que no arranca acá: lo corre el CI). **Sin medir:** Chrome con GPU real en 0.5.0 y Firefox;
+  - los tests nuevos se probaron con 37 roturas a propósito: las 37 se detectan (al principio, 25);
+  - al subir la rama sigue pendiente regenerar la línea base del bench del CI. LEARNINGS L-041 a L-043. Rama sin subir.
+
 - **2026-12-30 (sesión P3-1, checkpoint 1 aprobado; P3.3 y P3.4 hechas; checkpoint 2 listo):**
   - Cristian aprobó el relieve, los tres umbrales y más tierra cerca de los polos (D84): pasó de ≈ 8 a ≈ 16 % más allá de 60°;
   - **clima nuevo (motor 0.4.0):** temperatura con interior de continente y corrientes; vientos en dos dimensiones; humedad en tres momentos del año, con sombra de lluvia, monzones y desiertos de costa oeste. **14 biomas** por aridez (D85), bordes irregulares y campo de vegetación;

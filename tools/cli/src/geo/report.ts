@@ -44,11 +44,21 @@ const MEDIANS: readonly [string, (r: GeoResult) => number | null, (x: number) =>
   ['Lagos', (r) => r.metrics.lakes, (x) => x.toFixed(0)],
   ['Lagos sobre la tierra', (r) => r.metrics.lakeShare, (x) => `${(x * 100).toFixed(1)} %`],
   ['Provincias', (r) => r.metrics.provinces, (x) => x.toFixed(0)],
+  ['Fertilidad de lo cultivable', (r) => r.metrics.fertility, (x) => `${(x * 100).toFixed(0)} %`],
+  ['Provincias con hierro', (r) => r.metrics.ironShare, (x) => `${(x * 100).toFixed(0)} %`],
+  ['Provincias con estaño', (r) => r.metrics.tinShare, (x) => `${(x * 100).toFixed(1)} %`],
+  ['Minerales distintos', (r) => r.metrics.minerals, (x) => x.toFixed(0)],
+  ['Especies silvestres', (r) => r.metrics.species, (x) => x.toFixed(0)],
+  ['Provincias sin especies', (r) => r.metrics.barrenShare, (x) => `${(x * 100).toFixed(0)} %`],
   ['Worldgen', (r) => r.worldgenMs / 1000, (x) => `${x.toFixed(2)} s`],
 ];
 
-function medianOf(report: GeoReport, f: (r: GeoResult) => number | null): number {
-  return median(report.results.map(f).filter((x) => x !== null));
+/** Mediana con su formato; "—" si ningún mundo la tiene (una línea base vieja, por ejemplo). */
+function medianOf(report: GeoReport, [, f, show]: (typeof MEDIANS)[number]): string {
+  const values = report.results
+    .map((r) => f(r) as number | null | undefined)
+    .filter((x): x is number => typeof x === 'number' && !Number.isNaN(x));
+  return values.length === 0 ? '—' : show(median(values));
 }
 
 export function toMarkdown(report: GeoReport, baseline?: GeoReport): string {
@@ -70,9 +80,9 @@ export function toMarkdown(report: GeoReport, baseline?: GeoReport): string {
     '',
     `| Mediana | ${baseline ? `Antes (${baseline.engine}) | ` : ''}Ahora (${report.engine}) |`,
     `|---|---|${baseline ? '---|' : ''}`,
-    ...MEDIANS.map(([label, f, show]) => {
-      const before = baseline ? `${show(medianOf(baseline, f))} | ` : '';
-      return `| ${label} | ${before}${show(medianOf(report, f))} |`;
+    ...MEDIANS.map((m) => {
+      const before = baseline ? `${medianOf(baseline, m)} | ` : '';
+      return `| ${m[0]} | ${before}${medianOf(report, m)} |`;
     }),
     '',
     `| Mundo | ${GEO_CHECKS.map((c) => c.label).join(' | ')} | s |`,
