@@ -13,6 +13,7 @@ import { recentBattles } from '../live/battles';
 import { liveDebug } from '../live/debug';
 import { LiveSession } from '../live/live-session';
 import { MapSession } from '../map/map-session';
+import { placeName } from '../map/place-name';
 import type { MapPick } from '../map/map-view';
 import { readMapParams } from '../map/params';
 import { createWorldStore } from '../storage/world-store';
@@ -216,14 +217,14 @@ function HoverLabel({ hover, world }: { readonly hover: Hover; readonly world: W
       }}
     >
       {pick.water === Water.ocean ? (
-        t('map.hover.ocean')
+        placeName(t, world, world.seaZones.sea[pick.seaZone] ?? 0)
       ) : pick.water === Water.lake ? (
         t('map.hover.lake')
       ) : pick.water === Water.salt ? (
         t('map.hover.saltLake')
       ) : (
         <>
-          <strong>{t('map.hover.province', { id: pick.province })}</strong>
+          <strong>{world.provinces.name[pick.province]}</strong>
           <span>
             {t(`content.biome.${Biomes.at(pick.biome).key}` as 'content.biome.grassland')}
           </span>

@@ -20,6 +20,7 @@ export const en: Catalog = {
       resources: 'resources',
       seas: 'seas',
       graph: 'routes',
+      places: 'names',
       species: 'species',
       hash: 'verification',
     },
@@ -30,11 +31,16 @@ export const en: Catalog = {
       none: 'No fill',
     },
     hover: {
-      province: 'Province {{id}}',
       area: '{{area}} km²',
       ocean: 'Ocean',
       lake: 'Lake',
       saltLake: 'Salt lake',
+    },
+    place: {
+      ocean: '{{name}} Ocean',
+      sea: '{{name}} Sea',
+      range: '{{name}} Mountains',
+      river: '{{name}} River',
     },
   },
   live: {
@@ -200,6 +206,7 @@ export const en: Catalog = {
       knows: 'Knows',
       nothing: 'nothing yet',
       landscape: 'Landscape',
+      river: 'Main river',
       climate: '{{celsius}}\u00a0°C on average, {{rain}}\u00a0mm of rain a year',
       soil: 'Soil',
       farmland: 'fertility {{fertility}}, arable {{arable}}',

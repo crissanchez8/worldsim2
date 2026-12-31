@@ -67,11 +67,13 @@ export interface CellPick {
   readonly water: number;
   /** Índice de `Biomes`; 255 en el agua. */
   readonly biome: number;
+  /** id de zona marítima; 0 = tierra o lago. */
+  readonly seaZone: number;
 }
 
 /** Lo que hay en el punto de mundo (X, Z) según el ráster (con wrap E-O). */
 export function pickCell(
-  raster: Pick<WorldRaster, 'width' | 'height' | 'province' | 'water' | 'biome'>,
+  raster: Pick<WorldRaster, 'width' | 'height' | 'province' | 'water' | 'biome' | 'seaZone'>,
   worldX: number,
   worldZ: number,
 ): CellPick | null {
@@ -84,5 +86,6 @@ export function pickCell(
     province: raster.province[i] ?? 0,
     water: raster.water[i] ?? 0,
     biome: raster.biome[i] ?? 255,
+    seaZone: raster.seaZone[i] ?? 0,
   };
 }

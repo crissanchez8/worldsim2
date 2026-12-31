@@ -44,6 +44,8 @@ const MEDIANS: readonly [string, (r: GeoResult) => number | null, (x: number) =>
   ['Lagos', (r) => r.metrics.lakes, (x) => x.toFixed(0)],
   ['Lagos sobre la tierra', (r) => r.metrics.lakeShare, (x) => `${(x * 100).toFixed(1)} %`],
   ['Provincias', (r) => r.metrics.provinces, (x) => x.toFixed(0)],
+  ['Ríos grandes en frontera', (r) => r.metrics.riverBorder, (x) => `${(x * 100).toFixed(0)} %`],
+  ['Tierra en frontera', (r) => r.metrics.anyBorder, (x) => `${(x * 100).toFixed(0)} %`],
   ['Fertilidad de lo cultivable', (r) => r.metrics.fertility, (x) => `${(x * 100).toFixed(0)} %`],
   ['Provincias con hierro', (r) => r.metrics.ironShare, (x) => `${(x * 100).toFixed(0)} %`],
   ['Provincias con estaño', (r) => r.metrics.tinShare, (x) => `${(x * 100).toFixed(1)} %`],

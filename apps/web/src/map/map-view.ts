@@ -229,8 +229,8 @@ export class MapView {
 
     const start = startProvince(world);
     this.pose = {
-      x: options.x ?? world.provinces.centroidX[start] ?? width / 2,
-      z: options.z ?? world.provinces.centroidY[start] ?? height / 2,
+      x: options.x ?? world.provinces.seatX[start] ?? width / 2,
+      z: options.z ?? world.provinces.seatY[start] ?? height / 2,
       distance: options.distance ?? CAMERA.startDistance * scaleForWidth(width),
       pitch: 0,
       yaw: 0,

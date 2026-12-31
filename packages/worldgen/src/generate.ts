@@ -6,8 +6,10 @@ import { computeBiomes, computeHabitability, localClimate } from './biomes';
 import { computeClimate } from './climate';
 import { computeDeposits } from './deposits';
 import { PLANET } from './config';
-import { provinceGraph, seaGraph } from './graph';
+import { nearestShore } from './crossings';
+import { provinceGraph, provinceLinks, seaGraph } from './graph';
 import { computeHydrology } from './hydrology';
+import { namePlaces } from './places';
 import { assignProvinces, provinceStatics } from './provinces';
 import { assignSeaZones, seaZoneStatics } from './seas';
 import { computeSoils } from './soils';
@@ -34,6 +36,7 @@ export const WORLDGEN_STAGES = [
   'resources',
   'seas',
   'graph',
+  'places',
   'species',
   'hash',
 ] as const;
@@ -125,11 +128,14 @@ export function generateWorld(
   });
 
   stage('provinces');
+  const shore = nearestShore(g, cellKm, water);
   const input = {
     elevation,
     water,
     biome,
     flow,
+    flowDir: rivers.flowDir,
+    shore,
     navigable,
     habitability,
     vegetation,
@@ -154,15 +160,15 @@ export function generateWorld(
   });
 
   stage('seas');
-  const zones = assignSeaZones(params.seed, g, size.seaZoneTarget, water);
-  const seaZones = seaZoneStatics(g, cellKm, zones.seaZone, zones.count, water);
+  const links = provinceLinks(g, cellKm, province, shore);
+  const zones = assignSeaZones(params.seed, g, size.seaZoneTarget, cellKm, water, shore);
+  const seaZones = seaZoneStatics(cellKm, zones.seaZone, zones.count, zones.coastal, links.straits);
 
   stage('graph');
   const graph = provinceGraph(
     g,
     cellKm,
-    province,
-    water,
+    links,
     count,
     provinces.centroidX,
     provinces.centroidY,
@@ -170,6 +176,20 @@ export function generateWorld(
     provinces.ruggedness,
   );
   const seas = seaGraph(g, province, zones.seaZone, count, zones.count);
+
+  stage('places');
+  const { places, provinceNames, river, sea } = namePlaces(params.seed, g, cellKm, {
+    water,
+    elevation,
+    flow,
+    flowDir: rivers.flowDir,
+    orogen: terrain.geology.orogen,
+    oldOrogen: terrain.geology.oldOrogen,
+    province,
+    provinces,
+    seaZone: zones.seaZone,
+    zoneCount: zones.count,
+  });
 
   stage('species');
   const wildSpecies = computeSpecies(params.seed, {
@@ -202,11 +222,12 @@ export function generateWorld(
       province,
       seaZone: zones.seaZone,
     },
-    provinces: { ...provinces, wildSpecies },
+    provinces: { ...provinces, wildSpecies, name: provinceNames, river },
     deposits,
     graph,
-    seaZones,
+    seaZones: { ...seaZones, sea },
     seaGraph: seas,
+    places,
   };
   validateWorldStatic(data);
   return { ...data, hash: hashWorldStatic(data) };

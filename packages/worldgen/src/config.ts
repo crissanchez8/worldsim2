@@ -157,27 +157,83 @@ export const PROVINCES = {
   coastHabitability: 0.1,
   /** Pendiente (m por celda, mundo mediano) que anula la habitabilidad. */
   maxHabitableSlopeM: 600,
-  /** Radio de exclusión de las semillas: factor sobre el radio medio y su variación por habitabilidad. */
-  seedRadiusStart: 1.3,
-  seedRadiusShrink: 0.9,
-  seedDensityGain: 0.8,
-  /** Intentos fallidos seguidos antes de achicar el radio (count). */
-  seedPatience: 2000,
-  /** Costos del crecimiento: por desnivel (m de escala), por altura (m desde, m de escala). */
-  climbScaleM: 200,
-  highlandFromM: 1500,
-  highlandScaleM: 1000,
-  /** Multiplicador de costo para cruzar un río que hace frontera (ratio). */
-  riverCrossing: 4,
+  /**
+   * Tamaño (P3.10): densidad de provincias en tierra vacía sobre la de la más poblada (ratio) y
+   * habitabilidad desde la que ya no crece (score).
+   */
+  emptyDensity: 0.25,
+  crowdedHabitability: 0.7,
+  /** Radio de los alrededores con los que se compara una celda (km, desvío). */
+  surroundingsKm: 60,
+  /**
+   * Fronteras: costo extra del crecimiento, en km de llano, por metro que una cresta sobresale de
+   * sus alrededores (km, desvío) y por cruzar un río que hace frontera (con 400 lo es en ≈60 % de
+   * su curso; con 150, en ≈35 %).
+   */
+  ridgeWidthKm: 25,
+  ridgeKmPerM: 2,
+  /** Lo que puede sobresalir una celda para recibir una semilla de entrada (m). */
+  ridgeSeedMaxM: 50,
+  riverKm: 400,
   /** Velocidad de viaje de referencia a pie con carga (km por día; M7). */
   travelKmPerDay: 25,
-  /** Estrechos: agua máxima entre dos provincias (celdas) y recargo del cruce (ratio). */
-  straitMaxCells: 3,
+  /**
+   * Estrechos: agua máxima (km) y recargo del cruce (ratio). 100 km es lo que se cruzaba a remo en
+   * la prehistoria: el paso a Australia pedía ≈ 90.
+   */
+  straitMaxKm: 100,
   straitCost: 2,
+  /**
+   * Islas: tamaño desde el que una vale por sí sola (fraction de la provincia media) y agua máxima
+   * dentro de un archipiélago (km).
+   */
+  minIslandShare: 0.1,
+  archipelagoKm: 400,
+  /** Asiento: habitabilidad que se resigna por acercarse un radio de provincia al centro (score). */
+  seatCentrality: 0.5,
   /** Provincias más chicas que esto se fusionan con su vecina de frontera más larga (km2). */
   minProvinceAreaKm2: 2500,
   /** Escala de rugosidad: desnivel medio (m por celda) que da rugosidad 1. */
   ruggednessScaleM: 400,
+} as const;
+
+/** Zonas marítimas v2 (P3.10). */
+export const SEAS = {
+  /** Aguas costeras: hasta esta distancia de tierra (km); un navegante sin brújula no se alejaba más. */
+  coastalKm: 200,
+  /** Superficie de una zona de océano abierto sobre la de una costera (ratio). */
+  openSize: 15,
+  /** Se siembra una de cada tantas celdas por eje (count): alcanza de sobra para estos tamaños. */
+  seedStep: 2,
+  /** Las zonas más chicas se suman a su vecina de límite más largo (km2). */
+  minZoneKm2: 100_000,
+} as const;
+
+/** Lugares con nombre (P3.10): qué cuenta como océano, mar, cordillera o río. */
+export const PLACES = {
+  /** Ancho de las grillas donde se buscan (celdas): no hace falta más detalle. */
+  oceanGridWidth: 256,
+  rangeGridWidth: 512,
+  /** Un mar tiene al menos esta parte de tierra (fraction) en sus alrededores (km, desvío). */
+  enclosureKm: 500,
+  enclosedShare: 0.4,
+  /** Tamaño típico y mínimo de un mar, un océano y una cordillera (km2). */
+  seaKm2: 2_500_000,
+  minSeaKm2: 300_000,
+  oceanKm2: 100_000_000,
+  minOceanKm2: 10_000_000,
+  rangeKm2: 900_000,
+  minRangeKm2: 80_000,
+  /** Una cordillera pasa esta altura media (m) y viene de un choque de placas (score). */
+  rangeFromM: 1200,
+  rangeUplift: 0.35,
+  /** Un río con nombre propio mide al menos esto (km). */
+  minRiverKm: 800,
+  /** Idiomas inventados: uno cada tantas provincias (count). */
+  provincesPerLanguage: 45,
+  /** Largo máximo de un nombre (letras) e intentos para que no se repita (count). */
+  maxNameLetters: 10,
+  nameAttempts: 40,
 } as const;
 
 /** Tectónica v2 (P3.1): distancias en km, velocidades en cm por año y alturas en m. */

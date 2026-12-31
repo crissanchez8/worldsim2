@@ -14,6 +14,7 @@ export {
 export { createGridWorld, type GridOptions } from './grid';
 export { MinHeap } from './heap';
 export { isLake, Water } from './hydrology';
+export { PLACE_KINDS, type PlaceKind } from './places';
 export { D8_DX, D8_DY, NO_DIR } from './raster';
 export { speciesIn } from './species';
 export type { TectonicFields } from './tectonics';
@@ -21,6 +22,9 @@ export {
   EdgeKind,
   hashWorldStatic,
   neighborsOf,
+  type PlaceStatic,
+  type SimWorld,
+  simWorld,
   type ProvinceGraph,
   type ProvinceStatic,
   type SeaGraph,

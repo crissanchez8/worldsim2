@@ -14,7 +14,7 @@ import {
 } from './worldgen-protocol';
 
 /** Genera un mundo chico real: segundos, más con `pnpm check` en paralelo (ms). */
-const REAL_WORLD_TIMEOUT_MS = 30_000;
+const REAL_WORLD_TIMEOUT_MS = 120_000;
 
 const SMALL: WorldParams = { seed: 3, size: 'small', mapType: 'continents', landFraction: 0.3 };
 

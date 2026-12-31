@@ -4,7 +4,7 @@
 import { ENGINE_VERSION, time } from '@ws/core';
 import { batchTransferables, canContinue, decodeWsim, encodeWsim, History } from '@ws/history';
 import { explainPolity, explainProvince, Sim, type SimState } from '@ws/sim';
-import type { WorldStatic } from '@ws/worldgen';
+import type { SimWorld } from '@ws/worldgen';
 import { LIVE } from '../live/config';
 import type { RegistryDelta } from '../live/registry';
 import { isEmptyDelta, RegistryTracker } from './registry-tracker';
@@ -29,7 +29,7 @@ export interface EngineDeps {
 }
 
 interface Running {
-  readonly world: WorldStatic;
+  readonly world: SimWorld;
   readonly history: History;
   /** null = historia de otra versión del motor: solo se ve. */
   readonly sim: Sim | null;
@@ -92,7 +92,7 @@ export class SimEngine {
     }
   }
 
-  private init(world: WorldStatic, file: Uint8Array | undefined): void {
+  private init(world: SimWorld, file: Uint8Array | undefined): void {
     if (this.run) throw new Error('simulación: ya inicializada');
     let history: History;
     let sim: Sim | null;

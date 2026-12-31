@@ -7,6 +7,7 @@ import { speciesIn, type WorldStatic } from '@ws/worldgen';
 import type { i18n as I18n, TFunction } from 'i18next';
 import type { FactRow } from './fact-row';
 import { formatCompact } from './format';
+import { placeName } from '../map/place-name';
 import { depthOf, resourcesOf } from './land';
 
 export function landRows(
@@ -33,6 +34,10 @@ export function landRows(
         celsius: formatNumber(i18n, Math.round(p.meanTemperature[province] ?? 0)),
         rain: formatNumber(i18n, Math.round(p.meanPrecipitation[province] ?? 0)),
       }),
+    },
+    {
+      key: 'river',
+      value: p.river[province] ? placeName(t, world, p.river[province] ?? 0) : none,
     },
     {
       key: 'soil',

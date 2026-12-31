@@ -2,7 +2,7 @@
 // hash. Headless y determinista: corre igual en el Worker, en Node y en los tests.
 import { ENGINE_VERSION, events, scheduler, serialize, store, time } from '@ws/core';
 import { CONTENT_HASH } from '@ws/content';
-import type { WorldStatic } from '@ws/worldgen';
+import type { SimWorld } from '@ws/worldgen';
 import { createBuffers } from './buffers';
 import { SIM_DEFAULTS } from './config';
 import type { LedgerTally, SimContext, SimSystem } from './context';
@@ -43,7 +43,7 @@ export class Sim {
   private readonly checks: boolean;
   private readonly invariants: boolean;
 
-  private constructor(world: WorldStatic, state: SimState, options: SimOptions) {
+  private constructor(world: SimWorld, state: SimState, options: SimOptions) {
     const buffers = createBuffers();
     this.ctx = {
       world,
@@ -64,7 +64,7 @@ export class Sim {
   }
 
   /** Corrida nueva sobre un mundo estático. */
-  static create(world: WorldStatic, params: Partial<SimParams> = {}, options: SimOptions = {}) {
+  static create(world: SimWorld, params: Partial<SimParams> = {}, options: SimOptions = {}) {
     const state = createState(world.provinces.count);
     initialize(state, world, {
       startYear: params.startYear ?? SIM_DEFAULTS.startYear,
@@ -74,7 +74,7 @@ export class Sim {
   }
 
   /** Continúa desde un snapshot sobre el mismo mundo estático (lo verifica por hash). */
-  static load(world: WorldStatic, snapshot: Uint8Array, options: SimOptions = {}): Sim {
+  static load(world: SimWorld, snapshot: Uint8Array, options: SimOptions = {}): Sim {
     const state = createState(world.provinces.count);
     serialize.deserializeState(snapshot, partsOf(state), STATE_VERSION);
     const [a, b] = splitHash(world.hash);

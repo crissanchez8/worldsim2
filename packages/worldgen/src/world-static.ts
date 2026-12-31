@@ -97,9 +97,16 @@ export interface ProvinceStatic {
   readonly maxRiverFlow: Float32Array;
   /** flag. */
   readonly navigableRiver: Uint8Array;
-  /** Centroide en celdas del ráster (x con wrap). */
+  /** Nombre provisorio (D80); P4 lo reemplaza con el de cada idioma. */
+  readonly name: readonly string[];
+  /** Lugar (`PlaceStatic`) de su río principal; 0 = sin un río con nombre. */
+  readonly river: Uint16Array;
+  /** Centroide en celdas del ráster (x con wrap). Puede caer en el agua. */
   readonly centroidX: Float32Array;
   readonly centroidY: Float32Array;
+  /** Asiento: celda de tierra habitable cerca del centro (donde se dibujan sus ciudades). */
+  readonly seatX: Float32Array;
+  readonly seatY: Float32Array;
   /** degrees. */
   readonly centroidLat: Float32Array;
   readonly centroidLon: Float32Array;
@@ -128,8 +135,25 @@ export interface SeaZoneStatic {
   readonly count: number;
   /** km2. */
   readonly area: Float64Array;
-  /** flag: toca tierra. */
+  /** 1 = aguas costeras; 0 = océano abierto. */
   readonly coastal: Uint8Array;
+  /** flag: la cruza un estrecho entre provincias (`EdgeKind.strait`). */
+  readonly strait: Uint8Array;
+  /** Lugar (`PlaceStatic`): el océano o mar al que pertenece. */
+  readonly sea: Uint16Array;
+}
+
+/** Océanos, mares, cordilleras y ríos con nombre (SoA; índice = id, el 0 no se usa). */
+export interface PlaceStatic {
+  readonly count: number;
+  readonly name: readonly string[];
+  /** Índice de `PLACE_KINDS`. */
+  readonly kind: Uint8Array;
+  /** Dónde va el rótulo (celdas del ráster). */
+  readonly x: Float32Array;
+  readonly y: Float32Array;
+  /** km2; en los ríos, largo en km. */
+  readonly size: Float32Array;
 }
 
 /** Adyacencias marítimas en CSR: provincia → zonas que toca; zona → zonas vecinas. */
@@ -150,11 +174,20 @@ export interface WorldStatic {
   readonly graph: ProvinceGraph;
   readonly seaZones: SeaZoneStatic;
   readonly seaGraph: SeaGraph;
+  readonly places: PlaceStatic;
   /** hash64 de todo lo anterior (16 hex). */
   readonly hash: string;
 }
 
 export type WorldStaticData = Omit<WorldStatic, 'hash'>;
+
+/** El mundo sin ráster: todo lo que usa la simulación. El ráster es del mapa y pesa casi todo. */
+export type SimWorld = Omit<WorldStatic, 'raster'>;
+
+export function simWorld(world: WorldStatic): SimWorld {
+  const { raster: _raster, ...rest } = world;
+  return rest;
+}
 
 type NumericArray =
   Float64Array | Float32Array | Uint32Array | Int32Array | Uint16Array | Uint8Array;
@@ -162,6 +195,7 @@ type NumericArray =
 /** Todos los arrays del mundo en un orden fijo (hash, validación y transferencia). */
 export function worldArrays(world: WorldStaticData): readonly [string, NumericArray][] {
   const { raster: r, provinces: p, deposits: d, graph: g, seaZones: s, seaGraph: sg } = world;
+  const { places } = world;
   return [
     ['raster.elevation', r.elevation],
     ['raster.water', r.water],
@@ -198,6 +232,9 @@ export function worldArrays(world: WorldStaticData): readonly [string, NumericAr
     ['provinces.wildSpecies', p.wildSpecies],
     ['provinces.maxRiverFlow', p.maxRiverFlow],
     ['provinces.navigableRiver', p.navigableRiver],
+    ['provinces.river', p.river],
+    ['provinces.seatX', p.seatX],
+    ['provinces.seatY', p.seatY],
     ['provinces.centroidX', p.centroidX],
     ['provinces.centroidY', p.centroidY],
     ['provinces.centroidLat', p.centroidLat],
@@ -215,10 +252,16 @@ export function worldArrays(world: WorldStaticData): readonly [string, NumericAr
     ['graph.borderLength', g.borderLength],
     ['seaZones.area', s.area],
     ['seaZones.coastal', s.coastal],
+    ['seaZones.strait', s.strait],
+    ['seaZones.sea', s.sea],
     ['seaGraph.provinceZonesStart', sg.provinceZonesStart],
     ['seaGraph.provinceZones', sg.provinceZones],
     ['seaGraph.zoneNeighborsStart', sg.zoneNeighborsStart],
     ['seaGraph.zoneNeighbors', sg.zoneNeighbors],
+    ['places.kind', places.kind],
+    ['places.x', places.x],
+    ['places.y', places.y],
+    ['places.size', places.size],
   ];
 }
 
@@ -235,6 +278,7 @@ export function hashWorldStatic(world: WorldStaticData): string {
   w.f64(raster.cellKm);
   w.u32(world.provinces.count);
   w.u32(world.seaZones.count);
+  for (const name of [...world.provinces.name, ...world.places.name]) w.str(name);
   for (const [name, array] of worldArrays(world)) {
     w.str(name);
     w.u32(array.length);
@@ -280,7 +324,9 @@ export function validateWorldStatic(world: WorldStaticData): void {
               ? n + 2
               : part === 'seaZones'
                 ? s.count + 1
-                : array.length;
+                : part === 'places'
+                  ? world.places.count + 1
+                  : array.length;
     if (array.length !== want) fail(`${name}: largo ${array.length} (esperado ${want})`);
   }
   for (const id of r.province) if (id > n) fail(`raster.province: id ${id} > ${n}`);
@@ -294,6 +340,14 @@ export function validateWorldStatic(world: WorldStaticData): void {
     if (!((d.quantity[k] ?? 0) > 0)) fail(`yacimiento ${k}: sin mineral`);
   }
   if (d.start[n + 1] !== d.count + 1) fail('yacimientos: el índice por provincia no cierra');
+  if (p.name.length !== n + 1) fail(`provincias: ${p.name.length} nombres`);
+  if (world.places.name.length !== world.places.count + 1) fail('lugares: faltan nombres');
+  for (const id of [...p.river, ...s.sea])
+    if (id > world.places.count) fail(`lugar ${id} > ${world.places.count}`);
+  for (let k = 1; k <= n; k++) {
+    if (r.province[(p.seatY[k] ?? 0) * r.width + (p.seatX[k] ?? 0)] !== k)
+      fail(`provincia ${k}: su asiento está afuera`);
+  }
   if (g.offsets.length !== n + 2) fail(`grafo: offsets de largo ${g.offsets.length}`);
   const edges = g.offsets[n + 1] ?? 0;
   for (const [name, array] of [

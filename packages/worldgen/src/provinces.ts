@@ -1,24 +1,28 @@
-// Provincias v1 (P1.1): semillas ponderadas por habitabilidad y crecimiento por costo mínimo con
-// recargo en crestas, alturas y ríos grandes → fronteras naturales. Después, los datos estáticos
-// de cada provincia (`ProvinceStatic`).
+// Provincias v2 (P3.10): más chicas donde la tierra admite más gente, con fronteras que tienden a
+// crestas y ríos grandes, y las islas chicas agrupadas. Después, los datos estáticos de cada
+// provincia (`ProvinceStatic`).
 import { Biomes, Soils } from '@ws/content';
-import { math, rng } from '@ws/core';
+import { math } from '@ws/core';
 import { slopeAt } from './biomes';
 import { HYDROLOGY, PROVINCES, REFERENCE_WIDTH } from './config';
+import { gaussianBlur, resample } from './field';
 import { Water } from './hydrology';
-import { D8_LENGTH, type Grid, latitudeOf, wrapDx } from './raster';
+import { groupIslands } from './islands';
+import { D8_LENGTH, type Grid, latitudeOf, neighbor, NO_DIR, wrapDx } from './raster';
 import { assignRegions, mergeSmallRegions, placeSeeds } from './regions';
 import type { ProvinceStatic } from './world-static';
 
-/** Sub-streams de `worldgenProvinces` (no reasignar). */
-export const SUB_PROVINCE_SEEDS = 1;
-export const SUB_SEA_SEEDS = 2;
+/** Sub-stream de `worldgenProvinces` (no reasignar; 2 y 5 = zonas marítimas, 3 y 4 = lugares). */
+const SUB_PROVINCE_SEEDS = 1;
 
 export interface ProvinceInputs {
   readonly elevation: Float32Array;
   readonly water: Uint8Array;
   readonly biome: Uint8Array;
   readonly flow: Float32Array;
+  readonly flowDir: Uint8Array;
+  /** Celda de tierra más cercana (`nearestShore`). */
+  readonly shore: Int32Array;
   /** 1 = río navegable. */
   readonly navigable: Uint8Array;
   readonly habitability: Float32Array;
@@ -34,6 +38,35 @@ export interface ProvinceInputs {
   readonly precipitation: Float32Array;
 }
 
+/** Superficie de una provincia según cuánta gente admite, relativa a la más poblada (ratio ≥ 1). */
+export function sizeFactor(habitability: number): number {
+  const density = math.clamp01(habitability / PROVINCES.crowdedHabitability);
+  return 1 / math.lerp(PROVINCES.emptyDensity, 1, density);
+}
+
+/** Media de `field` en la tierra alrededor de cada celda (desvío en celdas), a media resolución. */
+function landMean(g: Grid, field: Float32Array, land: Uint8Array, sigma: number) {
+  const half = { width: g.width >> 1, height: g.height >> 1 };
+  const reduce = (value: (i: number) => number) => {
+    const full = new Float32Array(field.length);
+    for (let i = 0; i < full.length; i++) if (land[i]) full[i] = value(i);
+    const small = resample(g, full, half);
+    gaussianBlur(half, small, sigma / 2);
+    return resample(half, small, g);
+  };
+  const sum = reduce((i) => field[i] ?? 0);
+  const weight = reduce(() => 1);
+  for (let i = 0; i < sum.length; i++) sum[i] = land[i] ? (sum[i] ?? 0) / (weight[i] ?? 1) : 0;
+  return sum;
+}
+
+/** ¿El agua de la celda `a` va a la `b`, o al revés? Así se ve un río entre dos celdas en diagonal. */
+function linked(g: Grid, flowDir: Uint8Array, a: number, b: number): boolean {
+  const da = flowDir[a] ?? NO_DIR;
+  const db = flowDir[b] ?? NO_DIR;
+  return (da !== NO_DIR && neighbor(g, a, da) === b) || (db !== NO_DIR && neighbor(g, b, db) === a);
+}
+
 /** Provincia de cada celda (0 = agua) y cantidad de provincias. */
 export function assignProvinces(
   seed: number,
@@ -43,6 +76,7 @@ export function assignProvinces(
   input: ProvinceInputs,
 ): { readonly province: Uint16Array; readonly count: number } {
   const n = g.width * g.height;
+  const { elevation, flow, flowDir, biome, habitability } = input;
   const passable = new Uint8Array(n);
   let landCells = 0;
   for (let i = 0; i < n; i++) {
@@ -51,34 +85,58 @@ export function assignProvinces(
       landCells++;
     }
   }
+  // Una cresta es lo que sobresale de sus alrededores: pasarla cuesta como un rodeo, y ahí no se
+  // siembra (una semilla en la cima bajaría por las dos laderas). Tampoco sobre un río grande: suma
+  // unos 3 puntos a lo que las fronteras lo siguen.
+  const level = landMean(g, elevation, passable, PROVINCES.ridgeWidthKm / cellKm);
+  const ridgeKm = new Float32Array(n);
+  const terrain = new Float32Array(n);
+  const quality = new Float32Array(n);
+  const bigRiver = new Uint8Array(n);
   const candidates = new Int32Array(landCells);
   let at = 0;
-  for (let i = 0; i < n; i++) if (passable[i]) candidates[at++] = i;
+  for (let i = 0; i < n; i++) {
+    if (!passable[i]) continue;
+    candidates[at++] = i;
+    const above = Math.max(0, (elevation[i] ?? 0) - (level[i] ?? 0));
+    ridgeKm[i] = above * PROVINCES.ridgeKmPerM;
+    terrain[i] = (Biomes.rows[biome[i] ?? 0]?.moveCost ?? 1) * (cellKm / 2);
+    bigRiver[i] = (flow[i] ?? 0) >= HYDROLOGY.borderRiverFlow ? 1 : 0;
+    quality[i] = above < PROVINCES.ridgeSeedMaxM && !bigRiver[i] ? (habitability[i] ?? 0) : 0;
+  }
+  const settled = landMean(g, habitability, passable, PROVINCES.surroundingsKm / cellKm);
   const seeds = placeSeeds(g, {
     target,
     candidates,
-    weight: input.habitability,
-    stream: rng.createRng(seed).stream(rng.Streams.worldgenProvinces).sub(SUB_PROVINCE_SEEDS),
+    size: (c) => sizeFactor(settled[c] ?? 0),
+    quality,
+    seed,
+    sub: SUB_PROVINCE_SEEDS,
   });
 
-  const { elevation, flow, biome } = input;
-  const moveCost = (i: number) => Biomes.rows[biome[i] ?? 0]?.moveCost ?? 1;
   const cost = (from: number, to: number, k: number) => {
-    const climb = Math.abs((elevation[to] ?? 0) - (elevation[from] ?? 0)) / PROVINCES.climbScaleM;
-    const high =
-      Math.max(0, (elevation[to] ?? 0) - PROVINCES.highlandFromM) / PROVINCES.highlandScaleM;
-    const river =
-      (flow[to] ?? 0) >= HYDROLOGY.borderRiverFlow && (flow[from] ?? 0) < HYDROLOGY.borderRiverFlow
-        ? PROVINCES.riverCrossing
-        : 1;
-    const terrain = (moveCost(from) + moveCost(to)) / 2;
-    return (D8_LENGTH[k] ?? 1) * cellKm * terrain * (1 + climb + high) * river;
+    let km =
+      (D8_LENGTH[k] ?? 1) * ((terrain[from] ?? 0) + (terrain[to] ?? 0)) +
+      Math.max(0, (ridgeKm[to] ?? 0) - (ridgeKm[from] ?? 0));
+    if (bigRiver[to]) {
+      if (!bigRiver[from]) km += PROVINCES.riverKm;
+    } else if (k % 2 === 1 && !bigRiver[from]) {
+      // Paso en diagonal: el río puede pasar entre las otras dos celdas del cuadrado.
+      const p = neighbor(g, from, (k + 7) % 8);
+      const q = neighbor(g, from, (k + 1) % 8);
+      if (bigRiver[p] && bigRiver[q] && linked(g, flowDir, p, q)) km += PROVINCES.riverKm;
+    }
+    return km;
   };
   const province = new Uint16Array(n);
-  const grown = assignRegions(g, seeds, province, passable, cost, input.habitability);
+  const grown = assignRegions(g, seeds, province, passable, cost, habitability);
   const minCells = Math.ceil(PROVINCES.minProvinceAreaKm2 / (cellKm * cellKm));
-  const count = mergeSmallRegions(g, province, grown, minCells);
-  return { province, count };
+  const merged = mergeSmallRegions(g, province, grown, minCells);
+  const minIslandKm2 = ((landCells * cellKm * cellKm) / target) * PROVINCES.minIslandShare;
+  return {
+    province,
+    count: groupIslands(g, cellKm, province, input.shore, merged, minIslandKm2),
+  };
 }
 
 /** Peso de una celda sin cultivo en la fertilidad de su provincia (fraction): evita dividir por 0. */
@@ -100,7 +158,7 @@ export function provinceStatics(
   province: Uint16Array,
   count: number,
   input: ProvinceInputs,
-): Omit<ProvinceStatic, 'wildSpecies'> & { readonly moveCost: Float32Array } {
+): Omit<ProvinceStatic, 'wildSpecies' | 'name' | 'river'> & { readonly moveCost: Float32Array } {
   const { width, height } = g;
   const n = width * height;
   const cells = new Uint32Array(count + 1);
@@ -194,6 +252,8 @@ export function provinceStatics(
     navigableRiver,
     centroidX: new Float32Array(count + 1),
     centroidY: new Float32Array(count + 1),
+    seatX: new Float32Array(count + 1),
+    seatY: new Float32Array(count + 1),
     centroidLat: new Float32Array(count + 1),
     centroidLon: new Float32Array(count + 1),
     moveCost: new Float32Array(count + 1),
@@ -221,6 +281,25 @@ export function provinceStatics(
     out.centroidY[p] = cy;
     out.centroidLat[p] = latitudeOf(height, cy);
     out.centroidLon[p] = ((cx + 0.5) / width) * 360 - 180;
+  }
+  // El asiento: buena tierra y cerca del centro, en radios de la provincia.
+  const bestSeat = new Float64Array(count + 1).fill(-Infinity);
+  for (let i = 0; i < n; i++) {
+    const p = province[i] ?? 0;
+    if (p === 0) continue;
+    const x = i % width;
+    const y = (i - x) / width;
+    const dx = wrapDx(width, out.centroidX[p] ?? 0, x);
+    const dy = y - (out.centroidY[p] ?? 0);
+    const radius = Math.sqrt((cells[p] ?? 1) / Math.PI);
+    const score =
+      (input.habitability[i] ?? 0) -
+      (PROVINCES.seatCentrality * Math.sqrt(dx * dx + dy * dy)) / radius;
+    if (score > (bestSeat[p] ?? 0)) {
+      bestSeat[p] = score;
+      out.seatX[p] = x;
+      out.seatY[p] = y;
+    }
   }
   return out;
 }

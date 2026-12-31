@@ -15,10 +15,12 @@ const world = createGridWorld({ seed: 5, width: 16, height: 8 });
 function rig(fastForward = false) {
   const tasks: (() => void)[] = [];
   let clock = 0;
+  const requests: SimRequest[] = [];
   const fake: SimWorkerLike = {
     onmessage: null,
     onerror: null,
     postMessage: (message: SimRequest) => {
+      requests.push(message);
       engine.handle(structuredClone(message));
     },
     terminate: () => undefined,
@@ -60,6 +62,7 @@ function rig(fastForward = false) {
   return {
     session,
     engine,
+    requests,
     frames,
     statuses,
     /** Corre tandas del Worker (todas las pendientes, o `max`). */
@@ -85,6 +88,17 @@ describe('sesión en vivo', () => {
     expect(r.frames.at(-1)).toBe(6);
     expect(r.statuses.at(-1)?.year).toBe(-11995);
     expect(r.statuses.at(-1)?.head).toBe(500);
+  });
+
+  it('la simulación recibe el mundo sin ráster, y los nombres de provincia vienen con el mundo', () => {
+    const r = rig();
+    const init = r.requests.find((m) => m.type === 'init');
+    expect(init?.world).toMatchObject({
+      hash: world.hash,
+      provinces: { count: world.provinces.count },
+    });
+    expect(init?.world).not.toHaveProperty('raster');
+    expect(r.session.registry.provinceNames[3]).toBe('P3');
   });
 
   it('"máx." sigue a la cabeza; rebobinar muestra el pasado exacto del espejo', async () => {

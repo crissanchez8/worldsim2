@@ -21,9 +21,9 @@ export const WorldSizes = defineTable(
   }),
   [
     // Para tests y desarrollo: 4 veces menos celdas (de ~39 km), provincias más grandes.
-    { key: 'small', width: 1024, height: 512, provinceTarget: 400, seaZoneTarget: 80 },
+    { key: 'small', width: 1024, height: 512, provinceTarget: 400, seaZoneTarget: 110 },
     // Por defecto (D21; spike A: 2048×1024 a 60 fps). Celdas de ~19,6 km.
-    { key: 'medium', width: 2048, height: 1024, provinceTarget: 1500, seaZoneTarget: 250 },
+    { key: 'medium', width: 2048, height: 1024, provinceTarget: 1500, seaZoneTarget: 400 },
   ],
 );
 

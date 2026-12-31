@@ -488,6 +488,24 @@
 - **Cómo detectarlo antes:** el mismo test aparece en todas las roturas, también en las que no lo tocan.
 - **Promovido a CLAUDE.md:** no (L-017 ya está).
 
+### L-044 · Una regla geográfica se prueba también en el caso donde la respuesta es obvia
+- **Fecha / fase:** 2026-12-31 · P3
+- **Origen:** observación propia (P3.10, fronteras por ríos)
+- **Contexto:** en mundos reales los ríos grandes eran frontera en el 35 % de su curso, contra 15 % de base. Parecía suficiente.
+- **Qué pasó:** en una llanura dibujada a mano con un solo río, la frontera lo seguía apenas en el 42 %: el costo de cruzarlo era menor que medio radio de provincia. Con 400 km en vez de 150, pasó a ≈ 60 % en los mundos reales, sin empeorar los tamaños.
+- **Regla:** cada regla del worldgen lleva un caso dibujado a mano donde cualquiera sabe qué tiene que salir, además de la medida en mundos reales.
+- **Cómo detectarlo antes:** la medida se compara solo contra la base y nunca contra lo que se espera.
+- **Promovido a CLAUDE.md:** no.
+
+### L-045 · Antes de concluir que algo tarda, mirar qué más está corriendo
+- **Fecha / fase:** 2026-12-31 · P3
+- **Origen:** observación propia (tiempos de P3.10)
+- **Contexto:** el mismo mundo mediano tardaba entre 10,8 y 37 s en la misma corrida de `ws geo`.
+- **Qué pasó:** había procesos ajenos usando el procesador. Un bench salió fuera de presupuesto (12,2 s) por eso y casi lleva a optimizar lo que no hacía falta.
+- **Regla:** mirar `uptime` antes de medir; los tiempos de `ws geo` son orientativos y el que decide es `ws bench`, solo y con la máquina libre.
+- **Cómo detectarlo antes:** todas las etapas suben a la vez, también las que no cambiaron.
+- **Promovido a CLAUDE.md:** no (complementa L-034).
+
 ---
 
 ## Herencia del proyecto anterior (`human-history-simulator`)

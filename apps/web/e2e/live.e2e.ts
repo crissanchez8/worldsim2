@@ -180,7 +180,16 @@ test('UI v1: crear → vivo → inspector → resumen → ficha; es/en sin regen
   // La ficha de una provincia muestra su tierra (D82).
   await page.locator('a[href*="/resumen/province/"]').first().click();
   await page.waitForURL(/\/mundo\/resumen\/province\//);
-  for (const label of ['Paisaje', 'Suelo', 'Materiales', 'Yacimientos', 'Especies silvestres'])
+  // Con nombre propio (D80), no "provincia 128".
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^\p{Lu}\p{L}+$/u);
+  for (const label of [
+    'Paisaje',
+    'Río principal',
+    'Suelo',
+    'Materiales',
+    'Yacimientos',
+    'Especies silvestres',
+  ])
     await expect(page.getByRole('term').filter({ hasText: label })).toBeVisible();
   await expect(page.getByText(/fertilidad .+ cultivable/)).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);

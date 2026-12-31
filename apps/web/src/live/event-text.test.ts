@@ -53,6 +53,11 @@ describe('texto de los eventos', () => {
       },
     );
     expect(eventText(es.t, registry, land)).toBe('la provincia 5 pasa de tierra libre a Ashkur');
+    const named = new Registry(['', '', '', '', '', 'Vetna']);
+    named.polities.set(1, registry.polities.get(1) ?? expect.fail('falta el estado 1'));
+    expect(eventText(es.t, named, land)).toBe('Vetna pasa de tierra libre a Ashkur');
+    expect(entityName(es.t, named, { kind: 'province', id: 5 })).toBe('Vetna');
+    expect(entityName(es.t, named, { kind: 'province', id: 9 })).toBe('provincia 9');
     const grew = ev('settlement.grew', [{ kind: 'settlement', id: 7 }], { from: 0, to: 2 });
     expect(eventText(es.t, registry, grew)).toBe('Oru crece: ahora es ciudad');
     const died = (age: number) => ev('person.died', [{ kind: 'person', id: 9 }], { age });

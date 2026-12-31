@@ -10,7 +10,7 @@
 import { Eras } from '@ws/content';
 import { type events, time } from '@ws/core';
 import { Sim, type SimOptions, summarize, type TickResult } from '@ws/sim';
-import type { WorldStatic } from '@ws/worldgen';
+import type { SimWorld } from '@ws/worldgen';
 import { deflateSync, inflateSync } from 'fflate';
 import {
   applyDelta,
@@ -116,14 +116,14 @@ export interface PolityAt {
 }
 
 export class History {
-  readonly world: WorldStatic;
+  readonly world: SimWorld;
   readonly data: HistoryData;
   private last: VisualFrame;
   /** Años y muestras de la serie ya enviados con `drain`. */
   private drainedYears: number;
   private drainedSeries: number;
 
-  private constructor(world: WorldStatic, data: HistoryData, last: VisualFrame) {
+  private constructor(world: SimWorld, data: HistoryData, last: VisualFrame) {
     this.world = world;
     this.data = data;
     this.last = last;
@@ -152,7 +152,7 @@ export class History {
   }
 
   /** Historia ya grabada (por ejemplo, la de un `.wsim`), sobre su mundo regenerado. */
-  static fromData(world: WorldStatic, data: HistoryData): History {
+  static fromData(world: SimWorld, data: HistoryData): History {
     const k = data.deltas.length;
     const base = Math.floor(k / data.keyframeEvery);
     const frame = cloneFrame(

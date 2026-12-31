@@ -1,7 +1,7 @@
 // Vistas derivadas (docs/model.md §13, M3): funciones puras del estado y del mundo estático. No
 // van al snapshot; se recalculan al final de cada tick y al cargar. Índices densos (CSR), sin
 // `Map` en el camino caliente (spike B: −35% del costo del año).
-import type { WorldStatic } from '@ws/worldgen';
+import type { SimWorld } from '@ws/worldgen';
 import type { SimState } from './state';
 
 export interface Derived {
@@ -35,7 +35,7 @@ function toStarts(counts: Uint32Array): void {
   }
 }
 
-export function computeDerived(state: SimState, world: WorldStatic): Derived {
+export function computeDerived(state: SimState, world: SimWorld): Derived {
   const { pop, province, polity } = state;
   const n = world.provinces.count;
   const area = world.provinces.area;

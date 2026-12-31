@@ -14,7 +14,7 @@ describe('mundo de grilla (fixture de P1.0)', () => {
     const c = createGridWorld({ seed: 2, width: 12, height: 6 });
     expect(a.hash).toBe(b.hash);
     expect(a.hash).not.toBe(c.hash);
-    expect(a.hash).toBe('60a4fbb6aec1dc53');
+    expect(a.hash).toBe('612b832e89c4f012');
   });
 
   it('wrap E-O: la primera y la última columna son vecinas', () => {

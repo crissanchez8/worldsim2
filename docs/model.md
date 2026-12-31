@@ -190,7 +190,8 @@ la acuñación, los precios son de trueque expresados en la misma unidad de cuen
 | arableFraction | f32 | fraction | |
 | ruggedness | f32 | score | [0, 1] |
 | meanElevation | f32 | m | |
-| centroidLat, centroidLon | f32 | degrees | |
+| centroidLat, centroidLon | f32 | degrees | puede caer en el agua: hay provincias de varias islas |
+| seatX, seatY | f32 | — | en celdas del ráster. P3.10: asiento, la celda de tierra habitable cerca del centro; ahí se dibujan ciudades y batallas y va la cámara |
 | coastal | bool | flag | |
 | maxRiverFlow | f32 | m3_per_s | |
 | navigableRiver | bool | flag | |
@@ -205,7 +206,13 @@ la acuñación, los precios son de trueque expresados en la misma unidad de cuen
 | floodYear | i32 | year | año en que el mar la cubre (deglaciación); 0 = nunca |
 | wildSpecies | u32 | bits | un bit por fila de `WildSpecies` (C), en el orden de la tabla: hasta 32 |
 | deposits | refs<Deposit> | id | rango en `WorldStatic.deposits.start` (CSR) |
-| placeholderName | str | text | P3; P4 lo reemplaza con idiomas |
+| name | str | text | P3.10, provisorio (D80): propio, único y de hasta 10 letras, inventado en el idioma de su región; P4 lo reemplaza |
+| river | u16 | ref<Place> | P3.10: su río principal con nombre; 0 = ninguno |
+
+**Cómo se reparten (P3.10, D91).** Semillas sin huecos, hasta 4 veces más densas donde la tierra
+admite más gente. Crecen por costo: pasar una cresta o un río grande cuesta como un rodeo largo, así
+que las fronteras tienden a quedar ahí. Las islas de menos de un décimo de la provincia media se
+suman a la costa que tengan a ≤ 100 km o forman archipiélagos (≤ 400 km entre sí).
 
 ### 4.4 Grafo de movimiento (W, formato CSR)
 
@@ -220,7 +227,8 @@ la acuñación, los precios son de trueque expresados en la misma unidad de cuen
 
 | Entidad | Almacén | Campos (tipo · unidad) | Fase |
 |---|---|---|---|
-| `SeaZone` | W | kind (costera/oceánica · enum), strait (flag), area (km2), currentStrength (score [0, 1]) | P1/P3 |
+| `SeaZone` | W | coastal (flag: a menos de 200 km de tierra; si no, océano abierto), strait (flag: la cruza un estrecho entre provincias), area (km2), sea (ref<Place>: su océano o mar). ⏳ currentStrength (score [0, 1]) llega con la navegación (D92) | P1/P3 |
+| `Place` | W | name (texto), kind (océano, mar, cordillera, río · enum), x, y (celda más interior: ahí va el rótulo), size (km2; en ríos, km de largo) | P3.10 |
 | `Deposit` | W | province (ref), cell (id), resource (enum<Resource>), quantity (tons), accessibility (score [0, 1]; la tecnología requerida está en contenido). Solo los siete recursos que se agotan: cobre, estaño, hierro, oro, plata, carbón y sal; piedra, arcilla y madera son fracciones de la provincia (D88) | P3 |
 | `WildSpecies` | C | kind (cereal, tubérculo, legumbre, animal grande, ave…), climate envelope (celsius, mm_per_year), domesticationDifficulty (score [0, 1]), yield (tons_per_year por km2), uses (alimento, tracción, fibra, montura) | P3 |
 

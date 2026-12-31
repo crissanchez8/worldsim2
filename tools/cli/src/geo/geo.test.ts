@@ -118,6 +118,30 @@ describe('ws geo · métricas', () => {
   });
 });
 
+describe('ws geo · provincias', () => {
+  it('mide cuánto coinciden los ríos grandes con las fronteras', () => {
+    const { w, t } = base();
+    const { width, province, flow } = w.raster;
+    const middle = width / 2;
+    const at = (river: number) =>
+      measureWorld(
+        {
+          ...w,
+          raster: {
+            ...w.raster,
+            // Dos provincias, oeste y este; el río baja por la columna `river`.
+            province: province.map((p, i) => (p === 0 ? 0 : i % width < middle ? 1 : 2)),
+            flow: flow.map((_, i) => (i % width === river ? 1e4 : 0)),
+          },
+        },
+        t,
+      );
+    expect(at(middle).riverBorder).toBe(1);
+    expect(at(middle / 2).riverBorder).toBe(0);
+    expect(at(middle).anyBorder).toBeLessThan(1);
+  });
+});
+
 describe('ws geo · criterios y reporte', () => {
   it('la suite pide el 90 % de los mundos en verde y nombra lo que falla', () => {
     const { w, t } = base();

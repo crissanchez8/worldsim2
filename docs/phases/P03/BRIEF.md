@@ -104,10 +104,11 @@ En orden de trabajo. Lo marcado **Δ** cambia o agrega algo respecto del plan.
   grandes mamíferos
 
 **P3.10 Provincias v2**
-- [ ] Densidad por habitabilidad; fronteras por crestas y ríos; topes de tamaño
-- [ ] Mares costeros y oceánicos, estrechos, estadísticas estáticas
-- [ ] Nombres provisorios (🔶 D03-f), con los textos `live.entity.province` y su fallback
-- [ ] **Δ** El Worker de simulación recibe el mundo sin ráster
+- [x] Densidad por habitabilidad; fronteras por crestas y ríos; topes de tamaño (D91)
+- [x] Mares costeros y oceánicos, estrechos, estadísticas estáticas (D92; las corrientes por zona, con
+  la navegación)
+- [x] Nombres provisorios (🔶 D03-f), con los textos `live.entity.province` y su fallback (D93)
+- [x] **Δ** El Worker de simulación recibe el mundo sin ráster (80 MB → 0,3 MB)
 - [ ] `ws health --seeds 30`: 0 choques de color
 
 **P3.9 Deglaciación** (🔶 D03-a). Va después de P3.10, porque define qué provincias se inundan

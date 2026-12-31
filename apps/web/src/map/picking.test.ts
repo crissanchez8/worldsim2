@@ -7,18 +7,20 @@ function stripes(width: number, height: number) {
   const province = new Uint16Array(n);
   const water = new Uint8Array(n);
   const biome = new Uint8Array(n);
+  const seaZone = new Uint16Array(n);
   for (let i = 0; i < n; i++) {
     const x = i % width;
     const y = Math.floor(i / width);
     if (y === 0) {
       water[i] = 1;
       biome[i] = 255;
+      seaZone[i] = 3;
     } else {
       province[i] = x + 1;
       biome[i] = x % 9;
     }
   }
-  return { width, height, province, water, biome };
+  return { width, height, province, water, biome, seaZone };
 }
 
 describe('pickCell (provincia por coordenada de mundo, con wrap)', () => {
@@ -39,7 +41,7 @@ describe('pickCell (provincia por coordenada de mundo, con wrap)', () => {
   });
 
   it('agua = provincia 0; fuera de los polos no hay celda', () => {
-    expect(pickCell(r, 10, 0)).toMatchObject({ province: 0, water: 1, biome: 255 });
+    expect(pickCell(r, 10, 0)).toMatchObject({ province: 0, water: 1, biome: 255, seaZone: 3 });
     expect(pickCell(r, 10, -1)).toBeNull();
     expect(pickCell(r, 10, 8)).toBeNull();
   });

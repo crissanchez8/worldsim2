@@ -4,7 +4,7 @@
 // idioma (fonología propia). P4 vuelve dinámicas las culturas.
 import { Strata } from '@ws/content';
 import { rng } from '@ws/core';
-import { MinHeap, type WorldStatic } from '@ws/worldgen';
+import { MinHeap, type SimWorld } from '@ws/worldgen';
 import { CULTURES, INITIAL_STATE, LEDGER } from './config';
 import { assignName } from './names';
 import type { SimState } from './state';
@@ -31,7 +31,7 @@ const INIT_OWNER = 'init';
  * crecimiento por costo mínimo en el grafo; cada componente sin foco (islas) recibe el suyo.
  * Devuelve la cultura (1..k, en orden de creación) por provincia y el foco de cada cultura.
  */
-export function cultureHearths(world: WorldStatic): { culture: Uint32Array; hearths: number[] } {
+export function cultureHearths(world: SimWorld): { culture: Uint32Array; hearths: number[] } {
   const { count, habitability } = world.provinces;
   const { offsets, neighbors, baseCost } = world.graph;
   const target = Math.max(CULTURES.minCultures, Math.round(count / CULTURES.provincesPerCulture));
@@ -91,7 +91,7 @@ export function cultureHearths(world: WorldStatic): { culture: Uint32Array; hear
   return { culture, hearths };
 }
 
-export function initialize(state: SimState, world: WorldStatic, params: SimParams): void {
+export function initialize(state: SimState, world: SimWorld, params: SimParams): void {
   const [hashA, hashB] = splitHash(world.hash);
   const year = params.startYear;
   state.world.set('year', year);

@@ -1,12 +1,12 @@
 // Mapas de `ws geo` para mirar un mundo sin abrir la app: relieve con sombra y ríos, biomas,
-// lluvia, fertilidad y placas. Usan los tokens cartográficos del Design System.
+// lluvia, fertilidad, placas y provincias. Usan los tokens cartográficos del Design System.
 import { Biomes } from '@ws/content';
 import { BIOME_COLOR, MAP, RAMP } from '@ws/ui/tokens';
 import { isLake, type TectonicFields, Water, type WorldStatic } from '@ws/worldgen';
 
 type Rgb = readonly [number, number, number];
 
-export const MAP_KINDS = ['relief', 'biome', 'rain', 'fertility', 'plates'] as const;
+export const MAP_KINDS = ['relief', 'biome', 'rain', 'fertility', 'plates', 'provinces'] as const;
 export type MapKind = (typeof MAP_KINDS)[number];
 
 const hex = (c: string): Rgb => [
@@ -35,6 +35,11 @@ const BIOME = Biomes.rows.map((b) => {
 });
 const QUANTITY = RAMP.quantity.map(hex);
 const PLATE = RAMP.diverging.map(hex);
+const BORDER = hex(MAP.provinceBorder.color);
+const SEA_BORDER = hex(MAP.graticule.color);
+/** Intensidad de las líneas de provincias y de zonas marítimas (fraction). */
+const BORDER_INK = 0.7;
+const SEA_BORDER_INK = 0.35;
 /** Lluvia que satura la rampa (mm_per_year). */
 const RAIN_MAX_MM = 2800;
 /** Profundidad que satura el agua (m). */
@@ -58,6 +63,7 @@ function tint(h: number): Rgb {
 /** Imagen RGB del mundo, un píxel por celda. */
 export function drawMap(w: WorldStatic, t: TectonicFields, kind: MapKind): Uint8Array {
   const { width, height, elevation, water, flow, biome, precipitation, fertility } = w.raster;
+  const { province, seaZone } = w.raster;
   const out = new Uint8Array(width * height * 3);
   const shadeM = (SHADE_M * 2048) / width;
   for (let y = 0; y < height; y++) {
@@ -89,6 +95,14 @@ export function drawMap(w: WorldStatic, t: TectonicFields, kind: MapKind): Uint8
         const s = Math.max(-1, Math.min(1, (Math.max(0, nw) - Math.max(0, se)) / shadeM));
         c = s > 0 ? mix(c, SHADOW, s * 0.75) : mix(c, [255, 255, 255], -s * 0.45);
         if ((flow[i] ?? 0) >= RIVER_FLOW) c = WATER.river;
+      }
+      if (kind === 'provinces') {
+        const area = water[i] === Water.land ? province : seaZone;
+        const own = area[i] ?? 0;
+        const right = area[y * width + ((x + 1) % width)] ?? 0;
+        const below = y + 1 < height ? (area[i + width] ?? 0) : 0;
+        if ((right !== 0 && right !== own) || (below !== 0 && below !== own))
+          c = area === province ? mix(c, BORDER, BORDER_INK) : mix(c, SEA_BORDER, SEA_BORDER_INK);
       }
       out.set(c.map(Math.round), i * 3);
     }

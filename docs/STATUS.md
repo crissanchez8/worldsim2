@@ -5,10 +5,10 @@
 
 | | |
 |---|---|
-| **Última actualización** | 2026-12-30 |
+| **Última actualización** | 2026-12-31 |
 | **Fase actual** | P3 — El planeta físico |
 | **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82; checkpoints 1 y 2 aprobados, D84 y D87) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
-| **Próximo paso** | P3.10 provincias v2 (densidad por habitabilidad, fronteras por crestas y ríos, mares y estrechos, nombres provisorios). Después P3.9 deglaciación, P3.11 parámetros y presets, y frenar en el 🎨 checkpoint 3 (maquetas) |
+| **Próximo paso** | P3.9 deglaciación (sistema `environment` v1: nivel del mar, provincias que se inundan y mudanzas, D75). Después P3.11 parámetros y presets, y frenar en el 🎨 checkpoint 3 (maquetas) |
 | **Bloqueos** | Ninguno |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0, P1 y P2 mergeadas (PR #1, #2 y #3) · rama `phase/p03-planeta` (local) · producción en https://worldsim2.pages.dev |
 
@@ -34,6 +34,20 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2026-12-31 (sesión P3-1, P3.10 hecha):**
+  - **provincias nuevas (motor 0.6.0, D91):** más chicas donde la tierra admite más gente, con fronteras que tienden a ríos grandes y crestas. Las islas chicas se suman a la costa cercana o forman archipiélagos;
+  - **mares (D92):** aguas costeras y océano abierto por separado, y estrechos de hasta 100 km. La corriente por zona queda para cuando haya navegación;
+  - **nombres provisorios (D93)** para provincias, mares, cordilleras y ríos. Se ven en la ficha, los eventos y el rótulo al pasar el mouse; las cordilleras, recién con los rótulos de P3.13;
+  - ciudades, batallas y cámara usan el **asiento** de la provincia, siempre en tierra;
+  - **el Worker de simulación ya no recibe el ráster:** 80 MB → 0,3 MB por mundo mediano;
+  - **30 mundos medianos:** 27 de 30 con todo en verde (antes 18; objetivo 27). Provincias: 30 de 30 en sus dos criterios (antes 26 y 20). Fallan pangea 5 (bioma por fila), pangea 11 (desierto) y pangea 14 (cordilleras). Está justo en el objetivo: cualquier cambio del planeta obliga a repetirlo;
+  - **30 historias:** 0 errores, 0 choques de color y todas con estados en el 1 d.C. (25 el mínimo);
+  - **población:** igual que en 0.5.0 (12 semillas, 1 d.C.: +4 % en la mediana, 0 % semilla a semilla). Sigue pendiente la recalibración de P3.14 (D83, D90): en 1500 y 1900 ninguna de las 30 llega a la banda del Apéndice A;
+  - **tiempo:** mundo mediano 11,3 s en Node (dos corridas; antes 9,7; tope 12). **Queda poco margen:** si P3.9 o P3.11 suman trabajo al worldgen, hay que optimizar antes. "Crear", 299 kB (tope 340);
+  - determinismo Node = Chromium en la corrida completa; E2E de la web 5 de 6 (la que falla abre Firefox, que no arranca acá: lo corre el CI). **Sin medir:** Chrome con GPU real en 0.6.0 y Firefox;
+  - los tests nuevos se probaron con 40 roturas a propósito: 37 se detectan; una no cambia el resultado y las otras dos solo cambian el hash fijo;
+  - al subir la rama sigue pendiente regenerar la línea base del bench del CI. LEARNINGS L-044 y L-045. Rama sin subir.
+
 - **2026-12-30 (sesión P3-1, checkpoint 2 aprobado; P3.6, P3.7 y P3.8 hechas):**
   - Cristian aprobó los dos límites de `ws geo` (D87);
   - **suelos (motor 0.5.0):** 14 clases por material, clima y edad, con fertilidad, laboreo y tierra cultivable; loess a sotavento de desiertos y hielo, limo en las llanuras de inundación;

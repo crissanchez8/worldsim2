@@ -23,6 +23,7 @@ export const es = {
       resources: 'recursos',
       seas: 'mares',
       graph: 'caminos',
+      places: 'nombres',
       species: 'especies',
       hash: 'verificación',
     },
@@ -33,11 +34,16 @@ export const es = {
       none: 'Sin relleno',
     },
     hover: {
-      province: 'Provincia {{id}}',
       area: '{{area}} km²',
       ocean: 'Océano',
       lake: 'Lago',
       saltLake: 'Lago salado',
+    },
+    place: {
+      ocean: 'Océano {{name}}',
+      sea: 'Mar {{name}}',
+      range: 'Montes {{name}}',
+      river: 'Río {{name}}',
     },
   },
   live: {
@@ -203,6 +209,7 @@ export const es = {
       knows: 'Conoce',
       nothing: 'nada todavía',
       landscape: 'Paisaje',
+      river: 'Río principal',
       climate: '{{celsius}}\u00a0°C de media, {{rain}}\u00a0mm de lluvia al año',
       soil: 'Suelo',
       farmland: 'fertilidad {{fertility}}, cultivable {{arable}}',

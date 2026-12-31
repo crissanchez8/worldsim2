@@ -45,7 +45,8 @@ export interface MapSessionCallbacks {
 export interface MapDebug {
   project(x: number, z: number): readonly [number, number] | null;
   /** Centroide de una provincia (celdas). */
-  centroid(province: number): readonly [number, number];
+  /** Asiento de una provincia (celdas). */
+  seat(province: number): readonly [number, number];
 }
 
 declare global {
@@ -156,7 +157,7 @@ export class MapSession {
     this.view = view;
     window.__mapDebug = {
       project: (x, z) => view.project(x, z),
-      centroid: (p) => [world.provinces.centroidX[p] ?? 0, world.provinces.centroidY[p] ?? 0],
+      seat: (p) => [world.provinces.seatX[p] ?? 0, world.provinces.seatY[p] ?? 0],
     };
     this.cleanups.push(() => {
       delete window.__mapDebug;
@@ -202,10 +203,7 @@ export class MapSession {
   focus(province: number): void {
     const world = this.world;
     if (!world || province === 0) return;
-    this.view?.focus(
-      world.provinces.centroidX[province] ?? 0,
-      world.provinces.centroidY[province] ?? 0,
-    );
+    this.view?.focus(world.provinces.seatX[province] ?? 0, world.provinces.seatY[province] ?? 0);
   }
 
   /**
@@ -227,15 +225,15 @@ export class MapSession {
       view.setProvinceColors(provinceColors('political', world.provinces, political));
     }
     if (!this.markers) return;
-    const { centroidX, centroidY } = world.provinces;
+    const { seatX, seatY } = world.provinces;
     const capitals = new Set(frame.capitals.values());
     const settlements: SettlementMarker[] = [];
     for (let p = 1; p < frame.level.length; p++) {
       const level = frame.level[p] ?? NO_LEVEL;
       if (level === NO_LEVEL) continue;
       settlements.push({
-        x: centroidX[p] ?? 0,
-        y: centroidY[p] ?? 0,
+        x: seatX[p] ?? 0,
+        y: seatY[p] ?? 0,
         level,
         capital: capitals.has(p),
       });
@@ -243,8 +241,8 @@ export class MapSession {
     view.setSettlements(settlements);
     view.setBattles(
       battles.map((b): BattleMarker => ({
-        x: centroidX[b.province] ?? 0,
-        y: centroidY[b.province] ?? 0,
+        x: seatX[b.province] ?? 0,
+        y: seatY[b.province] ?? 0,
         recency: b.recency,
       })),
     );

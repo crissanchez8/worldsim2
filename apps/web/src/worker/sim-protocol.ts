@@ -3,7 +3,7 @@
 // espejo de la historia y reproduce desde ahí. Un archivo `.wsim` entra por el mismo camino.
 import type { HistoryBatch, HistoryData } from '@ws/history';
 import type { StatExplanation } from '@ws/sim';
-import type { WorldStatic } from '@ws/worldgen';
+import type { SimWorld } from '@ws/worldgen';
 import type { RegistryDelta } from '../live/registry';
 
 export const ENTITY_KINDS = [
@@ -66,8 +66,8 @@ export type EntityDetail =
   | { readonly kind: 'culture' | 'war'; readonly id: number };
 
 export type SimRequest =
-  /** Arranca con el mundo (copiado) y, si viene, la historia guardada que continúa. */
-  | { readonly type: 'init'; readonly world: WorldStatic; readonly file?: Uint8Array }
+  /** Arranca con el mundo (copiado, sin ráster) y, si viene, la historia guardada que continúa. */
+  | { readonly type: 'init'; readonly world: SimWorld; readonly file?: Uint8Array }
   /** Simular hasta el estado k (años completados). */
   | { readonly type: 'target'; readonly k: number }
   /** Hash del estado completo exacto en k (keyframe + re-simulación). */

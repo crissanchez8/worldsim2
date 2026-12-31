@@ -68,6 +68,9 @@ export interface GeoMetrics {
   readonly maxDegree: number;
   /** Provincias sin ningún vecino (count). */
   readonly isolated: number;
+  /** Celdas de río grande que tocan otra provincia (fraction) y lo mismo para toda la tierra. */
+  readonly riverBorder: number;
+  readonly anyBorder: number;
   /** Fertilidad media de las provincias, pesada por su tierra cultivable (fraction). */
   readonly fertility: number;
   /** Provincias con hierro y con estaño (fraction), y minerales distintos en el mundo (count). */
@@ -134,6 +137,8 @@ function relief(w: WorldStatic, t: TectonicFields) {
 
 /** El desierto frío (interior o de altura) no cuenta para la banda subtropical. */
 const HOT_DESERT = Biomes.indexOf('hotDesert');
+/** Caudal de un río que hace frontera (m3_per_s; `HYDROLOGY.borderRiverFlow` del motor). */
+const BORDER_RIVER_FLOW = 300;
 
 function climate(w: WorldStatic) {
   const { width, height, water, biome, precipitation } = w.raster;
@@ -285,6 +290,37 @@ function provinces(w: WorldStatic) {
   };
 }
 
+/** Cuánto coinciden las fronteras con los ríos grandes, contra una celda de tierra cualquiera. */
+function borders(w: WorldStatic) {
+  const { width, height, province, flow } = w.raster;
+  let land = 0;
+  let onBorder = 0;
+  let river = 0;
+  let riverOnBorder = 0;
+  for (let i = 0; i < province.length; i++) {
+    const own = province[i] ?? 0;
+    if (own === 0) continue;
+    const x = i % width;
+    const y = (i - x) / width;
+    let touches = 0;
+    for (let k = 0; k < 8 && touches === 0; k++) {
+      const ny = y + (D8_DY[k] ?? 0);
+      if (ny < 0 || ny >= height) continue;
+      const other = province[ny * width + ((x + (D8_DX[k] ?? 0) + width) % width)] ?? 0;
+      if (other !== 0 && other !== own) touches = 1;
+    }
+    land++;
+    onBorder += touches;
+    if ((flow[i] ?? 0) < BORDER_RIVER_FLOW) continue;
+    river++;
+    riverOnBorder += touches;
+  }
+  return {
+    riverBorder: riverOnBorder / Math.max(1, river),
+    anyBorder: onBorder / Math.max(1, land),
+  };
+}
+
 /** Lo que ofrece la tierra: suelo, minerales y especies. */
 function riches(w: WorldStatic) {
   const { count, area, arableFraction, fertility, wildSpecies } = w.provinces;
@@ -348,6 +384,7 @@ export function measureWorld(w: WorldStatic, t: TectonicFields): GeoMetrics {
     ...rivers(w),
     ...lakes(w),
     ...provinces(w),
+    ...borders(w),
     ...riches(w),
   };
 }
