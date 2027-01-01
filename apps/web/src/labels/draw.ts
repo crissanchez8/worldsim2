@@ -86,13 +86,24 @@ export function glyphs(label: PlacedLabel, measure: Measure): Glyph[] {
   return out;
 }
 
+/** Un rótulo derecho y sin espaciado se escribe de una vez, no letra por letra. */
+function whole(label: PlacedLabel): Glyph[] | null {
+  const a = label.path[0];
+  const b = label.path.at(-1);
+  if (label.tracking !== 0 || !a || !b || label.path.some((p) => p.y !== a.y)) return null;
+  return [{ char: label.text, x: (a.x + b.x) / 2, y: a.y, angle: 0, width: b.x - a.x }];
+}
+
 /** Dibuja los rótulos; el canvas ya está escalado a px de la página. */
 export function drawLabels(
   ctx: CanvasRenderingContext2D,
   labels: readonly PlacedLabel[],
   measure: Measure,
 ): void {
-  const placed = labels.map((label) => ({ label, letters: glyphs(label, measure) }));
+  const placed = labels.map((label) => ({
+    label,
+    letters: whole(label) ?? glyphs(label, measure),
+  }));
   ctx.save();
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'center';
@@ -115,4 +126,58 @@ export function drawLabels(
     }
   }
   ctx.restore();
+}
+
+/**
+ * Un rótulo ya dibujado. Trazar las letras con su halo es lo caro: mientras la cámara se mueve se mueve
+ * esta imagen, y se vuelve a trazar cuando se queda quieta (L-052).
+ */
+export interface LabelImage {
+  readonly image: HTMLCanvasElement;
+  /** El rótulo como estaba al dibujarlo, y dónde quedó su esquina (px). */
+  readonly from: PlacedLabel;
+  readonly left: number;
+  readonly top: number;
+}
+
+/** Aire alrededor de las letras, para el halo y los trazos que se salen (cuerpos). */
+const IMAGE_PAD = 1;
+
+export function labelImage(label: PlacedLabel, measure: Measure, dpr: number): LabelImage | null {
+  const letters = whole(label) ?? glyphs(label, measure);
+  const pad = label.size * IMAGE_PAD;
+  const reach = (g: Glyph) => g.width / 2 + pad;
+  // La esquina cae justo en un píxel de la pantalla: quieto, el rótulo se ve igual de nítido.
+  const snap = (v: number) => Math.floor(v * dpr) / dpr;
+  const left = snap(Math.min(...letters.map((g) => g.x - reach(g))));
+  const top = snap(Math.min(...letters.map((g) => g.y - reach(g))));
+  const right = Math.max(...letters.map((g) => g.x + reach(g)));
+  const bottom = Math.max(...letters.map((g) => g.y + reach(g)));
+  const image = document.createElement('canvas');
+  image.width = Math.ceil((right - left) * dpr);
+  image.height = Math.ceil((bottom - top) * dpr);
+  const ctx = image.getContext('2d');
+  if (!ctx) return null;
+  ctx.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
+  drawLabels(ctx, [label], measure);
+  return { image, from: label, left, top };
+}
+
+/** Giro, escala y corrimiento que llevan la imagen a donde el rótulo está ahora. */
+export function imageMove(
+  from: PlacedLabel,
+  to: PlacedLabel,
+): { readonly a: number; readonly b: number; readonly x: number; readonly y: number } {
+  const ends = ({ path }: PlacedLabel) => {
+    const p = path[0] ?? ORIGIN;
+    const q = path.at(-1) ?? p;
+    return { p, dx: q.x - p.x, dy: q.y - p.y };
+  };
+  const f = ends(from);
+  const t = ends(to);
+  const square = f.dx * f.dx + f.dy * f.dy || 1;
+  // (a, b) es el cociente complejo entre los dos ejes: escala y giro a la vez.
+  const a = (t.dx * f.dx + t.dy * f.dy) / square;
+  const b = (t.dy * f.dx - t.dx * f.dy) / square;
+  return { a, b, x: t.p.x - (a * f.p.x - b * f.p.y), y: t.p.y - (b * f.p.x + a * f.p.y) };
 }

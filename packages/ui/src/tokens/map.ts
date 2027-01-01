@@ -17,6 +17,8 @@ export const MAP = {
   /** Sombra del relieve: violácea, como en Imhof. */
   reliefShadow: '#6c6f8c',
   coast: { color: '#4f7ea3', opacity: 0.65, px: 1 },
+  /** Mar más claro junto a la costa: cuánto en la orilla y hasta dónde llega (px). */
+  shelf: { color: '#ffffff', opacity: 0.22, px: 9 },
   graticule: { color: '#5e8fb8', opacity: 0.16, px: 0.8, degrees: 10 },
   political: {
     /** Opacidad del relleno de cerca (deja ver el relieve) y de lejos (atlas). */

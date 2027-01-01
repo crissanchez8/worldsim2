@@ -1,6 +1,13 @@
 import { D8_DX, D8_DY, generateWorld, NO_DIR, Water, worldParams } from '@ws/worldgen';
 import { describe, expect, it } from 'vitest';
-import { buildRiverGeometry, carriedFlow, flowT, smoothRiver, traceRivers } from './rivers';
+import {
+  buildRiverGeometry,
+  carriedFlow,
+  flowT,
+  RiverCourses,
+  smoothRiver,
+  traceRivers,
+} from './rivers';
 import { wrap } from './wrap';
 
 /** Los tests que generan un mundo real tardan segundos; con `pnpm check` en paralelo, más (ms). */
@@ -50,6 +57,39 @@ describe('carriedFlow', () => {
     expect(r.flow[1]).toBe(20);
     expect(traceRivers(r, 50).map((l) => l.x.length)).toEqual([2]);
     expect(traceRivers({ ...r, flow }, 50).map((l) => l.x.length)).toEqual([4]);
+  });
+});
+
+describe('RiverCourses', () => {
+  // Va al este por la fila 1 y cruza la costura: 5, 6, 7, 0, 1 y el mar en 2. Un afluente entra en 7.
+  const r = blank(8, 3);
+  [5, 6, 7, 0, 1].forEach((x, k) => {
+    set(r, x, 1, 100 + k * 10, E);
+  });
+  set(r, 2, 1, 0, NO_DIR, Water.ocean);
+  set(r, 7, 0, 60, S);
+  const world = {
+    raster: r,
+    places: { x: Float32Array.from([0, 0]), y: Float32Array.from([0, 1]) },
+  } as unknown as ConstructorParameters<typeof RiverCourses>[0];
+
+  it('sigue el brazo de más caudal río arriba y llega hasta el mar, con X continua', () => {
+    const course = new RiverCourses(world).of(1, 50, 90);
+    const xs = course.map(([x]) => x);
+    expect(xs[0]).toBe(5);
+    expect(xs.at(-1)).toBe(10);
+    xs.slice(1).forEach((x, i) => {
+      expect(x - (xs[i] ?? 0)).toBeGreaterThan(0);
+      expect(x - (xs[i] ?? 0)).toBeLessThan(1.5);
+    });
+    expect(course.every(([, z]) => z === 1)).toBe(true);
+  });
+
+  it('se corta donde el caudal baja del mínimo y a la distancia pedida', () => {
+    const courses = new RiverCourses(world);
+    expect(courses.of(1, 115, 90)[0]?.[0]).toBe(7);
+    expect(new RiverCourses(world).of(1, 50, 1).map(([x]) => x)[0]).toBe(7);
+    expect(courses.of(1, 50, 90)).toBe(courses.of(1, 50, 90));
   });
 });
 

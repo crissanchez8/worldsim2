@@ -109,6 +109,7 @@
 | D101 | 2027-01-01 | "Crear" ofrece **seis planetas listos** y pliega los controles finos en "Ajustar a mano"; si se toca uno, el planeta pasa a "A medida". La génesis muestra cada resultado del motor cuando termina y abre el mundo sola al final. Suma al Design System `Disclosure` (`<details>` nativo) y la aclaración debajo en `RadioList` | 🎨 Checkpoint 3 de P3, aprobado por Cristian; aplica D81 | P3 |
 | D102 | 2027-01-01 | El mapa tiene **cinco modos**: Político, Terreno, Biomas, Relieve y Fertilidad. Salen "Un color por provincia" y "Sin relleno". En los modos físicos los rótulos son cordilleras y ríos, no estados; las cordilleras se nombran también de lejos. Estilo nuevo `river` en `MAP_LABEL`. Un rótulo que no entra o que tapa un panel no se dibuja | 🎨 Checkpoint 3 de P3, aprobado por Cristian; aplica D79 | P3 |
 | D103 | 2027-01-01 | Se confirma: **el mapa de la app es 3D** (D5) y los modelos 3D CC0 y procedurales van en P12 (D7, D23). Las maquetas planas solo definen estilo; lo único 2D es la génesis (D81) | Pregunta de Cristian al aprobar el checkpoint 3 | P3 |
+| D104 | 2027-01-01 | Los rótulos del mapa 3D se **trazan una vez y se mueven como imagen** mientras la cámara se mueve; se vuelven a trazar al quedar quieta. La ubicación se calcula por turnos de 4 ms, y un rótulo ya puesto se queda donde está mientras entre | Decisión técnica de P3.13 dentro de D79. Trazar todas las letras en cada cuadro daba 19 tirones en 15 s; así, ninguno | P3 |
 
 ## Aprobaciones de fase
 

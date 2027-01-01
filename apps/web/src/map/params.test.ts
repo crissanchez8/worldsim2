@@ -30,7 +30,7 @@ describe('parámetros de la URL', () => {
 
   it('lee mundo, backend y medición; descarta valores inválidos', () => {
     const p = readMapParams(
-      '?seed=42&size=small&map=archipelago&backend=webgl2&tour=1&repeat=4&lod=0&exaggeration=10&colors=id',
+      '?seed=42&size=small&map=archipelago&backend=webgl2&tour=1&repeat=4&lod=0&exaggeration=10&colors=relief',
     );
     expect(p.world).toEqual(
       worldParams({ seed: 42, size: 'small', mapType: 'archipelago', landFraction: 0.2 }),
@@ -41,7 +41,7 @@ describe('parámetros de la URL', () => {
       4,
       0,
       10,
-      'id',
+      'relief',
     ]);
     const bad = readMapParams(
       '?size=huge&map=x&land=2&age=7&temp=-1.5&rain=x&repeat=999&lod=9&colors=rojo&dpr=-1',

@@ -560,6 +560,24 @@
 - **Cómo detectarlo antes:** una maqueta con datos o imágenes preparados de antemano.
 - **Promovido a CLAUDE.md:** no.
 
+### L-052 · Lo que tarda puede no ser el código que se escribió
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** observación propia (rótulos del mapa)
+- **Contexto:** con los rótulos puestos, el mapa daba 19 tirones en 15 s.
+- **Qué pasó:** el cálculo de dónde va cada nombre parecía el culpable, pero con cronómetro tardaba 0,1 ms. Lo caro era que la placa de video trazara las letras con halo, a doble densidad, en cada cuadro.
+- **Regla:** antes de optimizar, medir con y sin la capa nueva, y después cada parte. Texto en un canvas 2D a pantalla completa: trazarlo una vez como imagen y mover la imagen.
+- **Cómo detectarlo antes:** tirones con poco tiempo de CPU por cuadro.
+- **Promovido a CLAUDE.md:** no.
+
+### L-053 · Una verificación puede estar mirando otra cosa
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** observación propia (dos veces el mismo día)
+- **Contexto:** las roturas a propósito y las E2E de P3.13.
+- **Qué pasó:** las roturas daban todas "detectada" porque la base ya estaba en rojo; con la base en verde, cuatro se escapaban. Y la galería, corrida a la vez que la web, probó el sitio de la web: compartían el puerto 4178 y Playwright reutiliza el servidor que encuentra.
+- **Regla:** el guion de roturas exige la base en verde y que la rotura se haya aplicado. Cada suite con servidor lleva su propio puerto.
+- **Cómo detectarlo antes:** un resultado perfecto, o todo en rojo, a la primera.
+- **Promovido a CLAUDE.md:** no.
+
 ---
 
 ## Herencia del proyecto anterior (`human-history-simulator`)

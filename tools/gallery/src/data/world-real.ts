@@ -247,7 +247,7 @@ export const PROVINCE = {
   events: parseEvents(ui.provincePageWhy.split('Eventos (con sus causas)')[1] ?? ''),
 } as const;
 
-export const MAP_MODES = ['Político', 'Bioma dominante', 'Un color por provincia', 'Sin relleno'];
+export const MAP_MODES = ['Político', 'Terreno', 'Biomas', 'Relieve', 'Fertilidad'];
 
 /** Niveles de asentamiento del contenido de P1 (0 = aldea … 4 = metrópolis). */
 export const SETTLEMENT_LEVELS = [

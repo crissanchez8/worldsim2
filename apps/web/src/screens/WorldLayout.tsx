@@ -13,7 +13,7 @@ import { recentBattles } from '../live/battles';
 import { liveDebug } from '../live/debug';
 import { LiveSession } from '../live/live-session';
 import { MapSession } from '../map/map-session';
-import { placeName } from '../map/place-name';
+import { mapNames, placeName } from '../map/place-name';
 import type { MapPick } from '../map/map-view';
 import { readMapParams } from '../map/params';
 import { createWorldStore, isOutdated } from '../storage/world-store';
@@ -48,7 +48,13 @@ export function WorldLayout() {
   const store = useMemo(() => createWorldStore(), []);
   const boot = useUi((s) => s.boot);
   const world = useUi((s) => s.world);
+  const session = useUi((s) => s.session);
   const [hover, setHover] = useState<Hover | null>(null);
+
+  // Los nombres del mapa cambian con el idioma; el mundo no se vuelve a generar.
+  useEffect(() => {
+    map?.setNames(world && mapNames(t, world, session));
+  }, [map, world, session, t]);
 
   // Mapa + simulación del mundo de la URL (o del que dejó generado "Crear").
   useEffect(() => {

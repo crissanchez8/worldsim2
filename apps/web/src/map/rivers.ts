@@ -1,7 +1,15 @@
 // Ríos (funciones puras): trazado siguiendo `flowDir` (D8) desde las celdas con caudal ≥ umbral,
 // suavizado y armado de cintas por columna de chunks (para reposicionarlas con el wrap E-O igual
 // que el terreno).
-import { D8_DX, D8_DY, isLake, NO_DIR, Water, type WorldRaster } from '@ws/worldgen';
+import {
+  D8_DX,
+  D8_DY,
+  isLake,
+  NO_DIR,
+  Water,
+  type WorldRaster,
+  type WorldStatic,
+} from '@ws/worldgen';
 import { wrap } from './wrap';
 
 export interface RiverLine {
@@ -96,6 +104,78 @@ export function traceRivers(r: RiverRaster, minFlow: number): RiverLine[] {
     });
   }
   return lines;
+}
+
+/** Pasadas que promedian cada punto con sus vecinos, sobre el suavizado de Chaikin (count). */
+const COURSE_AVERAGES = 3;
+
+/** Cursos de los ríos con nombre, para escribir sobre ellos. Cada uno se calcula una vez. */
+export class RiverCourses {
+  private readonly world: Pick<WorldStatic, 'raster' | 'places'>;
+  private readonly found = new Map<string, readonly (readonly [x: number, z: number])[]>();
+
+  constructor(world: Pick<WorldStatic, 'raster' | 'places'>) {
+    this.world = world;
+  }
+
+  /** Hasta `reach` celdas a cada lado de su punto medio; río arriba, mientras lleve `least` m3_per_s. */
+  of(place: number, least: number, reach: number): readonly (readonly [x: number, z: number])[] {
+    const key = `${place}:${least}`;
+    const known = this.found.get(key);
+    if (known) return known;
+    const { raster: r, places } = this.world;
+    const middle = (places.y[place] ?? 0) * r.width + (places.x[place] ?? 0);
+    const walk = (next: (i: number) => number) => {
+      const cells: number[] = [];
+      for (let i = next(middle); i >= 0 && cells.length < reach; i = next(i)) cells.push(i);
+      return cells;
+    };
+    const cells = [
+      ...walk((i) => upstream(r, i, least)).reverse(),
+      middle,
+      ...walk((i) => (r.water[i] === Water.ocean ? -1 : downstream(r, i))),
+    ];
+    const xs: number[] = [];
+    for (const i of cells) {
+      const x = i % r.width;
+      const last = xs.at(-1) ?? x;
+      // X continua: el curso puede cruzar la costura.
+      xs.push(x + Math.round((last - x) / r.width) * r.width);
+    }
+    const line = smoothRiver(
+      {
+        x: Float32Array.from(xs),
+        z: Float32Array.from(cells, (i) => Math.floor(i / r.width)),
+        flow: new Float32Array(cells.length),
+      },
+      1,
+    );
+    let points = Array.from(line.x, (x, i) => [x, line.z[i] ?? 0] as const);
+    for (let pass = 0; pass < COURSE_AVERAGES; pass++) {
+      points = points.map((p, i) => {
+        const a = points[i - 1];
+        const b = points[i + 1];
+        return a && b ? [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4] : p;
+      });
+    }
+    this.found.set(key, points);
+    return points;
+  }
+}
+
+/** El afluente con más caudal de una celda, si llega a `least` m3_per_s; si no, −1. */
+function upstream(r: RiverRaster, i: number, least: number): number {
+  const x = i % r.width;
+  const y = (i - x) / r.width;
+  let best = -1;
+  for (let k = 0; k < D8_DX.length; k++) {
+    const ny = y + (D8_DY[k] ?? 0);
+    if (ny < 0 || ny >= r.height) continue;
+    const j = ny * r.width + wrap(x + (D8_DX[k] ?? 0), r.width);
+    if (isLake(r.water[j]) || (r.flow[j] ?? 0) < least || downstream(r, j) !== i) continue;
+    if (best < 0 || (r.flow[j] ?? 0) > (r.flow[best] ?? 0)) best = j;
+  }
+  return best;
 }
 
 /** Suavizado de Chaikin (cada iteración duplica los tramos); conserva los extremos. */

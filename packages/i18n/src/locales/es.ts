@@ -30,9 +30,10 @@ export const es = {
     },
     colors: {
       political: 'Político',
-      biome: 'Bioma dominante',
-      id: 'Un color por provincia',
-      none: 'Sin relleno',
+      terrain: 'Terreno',
+      biome: 'Biomas',
+      relief: 'Relieve',
+      fertility: 'Fertilidad',
     },
     hover: {
       area: '{{area}} km²',
@@ -290,7 +291,6 @@ export const es = {
       collapse: 'Plegar los modos de mapa',
       expand: 'Mostrar los modos de mapa',
       legendPolity: 'Un color por estado',
-      legendProvince: 'Un color por provincia',
       capital: 'Capital',
       battle: 'Batalla reciente',
     },

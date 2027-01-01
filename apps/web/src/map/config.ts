@@ -75,6 +75,8 @@ export const SEMANTIC_ZOOM = {
     [220, 2],
     [110, 1],
   ],
+  /** En los modos físicos: desde qué distancia no se dibuja ninguno, y más cerca, desde qué nivel. */
+  physicalSettlements: { from: 340, level: 2 },
 } as const;
 
 /** Ríos: líneas con ancho por caudal, siguiendo `flowDir` (D8). */

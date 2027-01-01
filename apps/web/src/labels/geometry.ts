@@ -124,7 +124,7 @@ export function midline(cuts: readonly Slice[], curved: boolean): Parabola | nul
   return [solve(0), solve(1) / scale, solve(2) / (scale * scale)];
 }
 
-interface Disc extends Point {
+export interface Disc extends Point {
   readonly r: number;
 }
 
@@ -145,11 +145,13 @@ export class Occupied {
     }
   }
 
-  /** Ninguno de los puntos, con radio `r`, toca algo ocupado. */
-  free(points: readonly Point[], r: number): boolean {
+  /** Ninguno de los puntos, con radio `r`, toca algo ocupado; lo que ocupa `own` no cuenta. */
+  free(points: readonly Point[], r: number, own?: Point): boolean {
     return points.every((p) =>
       this.visit(p, r, (key) =>
-        (this.cells.get(key) ?? []).every((d) => Math.hypot(d.x - p.x, d.y - p.y) >= d.r + r),
+        (this.cells.get(key) ?? []).every(
+          (d) => (d.x === own?.x && d.y === own.y) || Math.hypot(d.x - p.x, d.y - p.y) >= d.r + r,
+        ),
       ),
     );
   }
@@ -164,4 +166,56 @@ export class Occupied {
     }
     return true;
   }
+}
+
+/** Parte conexa más grande de cada clave distinta de 0, en una grilla de `cols` columnas (índices). */
+export function largestParts(
+  keys: ArrayLike<number>,
+  cols: number,
+): Map<number, readonly number[]> {
+  const seen = new Uint8Array(keys.length);
+  const best = new Map<number, readonly number[]>();
+  for (let start = 0; start < keys.length; start++) {
+    const key = keys[start] ?? 0;
+    if (key === 0 || seen[start]) continue;
+    const part = [start];
+    seen[start] = 1;
+    for (const i of part) {
+      for (const j of around(i, cols)) {
+        if (j < 0 || seen[j] || keys[j] !== key) continue;
+        seen[j] = 1;
+        part.push(j);
+      }
+    }
+    if (part.length > (best.get(key)?.length ?? 0)) best.set(key, part);
+  }
+  return best;
+}
+
+/** Vecinos en la grilla (O, E, N, S); −1 = fuera por los costados. */
+function around(i: number, cols: number): readonly [number, number, number, number] {
+  return [i % cols === 0 ? -1 : i - 1, i % cols === cols - 1 ? -1 : i + 1, i - cols, i + cols];
+}
+
+/** El lugar de la parte que queda más lejos de sus bordes (índice): donde más aire tiene un rótulo. */
+export function heart(part: readonly number[], cols: number): number {
+  const size = part.reduce((most, i) => Math.max(most, i), 0) + 1;
+  /** 1 = de la parte y sin visitar. */
+  const left = new Uint8Array(size);
+  for (const i of part) left[i] = 1;
+  let edge = part.filter((i) => around(i, cols).some((j) => j < 0 || !left[j]));
+  for (const i of edge) left[i] = 0;
+  let last = edge;
+  while (edge.length > 0) {
+    last = edge;
+    edge = [];
+    for (const i of last) {
+      for (const j of around(i, cols)) {
+        if (j < 0 || !left[j]) continue;
+        left[j] = 0;
+        edge.push(j);
+      }
+    }
+  }
+  return last[last.length >> 1] ?? part[0] ?? 0;
 }

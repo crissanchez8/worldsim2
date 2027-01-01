@@ -51,8 +51,48 @@ const MAX_SPAN = 0.72;
 /** Radio que reserva cada punto del rótulo, en cuerpos. */
 const CLEARANCE = 0.52;
 
-const shownText = (kind: LabelKind, text: string) =>
+/** El texto como se escribe: los estados van en mayúsculas. */
+export const shownText = (kind: LabelKind, text: string) =>
   MAP_LABEL[kind].uppercase ? text.toLocaleUpperCase() : text;
+
+/** Dónde se mira el alto del texto, en cada punto de la curva (cuerpos). */
+const ACROSS = [-0.5, 0, 0.5] as const;
+
+/** El texto entero (su alto incluido) queda en la región, salvo una parte `overflow` y `tips` puntas. */
+function stays(
+  path: readonly Point[],
+  size: number,
+  region: Region,
+  overflow: number,
+  tips = 0,
+): boolean {
+  const allowed = Math.floor(path.length * ACROSS.length * overflow) + tips * ACROSS.length;
+  let out = 0;
+  for (const [i, p] of path.entries()) {
+    const a = path[i - 1] ?? p;
+    const b = path[i + 1] ?? p;
+    const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    for (const across of ACROSS) {
+      const half = across * size;
+      const x = p.x - ((b.y - a.y) / length) * half;
+      const y = p.y + ((b.x - a.x) / length) * half;
+      if (!region.inside(x, y) && ++out > allowed) return false;
+    }
+  }
+  return true;
+}
+
+export interface PlacedRules {
+  /** Tiene que quedar adentro, salvo una parte `overflow` (fraction). */
+  readonly region?: Region;
+  readonly overflow?: number;
+  /** Además, cuántas puntas del texto pueden asomar (count). */
+  readonly tips?: number;
+  /** El símbolo al que acompaña: no cuenta como ocupado. */
+  readonly own?: Point;
+  /** Parte del aire que pide alrededor (fraction). */
+  readonly air?: number;
+}
 
 export class LabelSpace {
   readonly labels: PlacedLabel[] = [];
@@ -103,10 +143,41 @@ export class LabelSpace {
     return true;
   }
 
-  /** Agrega un rótulo ya ubicado, si su lugar está libre y a la vista. */
-  tryAdd(label: PlacedLabel): boolean {
-    const r = label.size * CLEARANCE;
-    if (!label.path.every(this.visible) || !this.occupied.free(label.path, r)) return false;
+  /** Pone `text` al lado de un símbolo ya reservado: a la derecha, a la izquierda, arriba o abajo. */
+  beside(kind: LabelKind, text: string, at: Point, size: number, gap: number): boolean {
+    const shown = shownText(kind, text);
+    const { tracking } = MAP_LABEL[kind];
+    const width = this.measure(kind, shown, size) + tracking * size * (shown.length - 1);
+    const steps = Math.max(1, Math.ceil(width / (size * 0.8)));
+    const spots: readonly (readonly [left: number, down: number])[] = [
+      [gap, 0],
+      [-gap - width, 0],
+      [-width / 2, -size * 1.05],
+      [-width / 2, size * 1.1],
+    ];
+    for (const [left, down] of spots) {
+      const path = Array.from({ length: steps + 1 }, (_, i) => ({
+        x: at.x + left + (width * i) / steps,
+        y: at.y + down,
+      }));
+      if (!this.room(path, size, at)) continue;
+      this.add({ kind, text: shown, size, tracking, path });
+      return true;
+    }
+    return false;
+  }
+
+  /** Una curva con ese cuerpo queda a la vista y no toca nada. `air`: parte del aire que pide. */
+  room(path: readonly Point[], size: number, own?: Point, air = 1): boolean {
+    return path.every(this.visible) && this.occupied.free(path, size * CLEARANCE * air, own);
+  }
+
+  /** Agrega un rótulo ya ubicado, si entra donde está. */
+  tryAdd(label: PlacedLabel, rules: PlacedRules = {}): boolean {
+    const { path, size } = label;
+    const { region, overflow = 0, tips = 0, own, air } = rules;
+    if (!this.room(path, size, own, air)) return false;
+    if (region && !stays(path, size, region, overflow, tips)) return false;
     this.add(label);
     return true;
   }
@@ -151,19 +222,8 @@ export class LabelSpace {
           y: axis.center.y + s * sin + q * cos,
         });
       }
-      if (!path.every(this.visible) || !this.occupied.free(path, size * CLEARANCE)) return null;
-      const allowed = Math.floor(path.length * 3 * fit.overflow);
-      let out = 0;
-      for (const [i, p] of path.entries()) {
-        const s = at - width / 2 + (width * i) / steps;
-        const tilt = Math.atan(slope(s)) + axis.angle;
-        for (const half of [-0.5, 0, 0.5]) {
-          const x = p.x - Math.sin(tilt) * half * size;
-          const y = p.y + Math.cos(tilt) * half * size;
-          if (!region.inside(x, y) && ++out > allowed) return null;
-        }
-      }
-      return path;
+      if (!this.room(path, size)) return null;
+      return stays(path, size, region, fit.overflow) ? path : null;
     };
 
     for (let size = fit.max; size >= axis.least; size--) {

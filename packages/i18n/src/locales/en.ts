@@ -27,9 +27,10 @@ export const en: Catalog = {
     },
     colors: {
       political: 'Political',
-      biome: 'Dominant biome',
-      id: 'One color per province',
-      none: 'No fill',
+      terrain: 'Terrain',
+      biome: 'Biomes',
+      relief: 'Relief',
+      fertility: 'Fertility',
     },
     hover: {
       area: '{{area}} km²',
@@ -285,7 +286,6 @@ export const en: Catalog = {
       collapse: 'Fold the map modes',
       expand: 'Show the map modes',
       legendPolity: 'One color per state',
-      legendProvince: 'One color per province',
       capital: 'Capital',
       battle: 'Recent battle',
     },

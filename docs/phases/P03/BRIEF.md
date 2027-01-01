@@ -128,9 +128,10 @@ En orden de trabajo. Lo marcado **Δ** cambia o agrega algo respecto del plan.
   mundo; con menos movimiento, cuadros fijos
 
 **P3.13 Render v2**
-- [ ] Modos: político, terreno, biomas, relieve y, **Δ**, fertilidad
-- [ ] Fronteras y costas suaves de lejos, calculadas en el shader sin texturas más grandes
-- [ ] Rótulos de mares, cordilleras, ríos, estados y capitales (🔶 D03-e), con `MAP_LABEL`
+- [x] Modos: político, terreno, biomas, relieve y, **Δ**, fertilidad (D102)
+- [x] Fronteras y costas suaves de lejos, calculadas en el shader sin texturas más grandes
+- [x] Rótulos de mares, cordilleras, ríos, estados, capitales y ciudades (🔶 D03-e), con `MAP_LABEL`
+  (D104)
 
 **P3.14 Salud geográfica y cierre**
 - [ ] 30 semillas, checklist visual, líneas base nuevas, `model.md` v1.2, REPORT y prompt de P4

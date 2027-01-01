@@ -8,7 +8,7 @@
 | **Última actualización** | 2027-01-01 |
 | **Fase actual** | P3 — El planeta físico |
 | **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82; checkpoints 1, 2 y 3 aprobados: D84, D87 y D101–D103) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
-| **Próximo paso** | P3.13 render v2 sobre el mapa 3D: cinco modos, costas y fronteras suaves de lejos, rótulos. Después P3.14 (salud geográfica, población, cierre y checkpoint 4) |
+| **Próximo paso** | P3.14: salud geográfica, recalibrar la población (D83, D90), ajuste de alturas (D99), líneas base, `model.md` v1.2, REPORT, prompt de P4 y checkpoint 4 con Cristian |
 | **Bloqueos** | Ninguno |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0, P1 y P2 mergeadas (PR #1, #2 y #3) · rama `phase/p03-planeta` (local) · producción en https://worldsim2.pages.dev |
 
@@ -34,6 +34,15 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2027-01-01 (sesión P3-1, P3.13 hecha):**
+  - **el mapa 3D ya se ve como la maqueta aprobada (D102):** cinco modos con su leyenda, costas y fronteras sin escalones, y nombres de estados, mares, capitales, cordilleras, ríos y ciudades. Los nombres siguen el terreno al mover la cámara, no quedan debajo de un panel y cambian con el idioma;
+  - **rendimiento en Chrome con GPU real, mundo mediano, doble densidad:** 60 fps y 0 tirones en el recorrido de 15 s. Arrastrando en el año 1000 con la historia corriendo a 2×, 1 cuadro perdido en 8 s, igual que sin nombres (D104). "Crear", 320 kB (tope 340);
+  - **WebGL2** se ve igual que WebGPU en las dos vistas comparadas;
+  - E2E nuevas del mapa 4 de 4 y galería 28 de 28. La E2E que falla acá abre Firefox, que no arranca en esta Mac (lo corre el CI). **Sin medir:** Firefox y Safari;
+  - las E2E de la galería usan ahora el puerto 4179: compartían el de la web y una suite probaba el sitio de la otra (L-053);
+  - **visto y no tocado:** los ríos tienen espinas cortas en diagonal, que vienen de la grilla del motor; a 640 px de ancho, las dos primeras fechas de la línea de tiempo se tocan;
+  - el motor no cambió: sigue en 0.8.0 con las mismas huellas.
+
 - **2027-01-01 (sesión P3-1, checkpoint 3 aprobado; P3.12 hecha):**
   - Cristian aprobó las dos maquetas (D101, D102). **El mapa de la app es 3D y sigue siéndolo** (D103): las maquetas planas definen colores, modos y nombres; los modelos 3D de ciudades, bosques y vida llegan en P12;
   - **"Crear" nueva:** seis planetas listos con su imagen, "Ajustar a mano" plegado y "A medida" cuando se toca un control;

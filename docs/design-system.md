@@ -67,8 +67,13 @@ La tabla viva, calculada de los tokens, está en la galería (página "Color").
 compartan color. Opacidad 75% de lejos (atlas) y 35% de cerca (se ve el relieve). La distinguibilidad
 se mide sobre el color ya mezclado con la tierra (D72).
 
-**Fronteras.** La política es el tono del propio relleno, oscurecido, con halo blanco de 4 px. La de
-provincia es gris y aparece solo de cerca.
+**Modos** (D102; atajo M). Político rellena con el color de cada estado. Terreno, Biomas, Relieve y
+Fertilidad muestran el suelo sin relleno; cada uno lleva su leyenda y nombra cordilleras y ríos en vez
+de estados y capitales.
+
+**Fronteras y costas.** La política es el tono del propio relleno, oscurecido, con halo blanco de 4 px.
+La de provincia es gris y aparece solo de cerca. Ninguna muestra los escalones de la grilla. El agua se
+aclara junto a la costa (`MAP.shelf`).
 
 **Símbolos.** Cuadrado negro, la capital; círculos, los asentamientos, del aro chico (aldea) al círculo
 con aro (metrópoli); espadas rojas, una batalla de los últimos 12 años, que se apagan con el tiempo.
@@ -92,7 +97,8 @@ deuteranopia y tritanopia.
 **Rótulos** (`MAP_LABEL`; en el mapa 3D desde P3.13). Orden de prioridad: estado → mar → capital →
 cordillera → río → ciudad → provincia. Estados en mayúsculas espaciadas; agua y relieve en serif
 cursiva, los ríos en color de agua y siguiendo su curso; siempre con halo blanco. El que no entra en su
-lugar no se dibuja (D102).
+lugar o queda debajo de un panel no se dibuja (D102): un panel que tapa el mapa lleva `data-covers-map`.
+Aparecen y se van con un fundido, y no cambian de lugar mientras entren donde están (D104).
 
 ## 6. Movimiento
 Comunica un cambio de estado o no existe. Entrar 160 ms, salir 110 ms, mapa 200 ms; nada rebota. Con

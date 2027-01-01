@@ -1,7 +1,7 @@
 // Parámetros de la URL de la página del mapa (P1.2; el router y la pantalla de crear mundo son
 // P1.6). Mundo: `?seed=` (número o texto), `?size=`, `?map=`, `?land=`, `?age=`, `?temp=` y
 // `?rain=`. Render y medición:
-// `?backend=webgl2`, `?dpr=`, `?aa=0`, `?exaggeration=`, `?colors=political|biome|id|none`,
+// `?backend=webgl2`, `?dpr=`, `?aa=0`, `?exaggeration=`, `?colors=political|terrain|biome|relief|fertility`,
 // `?markers=0`,
 // `?tour=1`, `?duration=` (s), `?repeat=N` (estrés), `?lod=N` (LOD fijo), `?lodDist=`,
 // `?warmup=0`, `?x=`, `?z=`, `?distance=` (pose inicial, celdas). Vista en vivo (P1.5): `?load=<id>`

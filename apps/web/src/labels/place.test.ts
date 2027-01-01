@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { glyphs } from './draw';
-import { midline, Occupied, type Point, principalAxis, slices } from './geometry';
+import { glyphs, imageMove } from './draw';
+import {
+  heart,
+  largestParts,
+  midline,
+  Occupied,
+  type Point,
+  principalAxis,
+  slices,
+} from './geometry';
 import { type FitOptions, LabelSpace, type Measure, type Region } from './place';
 
 /** Medio cuerpo por letra: alcanza para probar la colocación sin canvas. */
@@ -102,5 +110,91 @@ describe('glyphs', () => {
     const placed = glyphs({ kind: 'sea', text: 'Aru', size: 10, tracking: 0, path }, measure);
     expect(placed.map((g) => g.char)).toEqual(['A', 'r', 'u']);
     expect(placed.map((g) => g.x)).toEqual([45, 50, 55]);
+  });
+});
+
+describe('LabelSpace.beside y tryAdd', () => {
+  const at: Point = { x: 200, y: 200 };
+
+  it('va a la derecha del símbolo; si no hay lugar, a la izquierda, arriba o abajo', () => {
+    const free = space();
+    free.reserve(at, 15);
+    expect(free.beside('city', 'Aru', at, 12, 8)).toBe(true);
+    expect(free.labels[0]?.path[0]).toEqual({ x: 208, y: 200 });
+    const blocked = space();
+    blocked.reserve(at, 15);
+    blocked.reserve({ x: 220, y: 200 }, 5);
+    expect(blocked.beside('city', 'Aru', at, 12, 8)).toBe(true);
+    expect(blocked.labels[0]?.path.at(-1)?.x).toBeCloseTo(192);
+    expect(blocked.beside('city', 'Otra', at, 12, 8)).toBe(true);
+    expect(blocked.labels[1]?.path[0]?.y).not.toBe(200);
+  });
+
+  it('sin lugar en ningún lado, no se pone', () => {
+    const s = space((p) => Math.abs(p.x - 200) < 10);
+    expect(s.beside('city', 'Un nombre largo', at, 12, 8)).toBe(false);
+    expect(s.labels).toHaveLength(0);
+  });
+
+  it('un rótulo que se conserva tiene que seguir adentro de su región', () => {
+    const path = [0, 1, 2, 3, 4].map((i) => ({ x: 100 + i * 20, y: 100 }));
+    const label = { kind: 'polity', text: 'ARU', size: 12, tracking: 0, path } as const;
+    const until = (limit: number) => region((x) => x < limit);
+    expect(space().tryAdd(label, { region: until(300) })).toBe(true);
+    expect(space().tryAdd(label, { region: until(150) })).toBe(false);
+    expect(space().tryAdd(label, { region: until(170), overflow: 0.3 })).toBe(true);
+  });
+});
+
+describe('partes de una región', () => {
+  // 6 columnas: la clave 1 tiene dos partes (3 y 2 celdas) y la clave 2, una en la otra punta.
+  const keys = [1, 1, 0, 0, 2, 2, 1, 0, 0, 1, 1, 0];
+
+  it('se queda con la parte más grande de cada clave, sin saltar de un costado al otro', () => {
+    const parts = largestParts(keys, 6);
+    expect([...(parts.get(1) ?? [])].sort((a, b) => a - b)).toEqual([0, 1, 6]);
+    expect(parts.get(2)).toEqual([4, 5]);
+    expect(parts.has(0)).toBe(false);
+    expect(largestParts([0, 0, 3, 3, 0, 0], 3).get(3)).toHaveLength(1);
+  });
+
+  it('el centro es el lugar más lejos de los bordes', () => {
+    // Un brazo angosto de 8 × 1 pegado a un cuadrado de 5 × 5: el centro está en el cuadrado, hacia el brazo.
+    const cols = 13;
+    const part: number[] = [];
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) part.push(y * cols + x);
+    for (let x = 5; x < 13; x++) part.push(2 * cols + x);
+    expect([2 * cols + 2, 2 * cols + 3]).toContain(heart(part, cols));
+    expect(heart([7], cols)).toBe(7);
+  });
+});
+
+describe('mover un rótulo ya dibujado', () => {
+  const label = (path: readonly Point[]) =>
+    ({ kind: 'sea', text: 'Aru', size: 12, tracking: 0, path }) as const;
+  const from = label([
+    { x: 10, y: 20 },
+    { x: 60, y: 30 },
+    { x: 110, y: 20 },
+  ]);
+
+  it('quieto no lo toca: se ve tan nítido como se trazó', () => {
+    const m = imageMove(from, from);
+    expect([m.a, m.b, m.x, m.y].map((v) => Math.abs(v))).toEqual([1, 0, 0, 0]);
+  });
+
+  it('lleva las puntas a donde están ahora, con giro y escala', () => {
+    const to = label([
+      { x: 200, y: 50 },
+      { x: 190, y: 150 },
+      { x: 200, y: 250 },
+    ]);
+    const { a, b, x, y } = imageMove(from, to);
+    for (const [i, p] of from.path.entries()) {
+      if (i === 1) continue;
+      expect(a * p.x - b * p.y + x).toBeCloseTo(to.path[i]?.x ?? 0, 6);
+      expect(b * p.x + a * p.y + y).toBeCloseTo(to.path[i]?.y ?? 0, 6);
+    }
+    expect(Math.hypot(a, b)).toBeCloseTo(2, 6);
   });
 });

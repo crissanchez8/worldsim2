@@ -14,6 +14,7 @@ const WATER = {
   lake: hexToRgb(MAP.water.lake),
 };
 const COAST = hexToRgb(MAP.coast.color);
+const SHELF = hexToRgb(MAP.shelf.color);
 const GRATICULE = hexToRgb(MAP.graticule.color);
 const BORDER = hexToRgb(MAP.provinceBorder.color);
 const RAIN = RAMP.quantity.map(hexToRgb);
@@ -235,8 +236,6 @@ export interface Picture {
 
 /** Actos en los que la sombra va más suave, para no tapar el dato. */
 const SOFT_SHADE: ReadonlySet<GenesisAct | 'ocean'> = new Set(['climate', 'soils'] as const);
-/** Halo claro del mar junto a la costa: opacidad y ancho (px). */
-const SHELF = { opacity: 0.22, px: 9 } as const;
 
 /** Tabla de `n` colores entre dos valores, para no calcularlos en cada píxel. */
 function table(n: number, color: (t: number) => Rgb): readonly Rgb[] {
@@ -319,8 +318,8 @@ export function paintPlanet(
       }
       if (s <= 0) {
         blend(shade(WATER_BY_DEPTH, -e / DEEP_M), 1);
-        const reach = SHELF.px * dpr;
-        if (edge < reach) blend(WHITE, SHELF.opacity * (1 - smooth(0, reach, edge)));
+        const reach = MAP.shelf.px * dpr;
+        if (edge < reach) blend(SHELF, MAP.shelf.opacity * (1 - smooth(0, reach, edge)));
         const toMeridian = Math.abs(x / grid - Math.round(x / grid)) * grid;
         if (Math.min(toParallel, toMeridian) < 0.5 * dpr) blend(GRATICULE, 0.2);
       } else if (lake && (lake[i] ?? 0) > 0.5) {
