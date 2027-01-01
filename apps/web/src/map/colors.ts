@@ -99,6 +99,27 @@ export function politicalColors(
   });
 }
 
+/** Marca de una provincia bajo el mar en la tabla de colores: sin relleno y sin frontera. */
+export const SUBMERGED_RGBA = [255, 0, 0, 0] as const;
+
+/** Marca en `rgba` las provincias que el mar ya cubrió en `year`. */
+export function markSubmerged(
+  rgba: Uint8Array,
+  floodYear: ArrayLike<number>,
+  year: number,
+): Uint8Array {
+  for (let id = 1; id < floodYear.length; id++) {
+    if (isSubmerged(floodYear, id, year)) rgba.set(SUBMERGED_RGBA, id * COLOR_STRIDE);
+  }
+  return rgba;
+}
+
+/** El mar ya cubrió la provincia en ese año. */
+export function isSubmerged(floodYear: ArrayLike<number>, id: number, year: number): boolean {
+  const flooded = floodYear[id] ?? 0;
+  return flooded !== 0 && flooded <= year;
+}
+
 /**
  * Colores por modo. `political` recibe el slot de cada provincia (`PoliticalTrack.slotsAt`); sin
  * slots todavía (antes del primer año) = sin relleno. `none` = sin relleno (alfa 0: tampoco hay

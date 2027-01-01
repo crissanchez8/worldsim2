@@ -100,5 +100,8 @@ export function eventText(t: TFunction, registry: Registry, e: events.GameEvent)
     age: num('age'),
     ageYears: t('ui.inspector.ageYears', { count: num('age') }),
   };
-  return t(`events.${e.type}` as 'events.war.declared', params);
+  // Los del mar cuentan gente: "cubre X" a secas si no vivía nadie.
+  const people = num('displaced') + num('population');
+  const crowd = e.type.startsWith('sea.') && people > 0 ? { count: people, context: 'people' } : {};
+  return t(`events.${e.type}` as 'events.war.declared', { ...params, ...crowd });
 }

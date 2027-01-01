@@ -6,6 +6,8 @@ import {
   D8_DY,
   hashWorldStatic,
   PLACE_KINDS,
+  neighborsOf,
+  seaLevelAt,
   speciesIn,
   Water,
   type WorldStatic,
@@ -16,12 +18,14 @@ import { world } from './test-worlds';
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 describe('worldgen v2 · provincias y mares', () => {
-  it('toda celda de tierra tiene provincia; el agua no; cada océano tiene zona', () => {
+  it('toda celda de tierra tiene provincia; lagos y mar hondo, no; cada océano tiene zona', () => {
     const w = world({ mapType: 'archipelago', landFraction: 0.2 });
-    const { water, province, seaZone } = w.raster;
+    const { water, province, seaZone, elevation } = w.raster;
     let wrong = 0;
     for (let i = 0; i < water.length; i++) {
-      if ((water[i] === Water.land) !== (province[i] ?? 0) > 0) wrong++;
+      // En la plataforma que estuvo en seco puede haber o no.
+      const shelf = water[i] === Water.ocean && (elevation[i] ?? 0) >= seaLevelAt(-12000);
+      if (!shelf && (water[i] === Water.land) !== (province[i] ?? 0) > 0) wrong++;
       if ((water[i] === Water.ocean) !== (seaZone[i] ?? 0) > 0) wrong++;
     }
     expect(wrong).toBe(0);
@@ -111,13 +115,14 @@ describe('worldgen v2 · provincias y mares', () => {
   it('cantidad cerca del objetivo; el área suma la tierra; datos en rango', () => {
     const w = world();
     const p = w.provinces;
-    expect(p.count).toBeGreaterThan(400 * 0.9);
-    expect(p.count).toBeLessThan(400 * 1.2);
+    const permanent = p.floodYear.subarray(1).filter((y) => y === 0).length;
+    expect(permanent).toBeGreaterThan(400 * 0.9);
+    expect(permanent).toBeLessThan(400 * 1.2);
     let land = 0;
     for (const v of w.raster.water) if (v === Water.land) land++;
     let area = 0;
     for (let i = 1; i <= p.count; i++) {
-      area += p.area[i] ?? 0;
+      if (p.floodYear[i] === 0) area += p.area[i] ?? 0;
       expect(p.habitability[i]).toBeGreaterThanOrEqual(0);
       expect(p.habitability[i]).toBeLessThanOrEqual(1);
       expect(p.ruggedness[i]).toBeLessThanOrEqual(1);
@@ -129,6 +134,102 @@ describe('worldgen v2 · provincias y mares', () => {
   it('el archipiélago tiene estrechos que conectan islas', () => {
     const w = world({ mapType: 'archipelago', landFraction: 0.2 });
     expect([...w.graph.kind].filter((k) => k === 1).length).toBeGreaterThan(0);
+  });
+});
+
+describe('worldgen v2 · provincias inundables', () => {
+  const worlds = () => [world(), world({ mapType: 'archipelago' }), world({ mapType: 'pangaea' })];
+
+  it('las permanentes van primero y solo ellas tienen tierra de hoy', () => {
+    for (const w of worlds()) {
+      const { count, floodYear } = w.provinces;
+      const first = floodYear.subarray(1).findIndex((y) => y !== 0) + 1;
+      expect(first).toBeGreaterThan(1);
+      for (let p = first; p <= count; p++) {
+        expect(floodYear[p]).toBeGreaterThan(-12000);
+        expect(floodYear[p]).toBeLessThan(0);
+      }
+      let wrong = 0;
+      w.raster.province.forEach((p, i) => {
+        if (w.raster.water[i] === Water.land && p >= first) wrong++;
+      });
+      expect(wrong).toBe(0);
+    }
+  });
+
+  it('el mar la cubre el año en que pasa la mitad de sus celdas', () => {
+    for (const w of worlds()) {
+      const { count, floodYear } = w.provinces;
+      const cells = new Float64Array(count + 1);
+      const now = new Float64Array(count + 1);
+      const before = new Float64Array(count + 1);
+      w.raster.province.forEach((p, i) => {
+        const year = floodYear[p] ?? 0;
+        if (year === 0) return;
+        const elevation = w.raster.elevation[i] ?? 0;
+        cells[p] = (cells[p] ?? 0) + 1;
+        if (elevation < seaLevelAt(year)) now[p] = (now[p] ?? 0) + 1;
+        if (elevation < seaLevelAt(year - 1)) before[p] = (before[p] ?? 0) + 1;
+      });
+      for (let p = 1; p <= count; p++) {
+        if (floodYear[p] === 0) continue;
+        expect((now[p] ?? 0) / (cells[p] ?? 1), `provincia ${p}`).toBeGreaterThan(0.5);
+        expect((before[p] ?? 0) / (cells[p] ?? 1), `provincia ${p}`).toBeLessThanOrEqual(0.5);
+      }
+    }
+  });
+
+  it('desde cada una se llega a una permanente por el grafo, y no guardan yacimientos', () => {
+    for (const w of worlds()) {
+      const { count, floodYear } = w.provinces;
+      const safe = new Set<number>();
+      const queue: number[] = [];
+      for (let p = 1; p <= count; p++) if (floodYear[p] === 0) queue.push(p);
+      for (const p of queue) {
+        if (safe.has(p)) continue;
+        safe.add(p);
+        queue.push(...neighborsOf(w.graph, p));
+      }
+      expect(safe.size).toBe(count);
+      expect([...w.deposits.province].filter((p) => floodYear[p] !== 0)).toEqual([]);
+    }
+  });
+
+  it('heredan especies de sus vecinas; el hielo cubre las tierras frías y nunca el trópico', () => {
+    for (const w of worlds()) {
+      const { count, floodYear, wildSpecies } = w.provinces;
+      let alive = 0;
+      for (let p = 1; p <= count; p++) {
+        if (floodYear[p] === 0 || wildSpecies[p] === 0) continue;
+        alive++;
+        const around = [...neighborsOf(w.graph, p)].reduce(
+          (all, q) => all | (wildSpecies[q] ?? 0),
+          0,
+        );
+        expect(((wildSpecies[p] ?? 0) & ~around) >>> 0, `provincia ${p}`).toBe(0);
+      }
+      expect(alive).toBeGreaterThan(0);
+      const { width, height, ice, temperature } = w.raster;
+      let [icy, tropical] = [0, 0];
+      ice.forEach((v, i) => {
+        if (v === 0) return;
+        icy++;
+        const lat = Math.abs(90 - ((Math.floor(i / width) + 0.5) * 180) / height);
+        if (lat < 23 && (temperature[i] ?? 0) > 15) tropical++;
+      });
+      expect(icy).toBeGreaterThan(0);
+      expect(tropical).toBe(0);
+    }
+  });
+
+  it('el año de inundación y el hielo cuentan en el hash', () => {
+    const w = world();
+    const floodYear = w.provinces.floodYear.slice();
+    floodYear[w.provinces.count] = -1;
+    expect(hashWorldStatic({ ...w, provinces: { ...w.provinces, floodYear } })).not.toBe(w.hash);
+    const ice = w.raster.ice.slice();
+    ice[0] = (ice[0] ?? 0) ^ 1;
+    expect(hashWorldStatic({ ...w, raster: { ...w.raster, ice } })).not.toBe(w.hash);
   });
 });
 

@@ -33,6 +33,7 @@ function planet(options: {
     climate,
     local: localClimate(seed, g, cellKm, climate),
     floodplain: new Uint8Array(n).fill(options.floodplain ?? 0),
+    exposed: new Uint8Array(n),
   });
 }
 /** Parte del planeta con un bioma (fraction). */
@@ -54,6 +55,7 @@ describe('computeBiomes', () => {
       climate,
       local: localClimate(1, g, cellKm, climate),
       floodplain: new Uint8Array(n),
+      exposed: new Uint8Array(n),
     });
     expect(out.biome.every((b) => b === NO_BIOME)).toBe(true);
     expect(out.vegetation.every((v) => v === 0)).toBe(true);

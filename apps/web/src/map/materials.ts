@@ -48,6 +48,7 @@ import {
   MeshBasicNodeMaterial,
   NearestFilter,
   NoColorSpace,
+  RedFormat,
   RepeatWrapping,
   RGBAFormat,
   RGFormat,
@@ -79,6 +80,10 @@ export function createMapUniforms() {
     cameraX: uniform(0),
     /** Provincia seleccionada (0 = ninguna). */
     selected: uniform(0),
+    /** Nivel del mar del año mostrado (m; 0 = el de hoy). */
+    seaLevel: uniform(0),
+    /** Parte del deshielo que ya pasó (0–1). */
+    melted: uniform(1),
   };
 }
 export type MapUniforms = ReturnType<typeof createMapUniforms>;
@@ -88,6 +93,8 @@ export interface MapTextures {
   readonly height: DataTexture;
   /** RG8 NEAREST: id de provincia de 16 bits. */
   readonly ids: DataTexture;
+  /** R8 lineal: cuánto tarda en irse el hielo de la glaciación (0 = nunca hubo). */
+  readonly ice: DataTexture;
   /** RGBA8 NEAREST: color por provincia (tabla de `COLOR_TABLE_WIDTH` de ancho). */
   readonly colors: DataTexture;
   /** Columnas y filas del ráster (celdas). */
@@ -99,7 +106,7 @@ function dataTexture(
   data: Uint8Array | Uint16Array,
   width: number,
   height: number,
-  format: typeof RGBAFormat | typeof RGFormat,
+  format: typeof RGBAFormat | typeof RGFormat | typeof RedFormat,
   type: typeof UnsignedByteType | typeof HalfFloatType,
   filter: typeof LinearFilter | typeof NearestFilter,
   repeatU: boolean,
@@ -121,6 +128,7 @@ export function createMapTextures(
   texels: {
     readonly height: Uint16Array;
     readonly ids: Uint8Array;
+    readonly ice: Uint8Array;
     readonly colors: Uint8Array;
   },
 ): MapTextures {
@@ -128,6 +136,7 @@ export function createMapTextures(
   return {
     height: dataTexture(texels.height, width, height, RGFormat, HalfFloatType, LinearFilter, true),
     ids: dataTexture(texels.ids, width, height, RGFormat, UnsignedByteType, NearestFilter, true),
+    ice: dataTexture(texels.ice, width, height, RedFormat, UnsignedByteType, LinearFilter, true),
     colors: dataTexture(
       texels.colors,
       COLOR_TABLE_WIDTH,
@@ -161,6 +170,8 @@ const SUN = (() => {
  * cero filtrado da una costa suave; una máscara binaria filtrada deja escalones de una celda.
  */
 const COAST_ELEVATION_M = [-20, 5] as const;
+/** Borde del hielo: transición en unidades del deshielo (fraction). */
+const ICE_EDGE = 0.05;
 /** Orilla de los lagos: máscara de lago filtrada (fraction). */
 const LAKE_SHORE = [0.35, 0.65] as const;
 /** Diferencia de color (RGBA 0–1) desde la que dos provincias son de polities distintas. */
@@ -183,7 +194,10 @@ function uvOf(xz: Vec2Node, width: number, height: number): Vec2Node {
   return xz.add(0.5).div(vec2(width, height));
 }
 
-/** Altura del relieve dibujado en el XZ de mundo (la misma en terreno, ríos y marcadores). */
+/**
+ * Altura del relieve dibujado en el XZ de mundo (la misma en terreno, ríos y marcadores). La
+ * plataforma que estuvo en seco se dibuja llana: sus 80 m no se notarían.
+ */
 function surfaceHeight(tx: MapTextures, u: MapUniforms, xz: Vec2Node): FloatNode {
   const elev = texture(tx.height, uvOf(xz, tx.cols, tx.rows)).r;
   return max(elev, 0).mul(u.heightScale);
@@ -223,6 +237,8 @@ export function terrainMaterial(tx: MapTextures, u: MapUniforms): MeshBasicNodeM
   const hs = texture(tx.height, at);
   const elev = hs.r;
   const lake = hs.g;
+  /** Altura sobre el mar del año mostrado (m). */
+  const aboveSea = elev.sub(u.seaLevel);
   const du = vec2(1 / W, 0);
   const dv = vec2(0, 1 / H);
   const h = (o: Vec2Node) => max(texture(tx.height, at.add(o)).r, 0).mul(u.shadeScale);
@@ -234,7 +250,7 @@ export function terrainMaterial(tx: MapTextures, u: MapUniforms): MeshBasicNodeM
   const flatLight = Math.max(SUN.y, 0) * LIGHT.sunIntensity + LIGHT.ambient;
   const shade = light.div(flatLight);
 
-  const land = smoothstep(COAST_ELEVATION_M[0], COAST_ELEVATION_M[1], elev).mul(
+  const land = smoothstep(COAST_ELEVATION_M[0], COAST_ELEVATION_M[1], aboveSea).mul(
     float(1).sub(smoothstep(LAKE_SHORE[0], LAKE_SHORE[1], lake)),
   );
 
@@ -245,11 +261,13 @@ export function terrainMaterial(tx: MapTextures, u: MapUniforms): MeshBasicNodeM
     landBase = mix(landBase, linear(color), smoothstep(from, m, elev));
     from = m;
   }
+  const ice = smoothstep(u.melted, u.melted.add(ICE_EDGE), texture(tx.ice, at).r);
+  landBase = mix(landBase, linear(MAP_STYLE.ice), ice);
 
   // Agua por profundidad; lago donde la elevación filtrada es de tierra pero manda la máscara.
-  const depth = sqrt(elev.negate().div(MAX_DEPTH_M).clamp(0, 1));
+  const depth = sqrt(aboveSea.negate().div(MAX_DEPTH_M).clamp(0, 1));
   const ocean = mix(linear(MAP_STYLE.water.shallow), linear(MAP_STYLE.water.deep), depth);
-  const water = mix(ocean, linear(MAP_STYLE.water.lake), step(0, elev));
+  const water = mix(ocean, linear(MAP_STYLE.water.lake), step(0, aboveSea));
 
   // Provincias: id del texel (NEAREST) y su color en la tabla.
   const idAt = (p: Vec2Node): FloatNode => {
@@ -265,6 +283,9 @@ export function terrainMaterial(tx: MapTextures, u: MapUniforms): MeshBasicNodeM
       ),
     );
   const isLand = (id: FloatNode) => step(0.5, id);
+  /** 1 si la provincia es tierra a esta fecha (`SUBMERGED_RGBA` = bajo el mar). */
+  const isDry = (id: FloatNode, col: Node<'vec4'>) =>
+    isLand(id).mul(float(1).sub(step(0.5, col.r.sub(col.a))));
   const differs = (a: FloatNode, b: FloatNode) => step(0.5, abs(a.sub(b)));
   const pol = MAP_STYLE.political;
   const idC = idAt(at);
@@ -281,9 +302,9 @@ export function terrainMaterial(tx: MapTextures, u: MapUniforms): MeshBasicNodeM
         isLand(idC),
       ),
       political: max(
-        step(COLOR_EPSILON, length(colA.sub(colC))).mul(isLand(idA)),
-        step(COLOR_EPSILON, length(colB.sub(colC))).mul(isLand(idB)),
-      ).mul(isLand(idC)),
+        step(COLOR_EPSILON, length(colA.sub(colC))).mul(isDry(idA, colA)),
+        step(COLOR_EPSILON, length(colB.sub(colC))).mul(isDry(idB, colB)),
+      ).mul(isDry(idC, colC)),
     };
   };
   /** 1 si a `px` píxeles, en alguna de las 4 diagonales, hay otra polity (o ninguna). */
@@ -292,10 +313,11 @@ export function terrainMaterial(tx: MapTextures, u: MapUniforms): MeshBasicNodeM
     const o2 = vec2(o.x, o.y.negate());
     const other = (p: Vec2Node) => {
       const id = idAt(at.add(p));
-      return step(COLOR_EPSILON, length(colorOf(id).sub(colC))).mul(isLand(id));
+      const col = colorOf(id);
+      return step(COLOR_EPSILON, length(col.sub(colC))).mul(isDry(id, col));
     };
     return max(max(other(o), other(o.negate())), max(other(o2), other(o2.negate()))).mul(
-      isLand(idC),
+      isDry(idC, colC),
     );
   };
 
@@ -325,10 +347,10 @@ export function terrainMaterial(tx: MapTextures, u: MapUniforms): MeshBasicNodeM
   color = mix(color, fill.mul(pol.borderDarken), line.political.mul(pol.borderOpacity).mul(land));
 
   const k = MAP_STYLE.coast;
-  const sea = float(1).sub(min(abs(elev).div(max(fwidth(elev), MIN_FWIDTH).mul(k.px)), 1));
+  const sea = float(1).sub(min(abs(aboveSea).div(max(fwidth(elev), MIN_FWIDTH).mul(k.px)), 1));
   const shore = float(1)
     .sub(min(abs(lake.sub(0.5)).div(max(fwidth(lake), MIN_FWIDTH).mul(k.px)), 1))
-    .mul(step(0, elev));
+    .mul(step(0, aboveSea));
   color = mix(color, linear(k.color), max(sea, shore).mul(k.opacity));
 
   const selected = float(1).sub(differs(idC, u.selected)).mul(isLand(idC)).mul(land);
@@ -354,6 +376,9 @@ export function riverMaterial(tx: MapTextures, u: MapUniforms): MeshBasicNodeMat
     .add(dist.mul(RIVER_LIFT_PER_DISTANCE));
   material.positionNode = vec3(positionLocal.x.add(d.x), y, positionLocal.z.add(d.y));
   material.colorNode = linear(MAP_STYLE.water.river);
+  // El cauce termina en la costa del año mostrado.
+  const elev = texture(tx.height, uvOf(positionWorld.xz, tx.cols, tx.rows)).r;
+  material.maskNode = elev.greaterThanEqual(u.seaLevel);
   // El sentido de los triángulos depende del lado de la cinta: se dibujan las dos caras.
   material.side = DoubleSide;
   return material;

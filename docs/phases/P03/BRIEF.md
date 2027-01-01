@@ -112,8 +112,8 @@ En orden de trabajo. Lo marcado **Δ** cambia o agrega algo respecto del plan.
 - [ ] `ws health --seeds 30`: 0 choques de color
 
 **P3.9 Deglaciación** (🔶 D03-a). Va después de P3.10, porque define qué provincias se inundan
-- [ ] Sistema `environment` v1: nivel del mar, provincias sumergidas, evento "el mar cubre…"
-- [ ] La gente se muda a provincias vecinas; qué pasa con asentamientos y capitales, con test
+- [x] Sistema `environment` v1: nivel del mar, provincias sumergidas, evento "el mar cubre…" (D94, D95)
+- [x] La gente se muda a provincias vecinas; qué pasa con asentamientos y capitales, con test (D96)
 
 **P3.11 Parámetros y presets**
 - [ ] 6 tipos de mapa definidos en placas; edad, temperatura y lluvia en "Crear" y en el link

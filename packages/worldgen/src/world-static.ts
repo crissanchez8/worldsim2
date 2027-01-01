@@ -37,17 +37,17 @@ export interface WorldRaster {
   readonly precipitation: Float32Array;
   /** ratio [−1, 1]: (verano − invierno) / (verano + invierno). */
   readonly precipSeasonality: Float32Array;
-  /** Índice de `Biomes` (content); 255 en el agua. */
+  /** Índice de `Biomes` (content); 255 en el agua. La plataforma tiene el de cuando estuvo en seco. */
   readonly biome: Uint8Array;
   /** Cobertura vegetal (score [0, 255]). */
   readonly vegetation: Uint8Array;
-  /** Índice de `Soils` (content); 255 en el agua. */
+  /** Índice de `Soils` (content); 255 en el agua (la plataforma, como `biome`). */
   readonly soil: Uint8Array;
   /** Fertilidad natural del suelo (score [0, 255]). */
   readonly fertility: Uint8Array;
   /** m3_per_s. */
   readonly flow: Float32Array;
-  /** Desagüe D8 (0–7) de tierra y lagos; 255 sin desagüe. */
+  /** Desagüe D8 (0–7) de tierra, lagos y plataforma que estuvo en seco; 255 sin desagüe. */
   readonly flowDir: Uint8Array;
   /** Orden de Strahler (count); 0 donde no hay río. */
   readonly riverOrder: Uint8Array;
@@ -56,15 +56,25 @@ export interface WorldRaster {
   /** Actividad volcánica y sísmica (score [0, 255]). */
   readonly volcanism: Uint8Array;
   readonly seismicity: Uint8Array;
-  /** id de provincia; 0 = agua. */
+  /** Hielo continental (score [0, 255]): sigue tapada mientras `meltedShare` × 255 sea menor. */
+  readonly ice: Uint8Array;
+  /**
+   * id de provincia; 0 = agua. En la plataforma (océano con altura sobre el nivel de su año), la de
+   * mientras estuvo en seco.
+   */
   readonly province: Uint16Array;
-  /** id de zona marítima; 0 = tierra o lago. */
+  /** id de zona marítima (con el mar de hoy); 0 = tierra o lago. */
   readonly seaZone: Uint16Array;
 }
 
 /** Provincias de tierra (SoA). El índice es el id: ids 1..count, el 0 no se usa. */
 export interface ProvinceStatic {
   readonly count: number;
+  /**
+   * Año en que la cubre el mar (P3.9); 0 = nunca. Las inundables llevan los ids más altos; su altura
+   * media es negativa (respecto del mar de hoy).
+   */
+  readonly floodYear: Int32Array;
   /** km2 (de tierra; los lagos no son de ninguna provincia en P1). */
   readonly area: Float64Array;
   /** score [0, 1]. */
@@ -156,7 +166,7 @@ export interface PlaceStatic {
   readonly size: Float32Array;
 }
 
-/** Adyacencias marítimas en CSR: provincia → zonas que toca; zona → zonas vecinas. */
+/** Adyacencias marítimas en CSR: provincia → zonas que toca (o que la cubrieron); zona → vecinas. */
 export interface SeaGraph {
   /** Largo provincias + 2. */
   readonly provinceZonesStart: Uint32Array;
@@ -213,8 +223,10 @@ export function worldArrays(world: WorldStaticData): readonly [string, NumericAr
     ['raster.floodplain', r.floodplain],
     ['raster.volcanism', r.volcanism],
     ['raster.seismicity', r.seismicity],
+    ['raster.ice', r.ice],
     ['raster.province', r.province],
     ['raster.seaZone', r.seaZone],
+    ['provinces.floodYear', p.floodYear],
     ['provinces.area', p.area],
     ['provinces.habitability', p.habitability],
     ['provinces.coastal', p.coastal],
@@ -344,10 +356,13 @@ export function validateWorldStatic(world: WorldStaticData): void {
   if (world.places.name.length !== world.places.count + 1) fail('lugares: faltan nombres');
   for (const id of [...p.river, ...s.sea])
     if (id > world.places.count) fail(`lugar ${id} > ${world.places.count}`);
+  let flooded = 0;
   for (let k = 1; k <= n; k++) {
     if (r.province[(p.seatY[k] ?? 0) * r.width + (p.seatX[k] ?? 0)] !== k)
       fail(`provincia ${k}: su asiento está afuera`);
+    if ((p.floodYear[k] ?? 0) !== 0) flooded++;
   }
+  if (flooded === n) fail('provincias: el mar las cubre a todas');
   if (g.offsets.length !== n + 2) fail(`grafo: offsets de largo ${g.offsets.length}`);
   const edges = g.offsets[n + 1] ?? 0;
   for (const [name, array] of [

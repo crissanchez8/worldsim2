@@ -38,6 +38,14 @@ export interface ProvinceInputs {
   readonly precipitation: Float32Array;
 }
 
+/** Lo que cambia en las provincias que el mar va a cubrir (P3.9). */
+export interface FloodedLand {
+  /** 1 = plataforma en seco al empezar. */
+  readonly exposed: Uint8Array;
+  /** Altura (m) desde la que cada provincia sigue en seco hasta su año; −Infinity = siempre. */
+  readonly dryAboveM: Float32Array;
+}
+
 /** Superficie de una provincia según cuánta gente admite, relativa a la más poblada (ratio ≥ 1). */
 export function sizeFactor(habitability: number): number {
   const density = math.clamp01(habitability / PROVINCES.crowdedHabitability);
@@ -158,7 +166,10 @@ export function provinceStatics(
   province: Uint16Array,
   count: number,
   input: ProvinceInputs,
-): Omit<ProvinceStatic, 'wildSpecies' | 'name' | 'river'> & { readonly moveCost: Float32Array } {
+  { exposed, dryAboveM }: FloodedLand,
+): Omit<ProvinceStatic, 'wildSpecies' | 'name' | 'river' | 'floodYear'> & {
+  readonly moveCost: Float32Array;
+} {
   const { width, height } = g;
   const n = width * height;
   const cells = new Uint32Array(count + 1);
@@ -184,7 +195,9 @@ export function provinceStatics(
   const soils = Soils.rows.length;
   const soilCells = new Uint32Array((count + 1) * soils);
 
-  const ocean = (j: number) => j >= 0 && input.water[j] === Water.ocean;
+  // Para una provincia inundable, el mar es el de entonces.
+  const ocean = (i: number, j: number) =>
+    j >= 0 && input.water[j] === Water.ocean && !(exposed[i] && exposed[j]);
   for (let i = 0; i < n; i++) {
     const p = province[i] ?? 0;
     if (p === 0) continue;
@@ -220,10 +233,10 @@ export function provinceStatics(
     if (input.navigable[i]) navigableRiver[p] = 1;
     if (!coastal[p]) {
       if (
-        ocean(y * width + ((x + 1) % width)) ||
-        ocean(y * width + ((x + width - 1) % width)) ||
-        ocean(y > 0 ? i - width : -1) ||
-        ocean(y + 1 < height ? i + width : -1)
+        ocean(i, y * width + ((x + 1) % width)) ||
+        ocean(i, y * width + ((x + width - 1) % width)) ||
+        ocean(i, y > 0 ? i - width : -1) ||
+        ocean(i, y + 1 < height ? i + width : -1)
       ) {
         coastal[p] = 1;
       }
@@ -286,7 +299,7 @@ export function provinceStatics(
   const bestSeat = new Float64Array(count + 1).fill(-Infinity);
   for (let i = 0; i < n; i++) {
     const p = province[i] ?? 0;
-    if (p === 0) continue;
+    if (p === 0 || (input.elevation[i] ?? 0) < (dryAboveM[p] ?? 0)) continue;
     const x = i % width;
     const y = (i - x) / width;
     const dx = wrapDx(width, out.centroidX[p] ?? 0, x);

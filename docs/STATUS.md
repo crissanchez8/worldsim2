@@ -5,10 +5,10 @@
 
 | | |
 |---|---|
-| **Última actualización** | 2026-12-31 |
+| **Última actualización** | 2027-01-01 |
 | **Fase actual** | P3 — El planeta físico |
 | **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82; checkpoints 1 y 2 aprobados, D84 y D87) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
-| **Próximo paso** | P3.9 deglaciación (sistema `environment` v1: nivel del mar, provincias que se inundan y mudanzas, D75). Después P3.11 parámetros y presets, y frenar en el 🎨 checkpoint 3 (maquetas) |
+| **Próximo paso** | P3.11 parámetros y presets (6 tipos de mapa; edad, temperatura y lluvia en "Crear" y en el link; mundo degenerado y mundos viejos con mensaje claro, D82). Después, frenar en el 🎨 checkpoint 3 (maquetas) |
 | **Bloqueos** | Ninguno |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0, P1 y P2 mergeadas (PR #1, #2 y #3) · rama `phase/p03-planeta` (local) · producción en https://worldsim2.pages.dev |
 
@@ -34,6 +34,19 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2027-01-01 (sesión P3-1, P3.9 hecha):**
+  - **el mar sube (motor 0.7.0, D75, D94–D96):** de −80 m en el 12.000 a.C. al nivel de hoy en el 500 a.C. Según el mundo, entre 116 y 318 provincias (3 a 11 % de la tierra inicial) quedan bajo el agua en su año;
+  - **la gente se muda** a las provincias vecinas secas con su cultura y lo que sabe hacer. El asentamiento desaparece, la capital se muda y un estado sin tierra seca termina. En las corridas medidas nadie murió por la inundación;
+  - **pueblos aislados:** unas 10 veces por historia el agua corta un paso de tierra con gente del otro lado. P4 lo usa para culturas e idiomas;
+  - **se ve:** la costa y el hielo cambian con el año, también al rebobinar; los ríos llegan hasta la costa de entonces; hay eventos nuevos, con ícono, y la ficha dice "bajo el mar desde…". Revisado en Chrome en dos mundos y cuatro fechas;
+  - **el hielo solo se dibuja:** no afecta a la población hasta P4 (D75). La curva del mar es aproximada (D94);
+  - **30 mundos medianos:** 27 de 30 con todo en verde, igual que antes y con las mismas tres pangeas (5, 11 y 14);
+  - **30 historias:** 0 errores, 0 choques de color y 25 estados como mínimo en el 1 d.C. La población cambia 7 % en el 10.000 a.C. y nada desde el 5000 a.C. (mediana semilla a semilla). Sigue pendiente la recalibración de P3.14 (D83, D90);
+  - **tiempo:** mundo mediano **9,7 s** en Node (antes 11,3; tope 12). El ruido por filas y el montículo se reescribieron con los mismos bits. "Crear", 298 kB (tope 340);
+  - los tests nuevos se probaron con 46 roturas a propósito: se detectan todas (al principio, seis no);
+  - `pnpm check` en verde; determinismo Node = Chromium en la corrida completa; galería 25 de 25; E2E de la web 5 de 6 (la que falla abre Firefox, que no arranca acá: lo corre el CI). Una de las cinco se cortó por tiempo en la primera pasada, con la Mac en reposo, y pasó sola. **Sin medir:** tiempos en Chrome con GPU real en 0.7.0, y Firefox;
+  - al subir la rama sigue pendiente regenerar la línea base del bench del CI. LEARNINGS L-046 a L-048. Rama sin subir.
+
 - **2026-12-31 (sesión P3-1, P3.10 hecha):**
   - **provincias nuevas (motor 0.6.0, D91):** más chicas donde la tierra admite más gente, con fronteras que tienden a ríos grandes y crestas. Las islas chicas se suman a la costa cercana o forman archipiélagos;
   - **mares (D92):** aguas costeras y océano abierto por separado, y estrechos de hasta 100 km. La corriente por zona queda para cuando haya navegación;

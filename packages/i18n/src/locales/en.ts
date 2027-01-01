@@ -17,6 +17,7 @@ export const en: Catalog = {
       biomes: 'biomes',
       soils: 'soils',
       provinces: 'provinces',
+      floodlands: 'drowning lands',
       resources: 'resources',
       seas: 'seas',
       graph: 'routes',
@@ -197,6 +198,7 @@ export const en: Catalog = {
       back: 'Back to the previous card',
       open: 'Open the card',
       notYet: 'Does not exist yet at this date.',
+      underwater: 'under the sea since {{year}}',
       owner: 'Owner',
       settlement: 'Settlement',
       population: 'Population',
@@ -223,6 +225,7 @@ export const en: Catalog = {
         active: 'active',
         absorbed: 'absorbed by another state',
         conquered: 'conquered',
+        flooded: 'now under the sea',
       },
       capital: 'Capital',
       provinces: 'Provinces',
@@ -380,6 +383,15 @@ export const en: Catalog = {
     en: 'English',
   },
   events: {
+    sea: {
+      flooded: 'The sea covers {{province}}',
+      flooded_people_one: 'The sea covers {{province}} and one person moves away',
+      flooded_people_other: 'The sea covers {{province}} and {{count, number}} people move away',
+      isolated: 'The sea cuts the way through {{province}}',
+      isolated_people_one: 'The sea cuts the way through {{province}} and isolates one person',
+      isolated_people_other:
+        'The sea cuts the way through {{province}} and isolates {{count, number}} people',
+    },
     territory: {
       changed: '{{province}} passes from {{from}} to {{to}}',
     },
@@ -397,6 +409,7 @@ export const en: Catalog = {
       founded: '{{settlement}} is founded in {{province}}',
       grew: '{{settlement}} grows into a {{level}}',
       declined: '{{settlement}} declines into a {{level}}',
+      abandoned: '{{settlement}} sinks under the sea',
     },
     polity: {
       formed: '{{polity}} arises in {{province}}',

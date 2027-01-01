@@ -17,7 +17,7 @@ export interface WorldSummary {
   readonly activePolities: number;
   /** Población de la polity más grande (persons). */
   readonly largestPolity: number;
-  /** Fracción de provincias con dueño (fraction). */
+  /** Fracción de las provincias en seco que tienen dueño (fraction). */
   readonly ownedShare: number;
   readonly activeWars: number;
   /** Claves de las innovaciones conocidas en algún lugar. */
@@ -71,9 +71,11 @@ export function summarize(w: SimContext, year: number): WorldSummary {
   const agriculture = 1 << Innovations.indexOf('agriculture');
   let farming = 0;
   let owned = 0;
+  let dry = 0;
   for (let p = 1; p <= n; p++) {
     if (((bits[p - 1] ?? 0) & agriculture) !== 0) farming++;
     if ((owner[p - 1] ?? 0) !== 0) owned++;
+    if (province.column('submerged')[p - 1] === 0) dry++;
   }
   const dominant = dominantEra(w, population);
   const byLevel = new Array<number>(5).fill(0);
@@ -102,7 +104,7 @@ export function summarize(w: SimContext, year: number): WorldSummary {
     urbanization: population > 0 ? urban / population : 0,
     activePolities: active,
     largestPolity: largest,
-    ownedShare: n > 0 ? owned / n : 0,
+    ownedShare: dry > 0 ? owned / dry : 0,
     activeWars: wars,
     innovations: Innovations.rows.filter((_, i) => (world & (1 << i)) !== 0).map((r) => r.key),
     dominantEra: Eras.rows[dominant]?.key ?? 'prehistory',

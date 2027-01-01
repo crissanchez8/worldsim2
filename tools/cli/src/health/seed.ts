@@ -125,7 +125,8 @@ export function runSeed(params: WorldParams, sample: number, years?: number): Se
   let ended = 0;
   for (const [, rec] of polity.entries()) if (rec.ended !== 0) ended++;
   let landKm2 = 0;
-  for (let p = 1; p <= world.provinces.count; p++) landKm2 += world.provinces.area[p] ?? 0;
+  const { count, area, floodYear } = world.provinces;
+  for (let p = 1; p <= count; p++) if (floodYear[p] === 0) landKm2 += area[p] ?? 0;
 
   return {
     params,

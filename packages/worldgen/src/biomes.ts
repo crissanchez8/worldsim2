@@ -21,6 +21,8 @@ export interface BiomeInput {
   readonly local: LocalClimate;
   /** score [0, 255]. */
   readonly floodplain: Uint8Array;
+  /** 1 = plataforma que estuvo en seco (P3.9): también tuvo su bioma. */
+  readonly exposed: Uint8Array;
 }
 
 /** Clima de cada celda con sus diferencias locales (laderas, bolsones): lo que ven planta y suelo. */
@@ -64,12 +66,12 @@ export function localClimate(
   return { temperature, precipitation };
 }
 
-/** Bioma y vegetación (score [0, 255]) por celda de tierra. */
+/** Bioma y vegetación (score [0, 255]) por celda de tierra, incluida la que después cubrió el mar. */
 export function computeBiomes(
   g: Grid,
   input: BiomeInput,
 ): { biome: Uint8Array; vegetation: Uint8Array } {
-  const { elevation, water, climate, local, floodplain } = input;
+  const { elevation, water, climate, local, floodplain, exposed } = input;
   const n = g.width * g.height;
   const biome = new Uint8Array(n);
   const vegetation = new Uint8Array(n);
@@ -82,7 +84,7 @@ export function computeBiomes(
     flooded: 0,
   };
   for (let i = 0; i < n; i++) {
-    if (water[i] !== Water.land) {
+    if (water[i] !== Water.land && !exposed[i]) {
       biome[i] = NO_BIOME;
       continue;
     }
@@ -135,11 +137,12 @@ export function computeHabitability(
   water: Uint8Array,
   biome: Uint8Array,
   flow: Float32Array,
+  exposed: Uint8Array,
 ): Float32Array {
   const { width, height } = g;
   const out = new Float32Array(width * height);
   for (let i = 0; i < out.length; i++) {
-    if (water[i] !== Water.land) continue;
+    if (water[i] !== Water.land && !exposed[i]) continue;
     let h =
       (Biomes.rows[biome[i] ?? 0]?.habitability ?? 0) * slopeFactor(g, slopeAt(g, elevation, i));
     if ((flow[i] ?? 0) >= HYDROLOGY.riverMinFlow) h += PROVINCES.riverHabitability;
@@ -149,7 +152,8 @@ export function computeHabitability(
       const ny = y + (D8_DY[k] ?? 0);
       if (ny < 0 || ny >= height) continue;
       const j = ny * width + ((x + (D8_DX[k] ?? 0) + width) % width);
-      if (water[j] !== Water.land) {
+      // En la plataforma cuenta la costa de entonces, no la de hoy.
+      if (water[j] !== Water.land && !(exposed[i] && exposed[j])) {
         h += PROVINCES.coastHabitability;
         break;
       }

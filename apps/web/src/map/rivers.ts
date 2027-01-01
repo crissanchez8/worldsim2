@@ -1,7 +1,7 @@
 // Ríos (funciones puras): trazado siguiendo `flowDir` (D8) desde las celdas con caudal ≥ umbral,
 // suavizado y armado de cintas por columna de chunks (para reposicionarlas con el wrap E-O igual
 // que el terreno).
-import { D8_DX, D8_DY, NO_DIR, Water, type WorldRaster } from '@ws/worldgen';
+import { D8_DX, D8_DY, isLake, NO_DIR, Water, type WorldRaster } from '@ws/worldgen';
 import { wrap } from './wrap';
 
 export interface RiverLine {
@@ -26,7 +26,7 @@ function downstream(r: RiverRaster, i: number): number {
 }
 
 /**
- * Tramos de río: cada celda de tierra con caudal ≥ `minFlow` desagua en su vecina D8, y cada lago
+ * Tramos de río: cada celda de tierra (o de la plataforma que estuvo en seco) con caudal ≥ `minFlow` desagua en su vecina D8, y cada lago
  * desagua por su celda de salida si la vecina de tierra es río. Los tramos se encadenan en líneas
  * que empiezan en las nacientes, las confluencias y las salidas de lagos, y terminan en el mar, en
  * un lago o en la próxima confluencia. Cada tramo está en exactamente una línea.
@@ -36,12 +36,11 @@ export function traceRivers(r: RiverRaster, minFlow: number): RiverLine[] {
   const down = new Int32Array(cells).fill(-1);
   const inDegree = new Uint8Array(cells);
   for (let i = 0; i < cells; i++) {
-    const w = r.water[i];
-    if (w === Water.ocean) continue;
     const d = downstream(r, i);
     if (d < 0) continue;
-    const isRiver = w === Water.land && (r.flow[i] ?? 0) >= minFlow;
-    const isOutlet = w === Water.lake && r.water[d] === Water.land && (r.flow[d] ?? 0) >= minFlow;
+    const isRiver = !isLake(r.water[i]) && (r.flow[i] ?? 0) >= minFlow;
+    const isOutlet =
+      r.water[i] === Water.lake && r.water[d] === Water.land && (r.flow[d] ?? 0) >= minFlow;
     if (!isRiver && !isOutlet) continue;
     down[i] = d;
     if (inDegree[d] !== 255) inDegree[d] = (inDegree[d] ?? 0) + 1;
@@ -68,7 +67,8 @@ export function traceRivers(r: RiverRaster, minFlow: number): RiverLine[] {
       xs.push(x);
       zs.push((d - dx) / r.width);
       // En la desembocadura (mar o lago) el ancho sigue el del último tramo de tierra.
-      flows.push(r.water[d] === Water.land ? (r.flow[d] ?? 0) : (r.flow[cur] ?? 0));
+      const mouth = isLake(r.water[d]) || r.flowDir[d] === NO_DIR;
+      flows.push((mouth ? r.flow[cur] : r.flow[d]) ?? 0);
       if (down[d] === -1 || inDegree[d] !== 1) break;
       cur = d;
     }

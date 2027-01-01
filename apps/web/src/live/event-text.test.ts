@@ -67,6 +67,26 @@ describe('texto de los eventos', () => {
     expect(eventText(en.t, registry, war)).toBe('Ashkur declares war on Tell Bar');
   });
 
+  it('el mar: con y sin gente, en singular y en plural', () => {
+    const [es, en] = [createI18n('es'), createI18n('en')];
+    const place = { kind: 'province', id: 5 };
+    const flooded = (displaced: number) => ev('sea.flooded', [], { displaced }, place);
+    expect(eventText(es.t, registry, flooded(0))).toBe('El mar cubre la provincia 5');
+    expect(eventText(es.t, registry, flooded(1))).toBe(
+      'El mar cubre la provincia 5 y una persona se muda',
+    );
+    expect(eventText(es.t, registry, flooded(12_345))).toBe(
+      'El mar cubre la provincia 5 y 12.345 personas se mudan',
+    );
+    expect(eventText(en.t, registry, flooded(12_345))).toMatch(/and 12,345 people move away$/);
+    const isolated = ev('sea.isolated', [], { provinces: 2, population: 800 }, place);
+    expect(eventText(es.t, registry, isolated)).toBe(
+      'El mar corta el paso por la provincia 5 y aísla a 800 personas',
+    );
+    const lost = ev('settlement.abandoned', [{ kind: 'settlement', id: 7 }], { level: 0 }, place);
+    expect(eventText(es.t, registry, lost)).toBe('Oru queda bajo el mar');
+  });
+
   it('sin registro, el nombre cae en "tipo id"; las guerras se nombran por sus bandos', () => {
     const es = createI18n('es');
     expect(entityName(es.t, registry, { kind: 'polity', id: 99 })).toBe('estado 99');

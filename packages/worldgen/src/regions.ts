@@ -14,6 +14,11 @@ export interface SeedOptions {
   readonly size?: (cell: number) => number;
   /** Preferencia por celda en [0, 1]: las mejores se ofrecen antes como semilla. */
   readonly quality?: Float32Array;
+  /**
+   * Mantiene la separación de una región redonda aunque salgan más semillas que `target`: en una
+   * franja angosta las regiones quedan más chicas en vez de alargadas.
+   */
+  readonly keepSpacing?: boolean;
   /** Coordenadas del RNG: seed del mundo y sub-stream de `worldgenProvinces`. */
   readonly seed: number;
   readonly sub: number;
@@ -44,6 +49,7 @@ export function placeSeeds(g: Grid, opts: SeedOptions): Int32Array {
   for (const c of candidates) density += 1 / (opts.size?.(c) ?? 1);
   let base = density / target;
   let seeds = coverWithSeeds(g, order, base, opts.size);
+  if (opts.keepSpacing) return Int32Array.from(seeds).sort((a, b) => a - b);
   // Las costas cortan los discos y entran más semillas: se corrige con lo que salió.
   for (let round = 0; round < MAX_CORRECTIONS; round++) {
     const excess = seeds.length / target;

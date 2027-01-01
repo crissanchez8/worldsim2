@@ -57,6 +57,7 @@ function planet(o: Options = {}): SoilInput {
     floodplain: byte(o.flooded ?? 0),
     volcanism: byte(o.ash ?? 0),
     geology: { orogen: byte(o.orogen ?? 0), oldOrogen: byte(0), basin: byte(0) },
+    exposed: new Uint8Array(n),
   };
 }
 const soils = (o: Options, seed = 1) => computeSoils(seed, g, cellKm, planet(o));

@@ -69,21 +69,6 @@ export function noise3(perm: Perm, x: number, y: number, z: number): number {
   return y0 + w * (y1v - y0);
 }
 
-/** fBm: suma de octavas con lacunaridad 2. Resultado ≈[−1, 1]. */
-export function fbm3(perm: Perm, x: number, y: number, z: number, octaves: number, gain: number) {
-  let sum = 0;
-  let amp = 1;
-  let norm = 0;
-  let f = 1;
-  for (let o = 0; o < octaves; o++) {
-    sum += amp * noise3(perm, x * f, y * f, z * f);
-    norm += amp;
-    amp *= gain;
-    f *= 2;
-  }
-  return sum / norm;
-}
-
 /** fBm "ridged": crestas afiladas (1 − |ruido|)², para cordilleras. Resultado en [0, 1]. */
 export function ridged3(
   perm: Perm,
@@ -128,8 +113,159 @@ export function cylinderColumns(width: number): {
 }
 
 /**
- * fBm en toda la grilla (`wavelength` en celdas). Con `coarse` > 1 se calcula en una grilla más
- * gruesa y se interpola: para ruido suave da casi lo mismo por una fracción del costo.
+ * Gradientes de Perlin por componente: lo mismo que `grad` pero como producto, sin ramas que el
+ * procesador no puede anticipar.
+ */
+const GRAD_X = Float64Array.of(1, -1, 1, -1, 1, -1, 1, -1, 0, 0, 0, 0, 1, 0, -1, 0);
+const GRAD_Y = Float64Array.of(1, 1, -1, -1, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 1, -1);
+const GRAD_Z = Float64Array.of(0, 0, 0, 0, 1, 1, -1, -1, 1, 1, -1, -1, 0, 1, 0, -1);
+
+/** Lo que una octava repite en todas las filas: cubo del ruido, lugar adentro y suavizado, por columna. */
+interface OctaveColumns {
+  readonly cellX: Uint8Array;
+  readonly cellY: Uint8Array;
+  readonly dx: Float64Array;
+  readonly dy: Float64Array;
+  readonly u: Float64Array;
+  readonly v: Float64Array;
+}
+
+function octaveColumns(
+  cx: Float64Array,
+  cy: Float64Array,
+  frequency: number,
+  lacunarity: number,
+): OctaveColumns {
+  const n = cx.length;
+  const c = {
+    cellX: new Uint8Array(n),
+    cellY: new Uint8Array(n),
+    dx: new Float64Array(n),
+    dy: new Float64Array(n),
+    u: new Float64Array(n),
+    v: new Float64Array(n),
+  };
+  for (let i = 0; i < n; i++) {
+    const x = (cx[i] ?? 0) * frequency * lacunarity;
+    const y = (cy[i] ?? 0) * frequency * lacunarity;
+    const dx = x - Math.floor(x);
+    const dy = y - Math.floor(y);
+    c.cellX[i] = Math.floor(x) & 255;
+    c.cellY[i] = Math.floor(y) & 255;
+    c.dx[i] = dx;
+    c.dy[i] = dy;
+    c.u[i] = fade(dx);
+    c.v[i] = fade(dy);
+  }
+  return c;
+}
+
+/** `noise3` en toda una fila (mismos bits): `z` es igual para todas las columnas. */
+function noiseRow(perm: Perm, c: OctaveColumns, z: number, out: Float64Array): void {
+  const Z = Math.floor(z) & 255;
+  const dz = z - Math.floor(z);
+  const z1 = dz - 1;
+  const w = fade(dz);
+  let cellX = -1;
+  let cellY = -1;
+  // Gradiente de cada vértice del cubo; las columnas seguidas suelen compartirlo.
+  let h000 = 0;
+  let h100 = 0;
+  let h010 = 0;
+  let h110 = 0;
+  let h001 = 0;
+  let h101 = 0;
+  let h011 = 0;
+  let h111 = 0;
+  for (let i = 0; i < out.length; i++) {
+    const X = c.cellX[i] ?? 0;
+    const Y = c.cellY[i] ?? 0;
+    if (X !== cellX || Y !== cellY) {
+      cellX = X;
+      cellY = Y;
+      const A = (perm[X] ?? 0) + Y;
+      const AA = (perm[A] ?? 0) + Z;
+      const AB = (perm[A + 1] ?? 0) + Z;
+      const B = (perm[X + 1] ?? 0) + Y;
+      const BA = (perm[B] ?? 0) + Z;
+      const BB = (perm[B + 1] ?? 0) + Z;
+      h000 = (perm[AA] ?? 0) & 15;
+      h100 = (perm[BA] ?? 0) & 15;
+      h010 = (perm[AB] ?? 0) & 15;
+      h110 = (perm[BB] ?? 0) & 15;
+      h001 = (perm[AA + 1] ?? 0) & 15;
+      h101 = (perm[BA + 1] ?? 0) & 15;
+      h011 = (perm[AB + 1] ?? 0) & 15;
+      h111 = (perm[BB + 1] ?? 0) & 15;
+    }
+    const dx = c.dx[i] ?? 0;
+    const dy = c.dy[i] ?? 0;
+    const u = c.u[i] ?? 0;
+    const v = c.v[i] ?? 0;
+    const x1 = dx - 1;
+    const y1 = dy - 1;
+    const g000 = (GRAD_X[h000] ?? 0) * dx + (GRAD_Y[h000] ?? 0) * dy + (GRAD_Z[h000] ?? 0) * dz;
+    const g100 = (GRAD_X[h100] ?? 0) * x1 + (GRAD_Y[h100] ?? 0) * dy + (GRAD_Z[h100] ?? 0) * dz;
+    const g010 = (GRAD_X[h010] ?? 0) * dx + (GRAD_Y[h010] ?? 0) * y1 + (GRAD_Z[h010] ?? 0) * dz;
+    const g110 = (GRAD_X[h110] ?? 0) * x1 + (GRAD_Y[h110] ?? 0) * y1 + (GRAD_Z[h110] ?? 0) * dz;
+    const g001 = (GRAD_X[h001] ?? 0) * dx + (GRAD_Y[h001] ?? 0) * dy + (GRAD_Z[h001] ?? 0) * z1;
+    const g101 = (GRAD_X[h101] ?? 0) * x1 + (GRAD_Y[h101] ?? 0) * dy + (GRAD_Z[h101] ?? 0) * z1;
+    const g011 = (GRAD_X[h011] ?? 0) * dx + (GRAD_Y[h011] ?? 0) * y1 + (GRAD_Z[h011] ?? 0) * z1;
+    const g111 = (GRAD_X[h111] ?? 0) * x1 + (GRAD_Y[h111] ?? 0) * y1 + (GRAD_Z[h111] ?? 0) * z1;
+    const x00 = g000 + u * (g100 - g000);
+    const x10 = g010 + u * (g110 - g010);
+    const x01 = g001 + u * (g101 - g001);
+    const x11 = g011 + u * (g111 - g011);
+    const y0 = x00 + v * (x10 - x00);
+    const y1v = x01 + v * (x11 - x01);
+    out[i] = y0 + w * (y1v - y0);
+  }
+}
+
+/**
+ * Suma de octavas (lacunaridad 2) en las filas [from, to) de `out`, que tienen que estar en 0. Con
+ * `ridged`, cada octava es (1 − |ruido|)², como en `ridged3`.
+ */
+function addOctaves(
+  perm: Perm,
+  width: number,
+  frequency: number,
+  octaves: number,
+  gain: number,
+  ridged: boolean,
+  rows: readonly (readonly [number, number])[],
+  out: Float64Array,
+): void {
+  const { cx, cy } = cylinderColumns(width);
+  const row = new Float64Array(width);
+  let amp = 1;
+  let norm = 0;
+  let lacunarity = 1;
+  for (let o = 0; o < octaves; o++) {
+    const columns = octaveColumns(cx, cy, frequency, lacunarity);
+    for (const [from, to] of rows) {
+      for (let y = from; y < to; y++) {
+        noiseRow(perm, columns, y * frequency * lacunarity, row);
+        const start = y * width;
+        for (let x = 0; x < width; x++) {
+          const value = row[x] ?? 0;
+          const r = 1 - Math.abs(value);
+          out[start + x] = (out[start + x] ?? 0) + (ridged ? amp * r * r : amp * value);
+        }
+      }
+    }
+    norm += amp;
+    amp *= gain;
+    lacunarity *= 2;
+  }
+  for (const [from, to] of rows) {
+    for (let i = from * width; i < to * width; i++) out[i] = (out[i] ?? 0) / norm;
+  }
+}
+
+/**
+ * fBm en toda la grilla (`wavelength` en celdas), ≈[−1, 1]. Con `coarse` > 1 se calcula en una
+ * grilla más gruesa y se interpola: para ruido suave da casi lo mismo por una fracción del costo.
  */
 export function fbmField(
   perm: Perm,
@@ -140,18 +276,15 @@ export function fbmField(
   coarse = 1,
 ): Float64Array {
   const c = { width: g.width / coarse, height: g.height / coarse };
-  const { cx, cy } = cylinderColumns(c.width);
-  const f = coarse / wavelength;
   const out = new Float64Array(c.width * c.height);
-  for (let y = 0; y < c.height; y++) {
-    for (let x = 0; x < c.width; x++) {
-      out[y * c.width + x] = fbm3(perm, (cx[x] ?? 0) * f, (cy[x] ?? 0) * f, y * f, octaves, gain);
-    }
-  }
+  addOctaves(perm, c.width, coarse / wavelength, octaves, gain, false, [[0, c.height]], out);
   return coarse === 1 ? out : resample(c, out, g);
 }
 
-/** Crestas (`ridged3`) en las filas pedidas de la grilla (`wavelength` en celdas); 1 en el resto. */
+/**
+ * Crestas (`ridged3`) en las filas pedidas de la grilla, sin repetir (`wavelength` en celdas); 1 en
+ * el resto.
+ */
 export function ridgedField(
   perm: Perm,
   g: Grid,
@@ -160,22 +293,8 @@ export function ridgedField(
   gain: number,
   rows: readonly (readonly [number, number])[],
 ): Float64Array {
-  const { cx, cy } = cylinderColumns(g.width);
-  const f = 1 / wavelength;
   const out = new Float64Array(g.width * g.height).fill(1);
-  for (const [from, to] of rows) {
-    for (let y = from; y < to; y++) {
-      for (let x = 0; x < g.width; x++) {
-        out[y * g.width + x] = ridged3(
-          perm,
-          (cx[x] ?? 0) * f,
-          (cy[x] ?? 0) * f,
-          y * f,
-          octaves,
-          gain,
-        );
-      }
-    }
-  }
+  for (const [from, to] of rows) out.fill(0, from * g.width, to * g.width);
+  addOctaves(perm, g.width, 1 / wavelength, octaves, gain, true, rows, out);
   return out;
 }

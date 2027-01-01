@@ -70,7 +70,7 @@ describe('Sim · determinismo y continuidad', () => {
   it('golden: hash a los 200 años (si cambia a propósito, subir ENGINE_VERSION y actualizar)', () => {
     const sim = Sim.create(world, {}, { systems: systems() });
     for (let i = 0; i < 200; i++) sim.step();
-    expect(sim.hash()).toBe('a3239e63b44b4ee9');
+    expect(sim.hash()).toBe('fca4d68529d8e556');
   });
 
   it('guardar/cargar a mitad de corrida → continuación idéntica, año por año', () => {

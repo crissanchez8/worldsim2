@@ -20,6 +20,7 @@ export const es = {
       biomes: 'biomas',
       soils: 'suelos',
       provinces: 'provincias',
+      floodlands: 'tierras inundables',
       resources: 'recursos',
       seas: 'mares',
       graph: 'caminos',
@@ -200,6 +201,7 @@ export const es = {
       back: 'Volver a la ficha anterior',
       open: 'Abrir la ficha',
       notYet: 'Todavía no existe a esta fecha.',
+      underwater: 'bajo el mar desde {{year}}',
       owner: 'Dueño',
       settlement: 'Asentamiento',
       population: 'Población',
@@ -226,6 +228,7 @@ export const es = {
         active: 'activo',
         absorbed: 'absorbido por otro estado',
         conquered: 'conquistado',
+        flooded: 'quedó bajo el mar',
       },
       capital: 'Capital',
       provinces: 'Provincias',
@@ -385,6 +388,15 @@ export const es = {
   },
   /** Plantillas de eventos: `events.<clave del evento>` (las exige un test de @ws/sim). */
   events: {
+    sea: {
+      flooded: 'El mar cubre {{province}}',
+      flooded_people_one: 'El mar cubre {{province}} y una persona se muda',
+      flooded_people_other: 'El mar cubre {{province}} y {{count, number}} personas se mudan',
+      isolated: 'El mar corta el paso por {{province}}',
+      isolated_people_one: 'El mar corta el paso por {{province}} y aísla a una persona',
+      isolated_people_other:
+        'El mar corta el paso por {{province}} y aísla a {{count, number}} personas',
+    },
     territory: {
       changed: '{{province}} pasa de {{from}} a {{to}}',
     },
@@ -402,6 +414,7 @@ export const es = {
       founded: 'Se funda {{settlement}} en {{province}}',
       grew: '{{settlement}} crece: ahora es {{level}}',
       declined: '{{settlement}} decae: ahora es {{level}}',
+      abandoned: '{{settlement}} queda bajo el mar',
     },
     polity: {
       formed: 'Nace {{polity}} en {{province}}',

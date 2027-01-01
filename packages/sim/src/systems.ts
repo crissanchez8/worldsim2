@@ -6,6 +6,7 @@ import { ledger } from './ledger';
 import { characters, succession } from './systems/characters';
 import { demography } from './systems/demography';
 import { diplomacy } from './systems/diplomacy';
+import { environment } from './systems/environment';
 import { knowledge } from './systems/knowledge';
 import { military } from './systems/military';
 import { production } from './systems/production';
@@ -37,6 +38,7 @@ export const derive: SimSystem = {
 export const CONSOLIDATION_SYSTEMS: readonly SimSystem[] = [ledger, derive];
 
 export const DEFAULT_SYSTEMS: readonly SimSystem[] = [
+  environment, // 1 · entorno
   production, // 2 · producción
   demography, // 4 · consumo y salud
   knowledge, // 6 · conocimiento

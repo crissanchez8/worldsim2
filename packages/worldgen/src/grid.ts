@@ -17,6 +17,8 @@ export interface GridOptions {
   /** Provincias por fila (count; con wrap E-O) y filas (count). */
   readonly width: number;
   readonly height: number;
+  /** Provincias que cubre el mar: [id, año]. */
+  readonly floods?: readonly (readonly [number, number])[];
 }
 
 /** Lado de cada provincia-celda (km). */
@@ -33,6 +35,8 @@ export function createGridWorld(options: GridOptions): WorldStatic {
   const brownEarth = Soils.indexOf('brownEarth');
 
   const habitability = new Float32Array(n + 1);
+  const floodYear = new Int32Array(n + 1);
+  for (const [id, year] of options.floods ?? []) floodYear[id] = year;
   const coastal = new Uint8Array(n + 1);
   const province = new Uint16Array(cells);
   const centroidX = new Float32Array(n + 1);
@@ -110,11 +114,13 @@ export function createGridWorld(options: GridOptions): WorldStatic {
       floodplain: new Uint8Array(cells),
       volcanism: new Uint8Array(cells),
       seismicity: new Uint8Array(cells),
+      ice: new Uint8Array(cells),
       province,
       seaZone: new Uint16Array(cells),
     },
     provinces: {
       count: n,
+      floodYear,
       area: new Float64Array(n + 1).fill(GRID_CELL_KM * GRID_CELL_KM),
       habitability,
       coastal,

@@ -18,6 +18,7 @@ const TOWN = SettlementLevels.indexOf('town');
 const PRIMOGENITURE = Laws.indexOf('primogeniture');
 const ABSORBED = POLITY_END_REASONS.indexOf('absorbed');
 const CONQUERED = POLITY_END_REASONS.indexOf('conquered');
+const FLOODED = POLITY_END_REASONS.indexOf('flooded');
 const SUB_FORMATION = 1;
 const SUB_ABSORPTION = 2;
 const SUB_EXPANSION = 3;
@@ -40,6 +41,7 @@ export const statecraft: SimSystem = {
       'province.owner',
       'province.cropShare',
       'province.knownInnovations',
+      'province.submerged',
       'pop.province',
       'pop.culture',
       'pop.size',
@@ -75,6 +77,8 @@ export const statecraft: SimSystem = {
     const { count } = w.world.provinces;
     const { provincePopulation, polityPopulation, majorityCulture } = w.derived;
     const owner = province.column('owner');
+    const submerged = province.column('submerged');
+    const underwater = (p: number) => p !== 0 && submerged[p - 1] !== 0;
     const requests = w.buffers.territoryRequests;
     const busy = new Set<number>(); // polities que ya absorbieron o fueron absorbidas este tick
 
@@ -84,7 +88,7 @@ export const statecraft: SimSystem = {
       const own = provincesOf(w, id);
       if (own.length === 0) {
         if (rec.founded >= year) continue;
-        endPolity(w, id, year, CONQUERED);
+        endPolity(w, id, year, underwater(rec.capital) ? FLOODED : CONQUERED);
         tick.events.emit(w.types.polityCollapsed, {
           actors: [{ kind: 'polity', id }],
           ...(rec.capital === 0 ? {} : { place: { kind: 'province', id: rec.capital } }),
@@ -93,11 +97,15 @@ export const statecraft: SimSystem = {
         });
         continue;
       }
-      if ((owner[rec.capital - 1] ?? 0) !== id) {
-        let best = own[0] ?? 0;
-        for (const p of own)
-          if ((provincePopulation[p] ?? 0) > (provincePopulation[best] ?? 0)) best = p;
-        polity.set(id, 'capital', best);
+      if ((owner[rec.capital - 1] ?? 0) !== id || underwater(rec.capital)) {
+        // A la más poblada; si las tapó todas el mar, el año que viene ya no hay polity.
+        let best = 0;
+        for (const p of own) {
+          if (underwater(p)) continue;
+          if (best === 0 || (provincePopulation[p] ?? 0) > (provincePopulation[best] ?? 0))
+            best = p;
+        }
+        if (best !== 0) polity.set(id, 'capital', best);
       }
     }
 
@@ -183,7 +191,7 @@ export const statecraft: SimSystem = {
     const levels = settlementLevels(w.state.settlement, count);
     const crop = province.column('cropShare');
     for (let p = 1; p <= count; p++) {
-      if ((owner[p - 1] ?? 0) !== 0 || (levels[p] ?? -1) < TOWN) continue;
+      if ((owner[p - 1] ?? 0) !== 0 || (levels[p] ?? -1) < TOWN || underwater(p)) continue;
       if (agrarianShare(crop[p - 1] ?? 0) < STATECRAFT.formationMinCrop) continue;
       if (
         rng.rngUniform(seed, rng.Streams.statecraft, SUB_FORMATION, p, year, 0) >=

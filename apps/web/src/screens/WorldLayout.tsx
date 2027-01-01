@@ -100,7 +100,7 @@ export function WorldLayout() {
               {
                 onFrame: (frame, k, political) => {
                   const log = live?.history?.data.events ?? [];
-                  map.showFrame(frame, political, recentBattles(log, k));
+                  map.showFrame(frame, live?.yearAt(k) ?? 0, political, recentBattles(log, k));
                 },
                 onStatus: (status) => {
                   useUi.getState().patch({ status });

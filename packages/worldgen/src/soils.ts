@@ -31,6 +31,8 @@ export interface SoilInput {
   readonly floodplain: Uint8Array;
   readonly volcanism: Uint8Array;
   readonly geology: Geology;
+  /** 1 = plataforma que estuvo en seco (P3.9): también tuvo suelo. */
+  readonly exposed: Uint8Array;
 }
 
 export interface SoilFields {
@@ -113,6 +115,7 @@ export function dustField(seed: number, g: Grid, cellKm: number, input: SoilInpu
 export function computeSoils(seed: number, g: Grid, cellKm: number, input: SoilInput): SoilFields {
   const { elevation, water, climate, local, biome, vegetation, floodplain, volcanism, geology } =
     input;
+  const { exposed } = input;
   const n = g.width * g.height;
   const soil = new Uint8Array(n).fill(NO_SOIL);
   const fertility = new Uint8Array(n);
@@ -145,7 +148,7 @@ export function computeSoils(seed: number, g: Grid, cellKm: number, input: SoilI
     const lat = latitudeOf(g.height, y);
     for (let x = 0; x < g.width; x++) {
       const i = y * g.width + x;
-      if (water[i] !== Water.land) continue;
+      if (water[i] !== Water.land && !exposed[i]) continue;
       const slopeM = slopeAt(g, elevation, i);
       dry.temperature = local.temperature[i] ?? 0;
       dry.precipitation = local.precipitation[i] ?? 0;

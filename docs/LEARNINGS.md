@@ -506,6 +506,33 @@
 - **Cómo detectarlo antes:** todas las etapas suben a la vez, también las que no cambiaron.
 - **Promovido a CLAUDE.md:** no (complementa L-034).
 
+### L-046 · Una medida que da bien no reemplaza mirar el mapa
+- **Fecha / fase:** 2026-12-31 · P3
+- **Origen:** observación propia (provincias inundables)
+- **Contexto:** la cantidad y el tamaño de las provincias inundables daban razonables en los cuatro mundos medidos.
+- **Qué pasó:** al dibujarlas eran tiras de cientos de km pegadas a cada costa. El área estaba bien; la forma, no, y ninguna medida la miraba.
+- **Regla:** todo reparto nuevo del territorio se dibuja y se mira en dos mundos antes de seguir, y lo que se ve mal se vuelve un test de forma.
+- **Cómo detectarlo antes:** comparar el largo de la frontera con el área.
+- **Promovido a CLAUDE.md:** no.
+
+### L-047 · Un test que acepta dos errores no prueba ninguno
+- **Fecha / fase:** 2026-12-31 · P3
+- **Origen:** error propio (invariante I17, visto con roturas a propósito)
+- **Contexto:** el test de "ningún asentamiento bajo el mar" aceptaba que fallara I17 **o** I3, porque el caso armado rompía las dos.
+- **Qué pasó:** con I17 apagada seguía pasando. Lo mostró una de las 37 roturas; otras cinco tampoco las detectaba nadie.
+- **Regla:** el caso de un invariante rompe solo ese invariante, y el test pide su nombre exacto.
+- **Cómo detectarlo antes:** un `|` en el mensaje esperado.
+- **Promovido a CLAUDE.md:** no.
+
+### L-048 · El reloj de pared también cuenta el reposo de la computadora
+- **Fecha / fase:** 2026-12-31 · P3
+- **Origen:** observación propia (tiempos de P3.9)
+- **Contexto:** un test de 7 s tardó 276 y falló por tiempo justo después de cambiar el ruido y el montículo. Parecía un lazo infinito.
+- **Qué pasó:** la Mac entraba en reposo en medio del comando. El código viejo y el nuevo, a la vez: 243 s de reloj y 5 de procesador los dos.
+- **Regla:** ante un tiempo absurdo, comparar reloj con tiempo de procesador (`process.cpuUsage`) y correr la versión anterior al lado antes de buscar el error en el cambio. Un bench cortado por un reposo se repite.
+- **Cómo detectarlo antes:** `pmset -g log | grep -E "Sleep|Wake"`.
+- **Promovido a CLAUDE.md:** no (complementa L-045).
+
 ---
 
 ## Herencia del proyecto anterior (`human-history-simulator`)

@@ -197,6 +197,45 @@ export const PROVINCES = {
   ruggednessScaleM: 400,
 } as const;
 
+/**
+ * Final de la glaciación (P3.9, D75). El nivel del mar va en línea recta entre estos puntos. Hacia
+ * el 10.000 a.C. estaba entre −55 y −62 m (Bard 2010); subió en promedio ≈12 m por milenio, más
+ * lento en el frío del Dryas Reciente (≈10.500–9.500 a.C.) y cada vez menos desde el 6200 a.C.
+ * (Lambeck 2014). Los puntos aproximan esos ritmos; el último tiene que ser 0.
+ */
+export const DEGLACIATION = {
+  /** [year, m respecto del nivel de hoy]. */
+  seaLevel: [
+    [-12_000, -80],
+    [-10_500, -62],
+    [-9500, -55],
+    [-6200, -10],
+    [-4000, -3],
+    [-500, 0],
+  ],
+  /** Llanura pegada a la costa de hoy que se suma a su provincia (km): la mitad de un estrecho. */
+  beltKm: 50,
+  /**
+   * Una provincia inundable tiene al menos este tamaño (fraction de la provincia media) y llega al
+   * menos hasta esta distancia de la costa de hoy (km); si no, también es franja. No se les pide a
+   * las que son un puente.
+   */
+  minShare: 0.25,
+  minReachKm: 150,
+  /** Parte de su tierra (fraction) que tiene que cubrir el mar para que se pierda. */
+  floodedShare: 0.5,
+  /**
+   * Hielo continental: verano con el que se derrite todo (celsius), cuánto más frío era al empezar
+   * en el ecuador y en los polos (celsius), y lluvia (mm_per_year) desde la que se forma y con la
+   * que se forma del todo.
+   */
+  iceSummerC: 1,
+  equatorCoolingC: 4,
+  poleCoolingC: 17,
+  iceFromMm: 150,
+  iceFullMm: 500,
+} as const;
+
 /** Zonas marítimas v2 (P3.10). */
 export const SEAS = {
   /** Aguas costeras: hasta esta distancia de tierra (km); un navegante sin brújula no se alejaba más. */

@@ -37,9 +37,12 @@ function inputs(n: number, over: Partial<ProvinceInputs>): ProvinceInputs {
   };
 }
 
+/** Sin provincias inundables. */
+const dry = { exposed: new Uint8Array(n), dryAboveM: new Float32Array(3).fill(-Infinity) };
+
 function statics(over: Partial<ProvinceInputs>) {
   const province = Uint16Array.from({ length: n }, (_, i) => (west(i) ? WEST : EAST));
-  return provinceStatics(g, cellKm, province, 2, inputs(n, over));
+  return provinceStatics(g, cellKm, province, 2, inputs(n, over), dry);
 }
 
 describe('provinceStatics', () => {
@@ -173,7 +176,7 @@ describe('asiento', () => {
       return (x >= 5 && x < 10) || (x >= 20 && x < 25);
     };
     const province = Uint16Array.from({ length: n }, (_, i) => (land(i) ? 1 : 0));
-    const p = provinceStatics(g, cellKm, province, 1, inputs(n, {}));
+    const p = provinceStatics(g, cellKm, province, 1, inputs(n, {}), dry);
     const at = (x: number, y: number) => province[Math.round(y) * g.width + Math.round(x)];
     expect(at(p.centroidX[1] ?? 0, p.centroidY[1] ?? 0)).toBe(0);
     expect(at(p.seatX[1] ?? 0, p.seatY[1] ?? 0)).toBe(1);

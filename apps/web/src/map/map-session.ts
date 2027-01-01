@@ -2,13 +2,14 @@
 // el renderer (con la caché de shaders fría, el init de WebGPU puede tardar segundos); después arma
 // la `MapView`. React solo muestra el estado (textos por i18n).
 import { NO_LEVEL, type VisualFrame } from '@ws/history';
+import { SIM_DEFAULTS } from '@ws/sim';
 import type { WorldgenStage, WorldStatic } from '@ws/worldgen';
 import {
   createWorldgenClient,
   type WorldgenClient,
   type WorldgenResult,
 } from '../worker/worldgen-client';
-import { type ColorMode, provinceColors } from './colors';
+import { type ColorMode, isSubmerged, markSubmerged, provinceColors } from './colors';
 import { buildMapData } from './map-data';
 import { createRenderer, type Backend, type MapPick, MapView } from './map-view';
 import type { BattleMarker, SettlementMarker } from './markers';
@@ -66,6 +67,10 @@ export class MapSession {
   /** Último marco pedido (se dibuja cuando el mapa termina de prepararse). */
   private lastFrame: VisualFrame | null = null;
   private battles: readonly RecentBattle[] = [];
+  /** Año mostrado: hasta el primer marco, el del inicio de la historia. */
+  private year: number = SIM_DEFAULTS.startYear;
+  /** Provincias bajo el mar en la última tabla de colores (count; −1 = sin tabla todavía). */
+  private submerged = -1;
   private visible = true;
   private disposed = false;
   private readonly cleanups: (() => void)[] = [];
@@ -170,9 +175,10 @@ export class MapSession {
     };
     report.load.mapDataMs = t1 - t0;
     report.load.gpuBuildMs = performance.now() - t1;
+    this.applyYear(view, world);
     await view.start();
     if (this.isDisposed()) return;
-    if (this.lastFrame) this.showFrame(this.lastFrame, this.political, this.battles);
+    if (this.lastFrame) this.showFrame(this.lastFrame, this.year, this.political, this.battles);
     view.setPaused(!this.visible);
     cb.onReady({
       backend: handle.backend,
@@ -188,9 +194,22 @@ export class MapSession {
 
   setColorMode(mode: ColorMode): void {
     this.colorMode = mode;
-    if (this.view && this.world) {
-      this.view.setProvinceColors(provinceColors(mode, this.world.provinces, this.political));
-    }
+    if (this.view && this.world) this.paint(this.view, this.world);
+  }
+
+  private paint(view: MapView, world: WorldStatic): void {
+    const colors = provinceColors(this.colorMode, world.provinces, this.political);
+    view.setProvinceColors(markSubmerged(colors, world.provinces.floodYear, this.year));
+  }
+
+  /** Mar, hielo y colores del año mostrado. Los que no son políticos cambian solo si algo se inundó. */
+  private applyYear(view: MapView, world: WorldStatic): void {
+    view.setYear(this.year);
+    const { count, floodYear } = world.provinces;
+    let submerged = 0;
+    for (let p = 1; p <= count; p++) if (isSubmerged(floodYear, p, this.year)) submerged++;
+    if (this.colorMode === 'political' || submerged !== this.submerged) this.paint(view, world);
+    this.submerged = submerged;
   }
 
   /** El mapa se ve o está tapado por una página (resumen, ficha): tapado no dibuja. */
@@ -207,23 +226,23 @@ export class MapSession {
   }
 
   /**
-   * Muestra un año de la historia: relleno político (el slot de cada provincia a esa fecha, de
+   * Muestra un año de la historia: el mar y el hielo de entonces, relleno político (el slot de cada provincia a esa fecha, de
    * `PoliticalTrack.slotsAt`), asentamientos con las capitales y batallas recientes.
    */
   showFrame(
     frame: VisualFrame,
+    year: number,
     political?: Uint8Array,
     battles: readonly RecentBattle[] = [],
   ): void {
     this.lastFrame = frame;
+    this.year = year;
     this.battles = battles;
     this.political = political;
     const view = this.view;
     const world = this.world;
     if (!view || !world) return;
-    if (this.colorMode === 'political') {
-      view.setProvinceColors(provinceColors('political', world.provinces, political));
-    }
+    this.applyYear(view, world);
     if (!this.markers) return;
     const { seatX, seatY } = world.provinces;
     const capitals = new Set(frame.capitals.values());

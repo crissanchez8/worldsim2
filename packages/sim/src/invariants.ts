@@ -23,7 +23,7 @@ export function totalPopulation(state: SimState): number {
  */
 export function checkInvariants(ctx: SimContext, populationBefore: number): void {
   const { state, world, ledger } = ctx;
-  const { pop, province, polity } = state;
+  const { pop, province, polity, settlement } = state;
   const n = world.provinces.count;
 
   // I2 · conservación: Σ después = Σ antes + nacimientos − muertes (toda causa).
@@ -58,13 +58,31 @@ export function checkInvariants(ctx: SimContext, populationBefore: number): void
     keys.add(key);
   }
 
-  // I4 · cada provincia tiene un dueño activo o ninguno.
+  // I4 · cada provincia tiene un dueño activo o ninguno; bajo el mar no hay dueño, gente ni cultivo.
   if (province.size !== n) throw new InvariantError(`provincias: ${province.size} de ${n}`);
   const owner = province.column('owner');
+  const submerged = province.column('submerged');
+  const crop = province.column('cropShare');
+  const known = province.column('knownInnovations');
   for (let p = 1; p <= n; p++) {
     const o = owner[p - 1] ?? 0;
     if (o !== 0 && !isActivePolity(state, o)) {
       throw new InvariantError(`I4: la provincia ${p} tiene un dueño inactivo (${o})`);
+    }
+    if (submerged[p - 1] === 0) continue;
+    const left =
+      (ctx.derived.provincePopulation[p] ?? 0) > 0 ||
+      o !== 0 ||
+      (crop[p - 1] ?? 0) !== 0 ||
+      (known[p - 1] ?? 0) !== 0;
+    if (left) throw new InvariantError(`I4: la provincia ${p} está bajo el mar y no quedó vacía`);
+  }
+
+  // I17 · ningún asentamiento bajo el mar.
+  for (const row of settlement.rows()) {
+    const p = settlement.column('province')[row] ?? 0;
+    if (submerged[p - 1] !== 0) {
+      throw new InvariantError(`I17: asentamiento ${settlement.idAt(row)} bajo el mar (${p})`);
     }
   }
 

@@ -101,9 +101,11 @@ export function initialize(state: SimState, world: SimWorld, params: SimParams):
   state.world.set('staticHashA', hashA);
   state.world.set('staticHashB', hashB);
 
-  const { count, area, habitability } = world.provinces;
+  const { count, area, habitability, floodYear } = world.provinces;
+  // Una corrida que empieza más tarde encuentra bajo el mar lo que ya se inundó.
+  const drowned = (p: number) => floodYear[p] !== 0 && (floodYear[p] ?? 0) <= year;
   for (let p = 1; p <= count; p++) {
-    const id = state.province.add({ owner: 0, foodSecurity: 1 });
+    const id = state.province.add({ owner: 0, foodSecurity: 1, submerged: drowned(p) ? 1 : 0 });
     if (id !== p) throw new Error(`provincia ${p}: id ${id} (las ids tienen que coincidir)`);
   }
 
@@ -129,7 +131,7 @@ export function initialize(state: SimState, world: SimWorld, params: SimParams):
   const common = Strata.indexOf('common');
   for (let p = 1; p <= count; p++) {
     const persons = (area[p] ?? 0) * (habitability[p] ?? 0) * INITIAL_STATE.foragerDensity;
-    if (persons < LEDGER.minPopSize) continue;
+    if (persons < LEDGER.minPopSize || drowned(p)) continue;
     state.pop.add({
       province: p,
       culture: culture[p] ?? 0,

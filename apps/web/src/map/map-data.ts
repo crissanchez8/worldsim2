@@ -16,6 +16,7 @@ export interface MapData {
   readonly texels: {
     readonly height: Uint16Array;
     readonly ids: Uint8Array;
+    readonly ice: Uint8Array;
     readonly colors: Uint8Array;
   };
   readonly rivers: readonly RiverColumnGeometry[];
@@ -33,6 +34,7 @@ export function buildMapData(world: WorldStatic, colorMode: ColorMode): MapData 
     texels: {
       height: heightTexels(r.elevation, r.water),
       ids: provinceIdTexels(r.province, r.width, r.height),
+      ice: r.ice,
       colors: colorTableTexels(provinceColors(colorMode, world.provinces), world.provinces.count),
     },
     rivers: buildRiverGeometry(lines, r.width, CHUNK_SIZE, (f) =>

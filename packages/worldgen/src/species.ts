@@ -7,7 +7,7 @@ import type { LocalClimate } from './biomes';
 import type { Climate } from './climate';
 import { SPECIES } from './config';
 import { MinHeap } from './heap';
-import type { ProvinceGraph } from './world-static';
+import { neighborsOf, type ProvinceGraph } from './world-static';
 
 export interface SpeciesInput {
   readonly climate: Climate;
@@ -76,12 +76,15 @@ export function poorContinents(seed: number, count: number): Uint8Array {
   return poor;
 }
 
-/** Bits de `WildSpecies` por provincia. */
-export function computeSpecies(seed: number, input: SpeciesInput): Uint32Array {
+/** Bits de `WildSpecies` por provincia. `share`: el de `habitatShare`, si ya se calculó. */
+export function computeSpecies(
+  seed: number,
+  input: SpeciesInput,
+  share = habitatShare(input),
+): Uint32Array {
   const { graph, area } = input;
   const n = area.length - 1;
   const kinds = WildSpecies.rows.length;
-  const share = habitatShare(input, n, kinds);
   const lands = landmasses(graph, area);
   const poor = poorContinents(seed, lands.count);
   const root = rng.createRng(seed).stream(rng.Streams.worldgenSpecies).sub(SUB_HOMELAND);
@@ -117,9 +120,47 @@ export function computeSpecies(seed: number, input: SpeciesInput): Uint32Array {
   return out;
 }
 
+/**
+ * Especies de las provincias inundables (las que siguen a las `permanent`): las que llegan de sus
+ * vecinas y toleran su clima. Se calculan aparte: la plataforma en seco unía continentes, pero lo
+ * que hoy vive en cada uno evolucionó separado.
+ */
+export function spreadToFloodlands(
+  graph: ProvinceGraph,
+  share: Float32Array,
+  permanent: Uint32Array,
+): Uint32Array {
+  const kinds = WildSpecies.rows.length;
+  const n = share.length / kinds - 1;
+  const out = new Uint32Array(n + 1);
+  out.set(permanent);
+  const known = Uint8Array.from(out, (_, p) => (p > 0 && p < permanent.length ? 1 : 0));
+  let front = Array.from({ length: permanent.length - 1 }, (_, k) => k + 1);
+  while (front.length > 0) {
+    // Por anillos: cada provincia recibe de todas las vecinas del anillo anterior.
+    const arriving = new Map<number, number>();
+    for (const p of front) {
+      for (const q of neighborsOf(graph, p))
+        if (!known[q]) arriving.set(q, (arriving.get(q) ?? 0) | (out[p] ?? 0));
+    }
+    front = [...arriving.keys()].sort((a, b) => a - b);
+    for (const q of front) {
+      known[q] = 1;
+      for (const s of speciesIn(arriving.get(q) ?? 0))
+        if ((share[q * kinds + s] ?? 0) >= SPECIES.minShare)
+          out[q] = ((out[q] ?? 0) | (1 << s)) >>> 0;
+    }
+  }
+  return out;
+}
+
 /** Parte de cada provincia (fraction) con el clima de cada especie: [provincia · especies + especie]. */
-function habitatShare(input: SpeciesInput, n: number, kinds: number): Float32Array {
+export function habitatShare(
+  input: Pick<SpeciesInput, 'climate' | 'local' | 'province' | 'area'>,
+): Float32Array {
   const { climate, local, province } = input;
+  const n = input.area.length - 1;
+  const kinds = WildSpecies.rows.length;
   const share = new Float32Array((n + 1) * kinds);
   const cells = new Uint32Array(n + 1);
   const h = { temperature: 0, summer: 0, winter: 0, rain: 0, seasonality: 0 };

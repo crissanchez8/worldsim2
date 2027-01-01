@@ -33,7 +33,13 @@ export const demography: SimSystem = {
     name: 'demography',
     phase: 'consumption',
     cadence: { kind: 'annual' },
-    reads: ['pop.province', 'pop.size', 'province.foodSecurity', 'province.knownInnovations'],
+    reads: [
+      'pop.province',
+      'pop.size',
+      'province.foodSecurity',
+      'province.knownInnovations',
+      'province.submerged',
+    ],
     writes: ['province.foodSecurity'],
     emits: ['famine.started', 'famine.ended'],
     consumes: ['productionOutput'],
@@ -55,6 +61,7 @@ export const demography: SimSystem = {
 
     const security = province.column('foodSecurity');
     const bits = province.column('knownInnovations');
+    const submerged = province.column('submerged');
     const { provincePopulation, popRowsStart, popRows } = w.derived;
     const deltas = w.buffers.popDeltas;
     deltas.reserve(pop.size * 3);
@@ -67,7 +74,8 @@ export const demography: SimSystem = {
 
     for (let p = 1; p <= n; p++) {
       const population = provincePopulation[p] ?? 0;
-      if (population <= 0) continue;
+      // La que se inunda este año se vacía entera: no nace ni muere nadie ahí.
+      if (population <= 0 || submerged[p - 1] !== 0) continue;
       // Cosecha variable: ruido normal acotado a ±3σ.
       const noise = math.clamp(draw.at(p, tick.year).normal(), -3, 3) * DEMOGRAPHY.harvestNoiseSd;
       const ratio = ((food[p] ?? 0) * (1 + noise)) / (population * PRODUCTION.foodNeedT);

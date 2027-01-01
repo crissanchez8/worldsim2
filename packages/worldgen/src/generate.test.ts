@@ -34,7 +34,7 @@ describe('worldgen v2 · determinismo', () => {
   });
 
   it('golden del mundo chico (si cambia a propósito, subir ENGINE_VERSION y actualizar)', () => {
-    expect(world().hash).toBe('0c29ba867e186e6c');
+    expect(world().hash).toBe('b7d06cabfb49757a');
   });
 
   it('avisa cada etapa en orden', () => {

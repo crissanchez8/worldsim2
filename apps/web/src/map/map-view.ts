@@ -6,7 +6,7 @@
 // pasa P1.3/P1.6), `setSettlements`, `setBattles`, `setVerticalExaggeration`, `onHover`,
 // `onSelect`. Todo texto lo pone la UI (i18n); esta clase no tiene strings visibles.
 import { Color, Fog, PerspectiveCamera, Scene, Vector3, WebGPURenderer } from 'three/webgpu';
-import type { WorldStatic } from '@ws/worldgen';
+import { meltedShare, seaLevelAt, type WorldStatic } from '@ws/worldgen';
 import { createGpuQueueProbe, type GpuQueueProbe, waitGpuIdle } from './bench/gpu-queue';
 import { FrameRecorder, percentile } from './bench/metrics';
 import { tourPose } from './bench/tour';
@@ -267,7 +267,7 @@ export class MapView {
     report.memory = {
       threeTexturesBytes: NaN,
       threeBuffersBytes: NaN,
-      mapTexturesBytes: width * height * (4 + 4 + 2) + tableBytes,
+      mapTexturesBytes: width * height * (4 + 4 + 2 + 1) + tableBytes,
       terrainGeometryBytes: this.terrain.geometry.bytes,
       riverBytes: this.rivers.bytes,
     };
@@ -336,6 +336,12 @@ export class MapView {
     const image = this.textures.colors.image as { data: Uint8Array };
     colorTableTexels(rgba, this.world.provinces.count, image.data);
     this.textures.colors.needsUpdate = true;
+  }
+
+  /** El mar y el hielo de ese año. */
+  setYear(year: number): void {
+    this.uniforms.seaLevel.value = seaLevelAt(year);
+    this.uniforms.melted.value = meltedShare(year);
   }
 
   setSettlements(markers: readonly SettlementMarker[]): void {
@@ -407,7 +413,7 @@ export class MapView {
       this.limits.far,
     );
     if (!hit) return null;
-    const cell = pickCell(raster, hit.x, hit.z);
+    const cell = pickCell(raster, hit.x, hit.z, this.uniforms.seaLevel.value);
     return cell ? { ...cell, worldX: hit.x, worldZ: hit.z } : null;
   }
 

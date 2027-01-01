@@ -9,8 +9,25 @@ import {
   hexToRgb,
   POLITICAL_RGB,
   hslToRgb,
+  isSubmerged,
+  markSubmerged,
   provinceColors,
+  SUBMERGED_RGBA,
 } from './colors';
+
+describe('provincias bajo el mar', () => {
+  it('se marcan desde el año en que se inundan; las demás conservan su color', () => {
+    const floodYear = Int32Array.from([0, 0, -9000, -5000]);
+    const paint = (year: number) =>
+      markSubmerged(new Uint8Array(4 * COLOR_STRIDE).fill(200), floodYear, year);
+    const at = (rgba: Uint8Array, id: number) => [...rgba.subarray(id * 4, id * 4 + 4)];
+    expect(at(paint(-9001), 2)).toEqual([200, 200, 200, 200]);
+    expect(at(paint(-9000), 2)).toEqual([...SUBMERGED_RGBA]);
+    expect(at(paint(-9000), 3)).toEqual([200, 200, 200, 200]);
+    expect(at(paint(1900), 1)).toEqual([200, 200, 200, 200]);
+    expect([1, 2, 3].map((id) => isSubmerged(floodYear, id, -5000))).toEqual([false, true, true]);
+  });
+});
 
 describe('colores por provincia', () => {
   const provinces = { count: 4, dominantBiome: Uint8Array.from([255, 0, 3, 3, 8]) };

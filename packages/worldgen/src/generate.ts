@@ -7,13 +7,15 @@ import { computeClimate } from './climate';
 import { computeDeposits } from './deposits';
 import { PLANET } from './config';
 import { nearestShore } from './crossings';
-import { provinceGraph, provinceLinks, seaGraph } from './graph';
+import { exposedShelf, extendRivers, iceCover } from './deglaciation';
+import { assignFloodlands } from './floodlands';
+import { type Links, provinceGraph, provinceLinks, seaGraph } from './graph';
 import { computeHydrology } from './hydrology';
 import { namePlaces } from './places';
 import { assignProvinces, provinceStatics } from './provinces';
 import { assignSeaZones, seaZoneStatics } from './seas';
 import { computeSoils } from './soils';
-import { computeSpecies } from './species';
+import { computeSpecies, habitatShare, spreadToFloodlands } from './species';
 import type { TectonicFields } from './tectonics';
 import { buildTerrain } from './terrain';
 import {
@@ -33,6 +35,7 @@ export const WORLDGEN_STAGES = [
   'biomes',
   'soils',
   'provinces',
+  'floodlands',
   'resources',
   'seas',
   'graph',
@@ -101,6 +104,8 @@ export function generateWorld(
     cellKm,
   );
   const { water, flow } = rivers;
+  const exposed = exposedShelf(elevation, water);
+  extendRivers(g, elevation, water, exposed, flow, rivers.flowDir);
 
   stage('biomes');
   const local = localClimate(params.seed, g, cellKm, climate);
@@ -110,8 +115,9 @@ export function generateWorld(
     climate,
     local,
     floodplain: rivers.floodplain,
+    exposed,
   });
-  const habitability = computeHabitability(g, elevation, water, biome, flow);
+  const habitability = computeHabitability(g, elevation, water, biome, flow, exposed);
 
   stage('soils');
   const { arable, ...soils } = computeSoils(params.seed, g, cellKm, {
@@ -125,6 +131,7 @@ export function generateWorld(
     floodplain: rivers.floodplain,
     volcanism: terrain.volcanism,
     geology: terrain.geology,
+    exposed,
   });
 
   stage('provinces');
@@ -144,8 +151,24 @@ export function generateWorld(
     temperature,
     precipitation,
   };
-  const { province, count } = assignProvinces(params.seed, g, size.provinceTarget, cellKm, input);
-  const { moveCost, ...provinces } = provinceStatics(g, cellKm, province, count, input);
+  const today = assignProvinces(params.seed, g, size.provinceTarget, cellKm, input);
+  const { province } = today;
+  const links = provinceLinks(g, cellKm, province, shore);
+
+  stage('floodlands');
+  const flooded = assignFloodlands(params.seed, g, cellKm, {
+    elevation,
+    water,
+    exposed,
+    shore,
+    links,
+    ...today,
+  });
+  const { count, floodYear } = flooded;
+  const { moveCost, ...provinces } = provinceStatics(g, cellKm, flooded.region, count, input, {
+    exposed,
+    dryAboveM: flooded.dryAboveM,
+  });
 
   stage('resources');
   const deposits = computeDeposits(params.seed, g, cellKm, count, {
@@ -160,22 +183,21 @@ export function generateWorld(
   });
 
   stage('seas');
-  const links = provinceLinks(g, cellKm, province, shore);
   const zones = assignSeaZones(params.seed, g, size.seaZoneTarget, cellKm, water, shore);
   const seaZones = seaZoneStatics(cellKm, zones.seaZone, zones.count, zones.coastal, links.straits);
 
   stage('graph');
-  const graph = provinceGraph(
-    g,
-    cellKm,
-    links,
+  const { centroidX, centroidY, ruggedness } = provinces;
+  const link = (l: Pick<Links, 'land' | 'straits'>, provinceCount: number) =>
+    provinceGraph(g, cellKm, l, provinceCount, centroidX, centroidY, moveCost, ruggedness);
+  const graph = link(
+    {
+      land: new Map([...links.land, ...flooded.borders]),
+      straits: [...links.straits, ...flooded.straits],
+    },
     count,
-    provinces.centroidX,
-    provinces.centroidY,
-    moveCost,
-    provinces.ruggedness,
   );
-  const seas = seaGraph(g, province, zones.seaZone, count, zones.count);
+  const seas = seaGraph(g, province, zones.seaZone, count, zones.count, flooded.region);
 
   stage('places');
   const { places, provinceNames, river, sea } = namePlaces(params.seed, g, cellKm, {
@@ -192,17 +214,26 @@ export function generateWorld(
   });
 
   stage('species');
-  const wildSpecies = computeSpecies(params.seed, {
-    climate,
-    local,
-    province,
+  const share = habitatShare({ climate, local, province: flooded.region, area: provinces.area });
+  const wildSpecies = spreadToFloodlands(
     graph,
-    width: g.width,
-    cellKm,
-    area: provinces.area,
-    centroidX: provinces.centroidX,
-    centroidY: provinces.centroidY,
-  });
+    share,
+    computeSpecies(
+      params.seed,
+      {
+        climate,
+        local,
+        province,
+        graph: link(links, today.count),
+        width: g.width,
+        cellKm,
+        area: provinces.area.subarray(0, today.count + 1),
+        centroidX,
+        centroidY,
+      },
+      share,
+    ),
+  );
 
   stage('hash');
   const data: WorldStaticData = {
@@ -219,10 +250,11 @@ export function generateWorld(
       ...soils,
       volcanism: terrain.volcanism,
       seismicity: terrain.seismicity,
-      province,
+      ice: iceCover(g, temperature, climate.tempAmplitude, precipitation, water, exposed),
+      province: flooded.painted,
       seaZone: zones.seaZone,
     },
-    provinces: { ...provinces, wildSpecies, name: provinceNames, river },
+    provinces: { ...provinces, floodYear, wildSpecies, name: provinceNames, river },
     deposits,
     graph,
     seaZones: { ...seaZones, sea },

@@ -1,6 +1,6 @@
 // Picking en CPU (funciones puras): rayo de cámara → punto del relieve (con la misma altura que
 // dibuja la GPU) → celda → provincia por el ráster de ids. Sin three: se prueba en Node.
-import type { WorldRaster } from '@ws/worldgen';
+import { NO_BIOME, Water, type WorldRaster } from '@ws/worldgen';
 import { cellAt } from './wrap';
 
 export interface Ray {
@@ -71,21 +71,31 @@ export interface CellPick {
   readonly seaZone: number;
 }
 
-/** Lo que hay en el punto de mundo (X, Z) según el ráster (con wrap E-O). */
+/**
+ * Lo que hay en el punto de mundo (X, Z) con el mar a `seaLevel` metros (con wrap E-O): la
+ * plataforma que ese año estaba en seco es tierra.
+ */
 export function pickCell(
-  raster: Pick<WorldRaster, 'width' | 'height' | 'province' | 'water' | 'biome' | 'seaZone'>,
+  raster: Pick<
+    WorldRaster,
+    'width' | 'height' | 'elevation' | 'province' | 'water' | 'biome' | 'seaZone'
+  >,
   worldX: number,
   worldZ: number,
+  seaLevel: number,
 ): CellPick | null {
   const cell = cellAt(raster.width, raster.height, worldX, worldZ);
   if (!cell) return null;
   const i = cell.y * raster.width + cell.x;
+  const water = raster.water[i] ?? 0;
+  const sea = water === Water.ocean && (raster.elevation[i] ?? 0) < seaLevel;
+  const shelf = water === Water.ocean && !sea;
   return {
     cellX: cell.x,
     cellY: cell.y,
-    province: raster.province[i] ?? 0,
-    water: raster.water[i] ?? 0,
-    biome: raster.biome[i] ?? 255,
-    seaZone: raster.seaZone[i] ?? 0,
+    province: sea ? 0 : (raster.province[i] ?? 0),
+    water: shelf ? Water.land : water,
+    biome: sea ? NO_BIOME : (raster.biome[i] ?? NO_BIOME),
+    seaZone: shelf ? 0 : (raster.seaZone[i] ?? 0),
   };
 }

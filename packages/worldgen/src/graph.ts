@@ -36,6 +36,8 @@ export interface Links {
   /** Fronteras de tierra: par (a·65536 + b, a < b) → lados de celda compartidos. */
   readonly land: ReadonlyMap<number, number>;
   readonly straits: readonly Crossing[];
+  /** ¿Se llega de una a la otra por tierra en un paso o dos? */
+  readonly near: (a: number, b: number) => boolean;
 }
 
 /**
@@ -69,13 +71,13 @@ export function provinceLinks(
   const straits = findCrossings(g, cellKm, province, shore, PROVINCES.straitMaxKm).filter(
     ({ a, b }) => !near(a, b),
   );
-  return { land, straits };
+  return { land, straits, near };
 }
 
 export function provinceGraph(
   g: Grid,
   cellKm: number,
-  links: Links,
+  links: Pick<Links, 'land' | 'straits'>,
   count: number,
   centroidX: Float32Array,
   centroidY: Float32Array,
@@ -153,6 +155,8 @@ export function seaGraph(
   seaZone: Uint16Array,
   provinceCount: number,
   zoneCount: number,
+  /** Lo mismo que `province` más las inundables, que ocupan celdas de mar. */
+  region: Uint16Array,
 ): SeaGraph {
   const { width, height } = g;
   const touches = new Set<number>();
@@ -169,6 +173,11 @@ export function seaGraph(
       zoneLinks.add(zj * KEY + zi);
     }
   };
+  // Las inundables: las zonas que las cubrieron.
+  for (let i = 0; i < region.length; i++) {
+    const z = seaZone[i] ?? 0;
+    if (z !== 0 && region[i] !== 0) touches.add((region[i] ?? 0) * KEY + z);
+  }
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;

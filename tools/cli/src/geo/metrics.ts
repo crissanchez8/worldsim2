@@ -63,6 +63,8 @@ export interface GeoMetrics {
   readonly lakes: number;
   readonly lakeShare: number;
   readonly provinces: number;
+  /** Provincias que el mar cubre durante la historia (count). */
+  readonly floodlands: number;
   /** Área de las provincias (km2): percentiles 5, 50 y 95, y máximo. */
   readonly provinceKm2: readonly [number, number, number, number];
   readonly maxDegree: number;
@@ -267,18 +269,26 @@ function lakes(w: WorldStatic) {
   return { lakes: bodies, lakeShare: cells / Math.max(1, cells + land) };
 }
 
+/** Provincias que el mar nunca cubre: la geografía se mide con la costa de hoy. */
+function permanentProvinces(w: WorldStatic): readonly number[] {
+  const out: number[] = [];
+  for (let p = 1; p <= w.provinces.count; p++) if (w.provinces.floodYear[p] === 0) out.push(p);
+  return out;
+}
+
 function provinces(w: WorldStatic) {
-  const { count, area } = w.provinces;
-  const areas = Array.from(area.subarray(1, count + 1)).sort((a, b) => a - b);
+  const permanent = permanentProvinces(w);
+  const areas = permanent.map((p) => w.provinces.area[p] ?? 0).sort((a, b) => a - b);
   let maxDegree = 0;
   let isolated = 0;
-  for (let p = 1; p <= count; p++) {
-    const degree = neighborsOf(w.graph, p).length;
+  for (const p of permanent) {
+    const degree = neighborsOf(w.graph, p).filter((q) => w.provinces.floodYear[q] === 0).length;
     if (degree > maxDegree) maxDegree = degree;
     if (degree === 0) isolated++;
   }
   return {
-    provinces: count,
+    provinces: permanent.length,
+    floodlands: w.provinces.count - permanent.length,
     provinceKm2: [
       percentile(areas, 0.05),
       percentile(areas, 0.5),
@@ -292,22 +302,22 @@ function provinces(w: WorldStatic) {
 
 /** Cuánto coinciden las fronteras con los ríos grandes, contra una celda de tierra cualquiera. */
 function borders(w: WorldStatic) {
-  const { width, height, province, flow } = w.raster;
+  const { width, height, province, water, flow } = w.raster;
   let land = 0;
   let onBorder = 0;
   let river = 0;
   let riverOnBorder = 0;
   for (let i = 0; i < province.length; i++) {
     const own = province[i] ?? 0;
-    if (own === 0) continue;
+    if (own === 0 || water[i] !== Water.land) continue;
     const x = i % width;
     const y = (i - x) / width;
     let touches = 0;
     for (let k = 0; k < 8 && touches === 0; k++) {
       const ny = y + (D8_DY[k] ?? 0);
       if (ny < 0 || ny >= height) continue;
-      const other = province[ny * width + ((x + (D8_DX[k] ?? 0) + width) % width)] ?? 0;
-      if (other !== 0 && other !== own) touches = 1;
+      const j = ny * width + ((x + (D8_DX[k] ?? 0) + width) % width);
+      if (water[j] === Water.land && province[j] !== own) touches = 1;
     }
     land++;
     onBorder += touches;
@@ -323,12 +333,13 @@ function borders(w: WorldStatic) {
 
 /** Lo que ofrece la tierra: suelo, minerales y especies. */
 function riches(w: WorldStatic) {
-  const { count, area, arableFraction, fertility, wildSpecies } = w.provinces;
+  const { area, arableFraction, fertility, wildSpecies } = w.provinces;
+  const permanent = permanentProvinces(w);
   let farmland = 0;
   let fertile = 0;
   let all = 0;
   let barren = 0;
-  for (let p = 1; p <= count; p++) {
+  for (const p of permanent) {
     const km2 = (area[p] ?? 0) * (arableFraction[p] ?? 0);
     farmland += km2;
     fertile += km2 * (fertility[p] ?? 0);
@@ -342,7 +353,7 @@ function riches(w: WorldStatic) {
     for (let k = 1; k <= deposits.count; k++) {
       if (deposits.resource[k] === resource) found.add(deposits.province[k] ?? 0);
     }
-    return found.size / count;
+    return found.size / permanent.length;
   };
   return {
     fertility: fertile / Math.max(1, farmland),
@@ -350,7 +361,7 @@ function riches(w: WorldStatic) {
     tinShare: withResource('tin'),
     minerals: new Set(deposits.resource.subarray(1)).size,
     species: speciesIn(all >>> 0).length,
-    barrenShare: barren / count,
+    barrenShare: barren / permanent.length,
   };
 }
 

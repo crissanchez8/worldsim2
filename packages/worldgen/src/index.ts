@@ -1,6 +1,7 @@
 export { NO_BIOME } from './biomes';
 export { type Climate, type ClimateOptions, computeClimate } from './climate';
 export { PLANET } from './config';
+export { meltedShare, seaLevelAt } from './deglaciation';
 export { type Deposits, depositsOf } from './deposits';
 export {
   generateWorld,

@@ -7,6 +7,7 @@ import { rng } from '@ws/core';
 import { KNOWLEDGE } from '../config';
 import type { SimSystem } from '../context';
 import { withInnovations } from '../stats';
+import { refuges } from './environment';
 
 interface Rule {
   readonly bit: number;
@@ -47,6 +48,7 @@ export const knowledge: SimSystem = {
     reads: [
       'province.knownInnovations',
       'province.owner',
+      'province.submerged',
       'pop.size',
       'settlement.province',
       'settlement.level',
@@ -61,14 +63,24 @@ export const knowledge: SimSystem = {
     const bitsColumn = province.column('knownInnovations');
     const before = bitsColumn.slice(0, count); // conocimiento del inicio del tick (fila = id − 1)
     const owner = province.column('owner');
+    // Lo que sabía una provincia inundada se va con su gente.
+    const submerged = province.column('submerged');
+    const brought = new Uint32Array(count + 1);
+    for (let p = 1; p <= count; p++) {
+      const bits = before[p - 1] ?? 0;
+      if (submerged[p - 1] === 0 || bits === 0) continue;
+      for (const q of refuges(w, p)) brought[q] = (brought[q] ?? 0) | bits;
+      bitsColumn[p - 1] = before[p - 1] = 0;
+    }
     const levels = settlementLevels(w.state.settlement, count);
     const stream = rng.createRng(w.world.params.seed).stream(rng.Streams.knowledge);
     let world = w.derived.worldInnovations;
 
     for (let p = 1; p <= count; p++) {
       const population = w.derived.provincePopulation[p] ?? 0;
-      if (population <= 0) continue;
+      if (population <= 0 || submerged[p - 1] !== 0) continue;
       const bits = before[p - 1] ?? 0;
+      const newcomers = brought[p] ?? 0;
       const areaKm2 = area[p] ?? 0;
       const density = areaKm2 > 0 ? population / areaKm2 : 0;
       const sizeFactor =
@@ -77,13 +89,18 @@ export const knowledge: SimSystem = {
       const diffusion = KNOWLEDGE.diffusionBase * withInnovations('diffusionRate', 1, bits);
       let learned = 0;
       RULES.forEach((rule, i) => {
-        if ((bits & rule.bit) !== 0 || (bits & rule.prereqMask) !== rule.prereqMask) return;
+        if ((bits & rule.bit) !== 0) return;
+        if (((bits | newcomers) & rule.prereqMask) !== rule.prereqMask) return;
         // El suelo exigido es para INVENTAR; para adoptar alcanza con algo cultivable.
         const arable = arableFraction[p] ?? 0;
         if (rule.arable > 0 && arable <= 0) return;
         const canInvent = arable >= rule.arable;
         if (rule.coastal && !coastal[p]) return;
         if ((levels[p] ?? -1) < rule.settlement) return;
+        if ((newcomers & rule.bit) !== 0) {
+          learned |= rule.bit;
+          return;
+        }
         let contacts = 0;
         for (let e = offsets[p] ?? 0; e < (offsets[p + 1] ?? 0); e++) {
           const q = neighbors[e] ?? 0;

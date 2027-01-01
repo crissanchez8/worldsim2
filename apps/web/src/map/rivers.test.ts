@@ -68,6 +68,19 @@ describe('traceRivers', () => {
     expect([...(lines[2]?.flow ?? [])]).toEqual([130, 140, 150, 150]);
   });
 
+  it('sigue por la plataforma que estuvo en seco hasta la costa de entonces', () => {
+    const r = blank(4, 5);
+    set(r, 1, 0, 60, S);
+    set(r, 1, 1, 70, S);
+    set(r, 1, 2, 80, S, Water.ocean);
+    set(r, 1, 3, 90, S, Water.ocean);
+    set(r, 1, 4, 0, NO_DIR, Water.ocean);
+    const lines = traceRivers(r, 50);
+    expect(lines).toHaveLength(1);
+    expect(lines.map(points)[0]).toHaveLength(5);
+    expect([...(lines[0]?.flow ?? [])]).toEqual([60, 70, 80, 90, 90]);
+  });
+
   it('cada tramo de río está en exactamente una línea (con lagos y su salida)', () => {
     // Río que entra a un lago en (3,1), el lago desagua por (4,1) a tierra y sigue al este.
     const r = blank(8, 3);
