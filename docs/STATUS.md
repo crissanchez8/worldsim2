@@ -34,6 +34,13 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2027-01-01 (sesión P3-1, maquetas del checkpoint 3):**
+  - dos páginas nuevas en la galería, `#/crear` y `#/atlas`, con datos reales del motor 0.8.0. Qué
+    proponen y qué no prueban: [`phases/P03/checkpoint-3.md`](phases/P03/checkpoint-3.md);
+  - **se frena acá:** P3.12 y P3.13 no se cablean sin el OK de Cristian;
+  - determinismo del 0.8.0: Node y Chromium dan la misma huella en la corrida completa. En Chrome, el
+    mundo mediano llega a 1900 en unos 35 s desde que se abre el link (una sola corrida, sin ventana).
+
 - **2027-01-01 (sesión P3-1, P3.11 hecha):**
   - **seis tipos de mapa (motor 0.8.0, D97):** se suman continentes chicos, mar interior y costas fractales. Cada uno cambia placas, continentes y costa, no es un filtro;
   - **edad, temperatura y lluvia** en "Crear", en el link y en la CLI (`--age --temp --rain`), con palabras y unidades. Con los valores de siempre el planeta es idéntico al de 0.7.0 (4 de 4 mundos, 67 campos cada uno) y las 30 historias de continentes también; cambian solo las huellas (D99);
@@ -44,7 +51,7 @@ Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA
   - **hallazgo para P3.14:** el ajuste de alturas está al tope en 12 de 15 mundos y no llega a la tierra alta que pide (D99). Viene de P3.1;
   - **tiempo:** mundo mediano 9,55 s en Node (tope 12). "Crear", 300 kB (tope 340);
   - los tests nuevos se probaron con 33 roturas a propósito: se detectan todas (al principio, cuatro no: L-050);
-  - E2E nuevo de "Crear" (3 de 3) y el de siempre, 5 de 6: la que falla abre Firefox, que no arranca acá (lo corre el CI). **Sin medir:** Chrome con GPU real y Firefox en 0.8.0;
+  - E2E nuevo de "Crear" (3 de 3) y el de siempre, 5 de 6: la que falla abre Firefox, que no arranca acá (lo corre el CI). **Sin medir:** Firefox en 0.8.0, y Chrome con `measure-live`;
   - al subir la rama sigue pendiente regenerar la línea base del bench del CI. LEARNINGS L-049 y L-050. Rama sin subir.
 
 - **2027-01-01 (sesión P3-1, P3.9 hecha):**

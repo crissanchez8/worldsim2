@@ -22,6 +22,8 @@ const IDS = [
   'mapa',
   'vivo',
   'ficha',
+  'crear',
+  'atlas',
 ];
 
 const violations = async (page: Page) => {
