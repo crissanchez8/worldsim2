@@ -29,6 +29,47 @@ Trabajás como ingeniero principal y diseñador de producto con **Cristian** (Pr
 7. `docs/model.md`: pops, culturas, idiomas, asentamientos
 8. `docs/design-system.md` para la UI nueva
 
+## Estado de partida (lo que dejó P3)
+- **Motor 0.9.0.** El mundo mediano se genera en 9,4 s en Node y 8,3 s en Chrome, con tope
+  propio de 12 s en Node (D76) y 20 s en el navegador.
+- **Datos que ya están en cada provincia y nadie usa todavía:**
+  - `wildSpecies`: 23 especies silvestres con clima, foco de origen, dificultad y rendimiento
+    (`packages/content/src/tables/species.ts`). Son la base de P4.4. Hay continentes pobres en
+    grandes mamíferos, a propósito;
+  - `soil` y `fertility`. Hoy la cosecha usa solo `arableFraction`: la fertilidad se ve en el mapa y
+    en el inspector, pero no cambia el rinde;
+  - estaciones (`tempAmplitude`, `precipSeasonality`) en el ráster, para pastoreo y trashumancia.
+- **Tierra cultivable** calibrada contra la Tierra (D105). Si tocás `arable` en biomas o suelos,
+  volvé a compararla.
+- **Población, calibración provisoria (D105):** entran en la banda 25 de 30 mundos en el
+  año 1, 26 en el 1000 y 18 en el 1500, pero solo 4 o 5 entre el 5000 y el 1000 a.C. y ninguno en 1800
+  ni 1900. El rinde, el techo por tierra
+  cultivable y `agriculture.inventionChance` se ajustaron con el modelo de P1. P4.2, P4.3 y P4.4 los
+  reemplazan: no los tomes como verdad.
+- **El mar sube (D94–D96).** `environment` inunda provincias en años fijos y muda a la gente a las
+  vecinas secas con una regla propia, sin muertes. P4.5 trae la migración general: decidí si la
+  inundación pasa a usarla. Invariante: nadie vive en una provincia sumergida.
+- **El hielo se dibuja, pero no afecta a nadie** (D75). Al llegar la migración, esas provincias
+  tienen que empezar vacías y poblarse a medida que se retira (`ice` y `meltedShare`).
+- **Pueblos aislados:** los puentes de tierra se cortan y hay provincias que quedan separadas desde
+  entonces. Es la entrada natural para la divergencia de culturas e idiomas (P4.7, P4.8).
+- **Nombres provisorios (D93):** provincias, mares, cordilleras y ríos tienen nombre propio, único y
+  de hasta 10 letras, inventado por región y **sin relación con los pueblos**. Son parte del hash del
+  mundo. P4.8 los reemplaza: definí si el nombre pasa a ser estado, porque hoy es del mundo.
+- **Mapa:** cinco modos (Político, Terreno, Biomas, Relieve, Fertilidad; D102) y rótulos que se
+  mueven como imágenes (D104). Los modos nuevos van en `MAP_MODES`, con su leyenda y su rampa del
+  Design System.
+- **Mediciones listas para comparar:** `ws geo --seeds 30`, `ws health --seeds 30`, `ws earth` y
+  `ws bench`, con líneas base en `docs/phases/P03/`.
+
+- **La agricultura todavía es un sorteo anual** con probabilidad fija: sale hacia el 11.000 a.C. en el
+  mundo típico, pero 1 de cada 20 pangeas llega al año 1 sin estados (semilla 8, por ejemplo). P4.4 la
+  reemplaza por un proceso: usá ese caso como prueba.
+- **La política se congela** cuando la población llega a su techo: más de 20 guerras por milenio y casi
+  ninguna provincia cambia de manos. Un techo que se mueve debería descongelarla en parte; el resto es
+  de P7 y P9.
+- **El mapa abre donde hay tierra, no donde hay gente.** Conviene corregirlo en P4.11.
+
 ## Objetivo de la fase
 La base humana:
 - **poblaciones mixtas (pops)** con demografía calibrada;
@@ -59,6 +100,8 @@ La base humana:
 - **P4.12 Calibración** contra el Apéndice A.
 
 ## Decisiones 🔶 a resolver
+- Qué reemplaza a la calibración provisoria de la población y en qué orden se ajusta.
+- Si los nombres de lugares pasan a ser estado (cambian con la historia) o siguen siendo del mundo.
 - Topes de cantidad de pops por provincia y reglas de fusión (rendimiento vs. riqueza).
 - Cadencias de deriva cultural y lingüística.
 - Muestras de idiomas para que Cristian apruebe el "sonido" de los nombres.
@@ -76,6 +119,13 @@ La base humana:
 - **Idiomas impronunciables o todos iguales:** reglas de fonotáctica + revisión de muestras por
   Cristian.
 - **No reintroduzcas K constante** (capacidad fija): la capacidad emerge del alimento.
+- **La población se estanca cerca del año 1** desde P1: el techo es la tierra cultivable por el rinde,
+  y nada lo mueve después. Subir el rinde hasta que dé el número esconde el problema (L-039); lo que
+  falta son técnicas, especies y riego que lo muevan con el tiempo.
+- **"Termina la hambruna" sin comienzo:** los dos eventos usan umbrales de importancia distintos. Es
+  deuda de P1 y se paga acá, con la demografía.
+- **Dos versiones del motor se comparan en semillas nuevas** (L-042) y **un parámetro con varios
+  efectos necesita un test por efecto** (L-050).
 - **Esclavitud y servidumbre** llegan como instituciones en P7 (S3); acá solo estratos básicos.
 - **Proyecto anterior (H-09):** pueblos asignados por grilla cuadrada. La cultura y el idioma
   nacen del entorno y de la historia, nunca de una grilla.

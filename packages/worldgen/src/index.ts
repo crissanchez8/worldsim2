@@ -1,4 +1,4 @@
-export { NO_BIOME } from './biomes';
+export { computeBiomes, localClimate, NO_BIOME } from './biomes';
 export { type Climate, type ClimateOptions, computeClimate } from './climate';
 export { CLIMATE_SWING, PLANET } from './config';
 export { meltedShare, seaLevelAt } from './deglaciation';

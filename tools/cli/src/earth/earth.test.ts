@@ -40,6 +40,16 @@ describe('ws earth · clima contra la lluvia medida', () => {
     expect(season('dryWesternUS')).toBeLessThan(0);
   });
 
+  it('la tierra cultivable es la que estima la FAO: más de 4.000 M ha de 14.900 (D105)', () => {
+    expect(report.land.arable).toBeGreaterThan(0.24);
+    expect(report.land.arable).toBeLessThan(0.31);
+  });
+
+  it('y la tierra alta cae en el rango que se les pide a los mundos', () => {
+    expect(report.land.highland).toBeGreaterThan(0.05);
+    expect(report.land.highland).toBeLessThan(0.2);
+  });
+
   it('la temperatura distingue costa e interior a la misma latitud', () => {
     const at = (lat: number, lon: number) => {
       const y = Math.floor(((90 - lat) / 180) * 512);

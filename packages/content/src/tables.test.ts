@@ -29,7 +29,7 @@ describe('Biomes', () => {
     expect(last).toEqual({
       key: 'tropicalForest',
       habitability: 0.45,
-      arable: 0.2,
+      arable: 0.5,
       trees: 1,
       moveCost: 2.2,
     });

@@ -578,6 +578,24 @@
 - **Cómo detectarlo antes:** un resultado perfecto, o todo en rojo, a la primera.
 - **Promovido a CLAUDE.md:** no.
 
+### L-054 · Antes de mover una perilla, comparar el dato de entrada con la Tierra
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** observación propia (recalibración de la población)
+- **Contexto:** el relieve y los suelos nuevos bajaron la población a menos de la mitad. En D83 se compensó subiendo la probabilidad de inventar la agricultura.
+- **Qué pasó:** la causa era otra. La tabla de biomas le daba a la Tierra 15 % de tierra cultivable, cuando la FAO estima casi el doble. Con ese dato corregido, la población volvió sola al nivel de P2 y la perilla de D83 pudo bajar.
+- **Regla:** cuando un resultado se corre, primero se comparan con la Tierra los datos que lo alimentan, y recién después se tocan los parámetros.
+- **Cómo detectarlo antes:** `ws earth` informa la tierra cultivable y tiene un test.
+- **Promovido a CLAUDE.md:** no.
+
+### L-055 · `ws` no avisa si un parámetro no existe
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** fricción de proceso
+- **Contexto:** `pnpm ws health --help`, para ver las opciones.
+- **Qué pasó:** el comando ignoró `--help` y arrancó una corrida completa con los valores por defecto.
+- **Regla:** las opciones se ven con `pnpm ws`, sin nada más. Un parámetro mal escrito se ignora en silencio: revisar en el encabezado del reporte que la corrida sea la pedida.
+- **Cómo detectarlo antes:** el comando tarda cuando tendría que contestar al instante.
+- **Promovido a CLAUDE.md:** no.
+
 ---
 
 ## Herencia del proyecto anterior (`human-history-simulator`)

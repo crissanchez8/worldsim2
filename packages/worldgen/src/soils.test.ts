@@ -202,6 +202,6 @@ describe('computeSoils', () => {
   });
   it('nunca se cultiva todo', () => {
     const best = soils({ ash: 0.8, biome: 'grassland', temperature: 20, rain: 1000 });
-    expect(Math.max(...best.arable)).toBeLessThanOrEqual(0.85);
+    expect(Math.max(...best.arable)).toBeLessThanOrEqual(Math.fround(0.85));
   });
 });

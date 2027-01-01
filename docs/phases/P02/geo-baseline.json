@@ -1,0 +1,1507 @@
+{
+ "engine": "0.1.3",
+ "size": "medium",
+ "generatedAt": "2026-12-30T19:06:04.931Z",
+ "results": [
+  {
+   "params": {
+    "seed": 1,
+    "size": "medium",
+    "mapType": "continents",
+    "landFraction": 0.3
+   },
+   "worldHash": "8e1d8e0019598fab",
+   "worldgenMs": 4760.694417,
+   "stages": {
+    "plates": 668.10225,
+    "relief": 1458.5360420000002,
+    "erosion": 244.9974159999997,
+    "climate": 143.08424999999988,
+    "hydrology": 282.0445840000002,
+    "biomes": 133.77479099999982,
+    "provinces": 763.4126250000004,
+    "seas": 782.6466249999999,
+    "graph": 74.2207499999995,
+    "hash": 209.68429200000082
+   },
+   "metrics": {
+    "landShare": 0.29901790618896484,
+    "landError": 0.003273646036783817,
+    "highland": 0.10684180479232513,
+    "medianElevationM": 700.3240356445312,
+    "convergentRanges": 0.3516768906998612,
+    "coastOnBoundary": 0.3959951665803556,
+    "desertInBand": 0.7978798586572439,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.16403172058196852,
+    "wetRatio": 4.895738224005776,
+    "rowBiome": 0.6640407005696578,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.3476211261457879,
+    "longestStraightKm": 2324.5444897541747,
+    "lakes": 29,
+    "lakeShare": 0.02330302382767276,
+    "provinces": 1501,
+    "provinceKm2": [
+     64710.36687493324,
+     125591.71795845032,
+     350354.9449145794,
+     631787.6055836678
+    ],
+    "maxDegree": 11,
+    "isolated": 5
+   }
+  },
+  {
+   "params": {
+    "seed": 2,
+    "size": "medium",
+    "mapType": "pangaea",
+    "landFraction": 0.3
+   },
+   "worldHash": "0ca45375d9ce34fc",
+   "worldgenMs": 4775.021541,
+   "stages": {
+    "plates": 649.836542,
+    "relief": 1463.3349999999998,
+    "erosion": 250.2856670000001,
+    "climate": 145.00591600000007,
+    "hydrology": 270.8159169999999,
+    "biomes": 148.5332080000003,
+    "provinces": 762.0753339999997,
+    "seas": 782.7488750000002,
+    "graph": 87.4541250000002,
+    "hash": 214.73012500000004
+   },
+   "metrics": {
+    "landShare": 0.29872798919677734,
+    "landError": 0.0042400360107421875,
+    "highland": 0.05596684959407992,
+    "medianElevationM": 840.8831176757812,
+    "convergentRanges": 0.999914437282528,
+    "coastOnBoundary": 0.5949182242990654,
+    "desertInBand": 0.8139604218685946,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.1769534502229806,
+    "wetRatio": 4.187921399138169,
+    "rowBiome": 0.7556017178986242,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.3323615160349854,
+    "longestStraightKm": 3293.1046938184145,
+    "lakes": 30,
+    "lakeShare": 0.03180159558675644,
+    "provinces": 1505,
+    "provinceKm2": [
+     63944.56371665001,
+     124825.91480016708,
+     330061.1612200737,
+     631787.6055836678
+    ],
+    "maxDegree": 9,
+    "isolated": 3
+   }
+  },
+  {
+   "params": {
+    "seed": 3,
+    "size": "medium",
+    "mapType": "archipelago",
+    "landFraction": 0.2
+   },
+   "worldHash": "ea443e826272d1e6",
+   "worldgenMs": 4640.242792,
+   "stages": {
+    "plates": 775.782041,
+    "relief": 1489.6550839999998,
+    "erosion": 250.7258750000001,
+    "climate": 115.11066600000004,
+    "hydrology": 201.81804199999988,
+    "biomes": 109.3251250000003,
+    "provinces": 562.7077079999999,
+    "seas": 906.9202090000003,
+    "graph": 60.40625,
+    "hash": 167.5934159999997
+   },
+   "metrics": {
+    "landShare": 0.19836759567260742,
+    "landError": 0.00816202163696289,
+    "highland": 0.019651111639948367,
+    "medianElevationM": 212.66773986816406,
+    "convergentRanges": 1,
+    "coastOnBoundary": 0.31621088938162106,
+    "desertInBand": 0.8809751303540717,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.08805380678690503,
+    "wetRatio": 3.8912549061956474,
+    "rowBiome": 0.7071251204907609,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.2455107024852751,
+    "longestStraightKm": 1798.7546646907306,
+    "lakes": 0,
+    "lakeShare": 0,
+    "provinces": 1504,
+    "provinceKm2": [
+     45565.2879178524,
+     88067.36320257187,
+     241227.9948592186,
+     602687.0855689049
+    ],
+    "maxDegree": 10,
+    "isolated": 4
+   }
+  },
+  {
+   "params": {
+    "seed": 4,
+    "size": "medium",
+    "mapType": "continents",
+    "landFraction": 0.3
+   },
+   "worldHash": "29184859243e5bfc",
+   "worldgenMs": 5171.936125,
+   "stages": {
+    "plates": 658.8518329999999,
+    "relief": 1493.274042,
+    "erosion": 256.185958,
+    "climate": 201.81566699999985,
+    "hydrology": 276.29712500000005,
+    "biomes": 258.58962500000007,
+    "provinces": 914.1591659999999,
+    "seas": 871.1907499999998,
+    "graph": 74.72500000000036,
+    "hash": 166.37716699999964
+   },
+   "metrics": {
+    "landShare": 0.29899168014526367,
+    "landError": 0.003361066182454353,
+    "highland": 0.18368150856975174,
+    "medianElevationM": 1136.1014404296875,
+    "convergentRanges": 0.21385034816885756,
+    "coastOnBoundary": 0.36125598722724855,
+    "desertInBand": 0.8163729723421637,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.19365659474589897,
+    "wetRatio": 4.638676155872771,
+    "rowBiome": 0.6155343692592796,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.24981030267262458,
+    "longestStraightKm": 1217.618542252187,
+    "lakes": 16,
+    "lakeShare": 0.012045656434849313,
+    "provinces": 1503,
+    "provinceKm2": [
+     61264.25266265869,
+     127506.2258541584,
+     342314.01175260544,
+     682713.5156095028
+    ],
+    "maxDegree": 9,
+    "isolated": 5
+   }
+  },
+  {
+   "params": {
+    "seed": 5,
+    "size": "medium",
+    "mapType": "pangaea",
+    "landFraction": 0.3
+   },
+   "worldHash": "3bd6dcb648c9d3c8",
+   "worldgenMs": 4663.376499999999,
+   "stages": {
+    "plates": 662.3928750000005,
+    "relief": 1537.2441669999998,
+    "erosion": 275.4078750000008,
+    "climate": 168.35645799999838,
+    "hydrology": 288.2727080000004,
+    "biomes": 196.14287499999955,
+    "provinces": 573.9612500000003,
+    "seas": 780.1317090000011,
+    "graph": 62.480249999998705,
+    "hash": 118.83379100000093
+   },
+   "metrics": {
+    "landShare": 0.29955387115478516,
+    "landError": 0.0014870961507160718,
+    "highland": 0.012336639021983094,
+    "medianElevationM": 125.39737701416016,
+    "convergentRanges": 1,
+    "coastOnBoundary": 0.10826955385476945,
+    "desertInBand": 0.8949808939075179,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.11123546136775377,
+    "wetRatio": 4.0081983575584506,
+    "rowBiome": 0.7793104875555994,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.25092728370568446,
+    "longestStraightKm": 4483.0500873830515,
+    "lakes": 1,
+    "lakeShare": 0.00008914216583626495,
+    "provinces": 1503,
+    "provinceKm2": [
+     79260.62688231468,
+     135930.06059527397,
+     328912.45648264885,
+     766568.9614415169
+    ],
+    "maxDegree": 9,
+    "isolated": 3
+   }
+  },
+  {
+   "params": {
+    "seed": 6,
+    "size": "medium",
+    "mapType": "archipelago",
+    "landFraction": 0.2
+   },
+   "worldHash": "e80dccf7e0297cf5",
+   "worldgenMs": 4406.794833,
+   "stages": {
+    "plates": 805.1028750000005,
+    "relief": 1582.965166,
+    "erosion": 199.53870900000038,
+    "climate": 103.13737500000025,
+    "hydrology": 187.68149999999878,
+    "biomes": 104.24533300000076,
+    "provinces": 387.4328750000004,
+    "seas": 874.8775420000002,
+    "graph": 45.850665999998455,
+    "hash": 115.63204200000109
+   },
+   "metrics": {
+    "landShare": 0.19904661178588867,
+    "landError": 0.004766941070556641,
+    "highland": 0.06639660207315701,
+    "medianElevationM": 647.3832397460938,
+    "convergentRanges": 0.9445085870977052,
+    "coastOnBoundary": 0.3942507985002083,
+    "desertInBand": 0.8608035276825086,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.049947996329152644,
+    "wetRatio": 3.4770062343921277,
+    "rowBiome": 0.6576347506882839,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.2871730311931739,
+    "longestStraightKm": 1660.388921252982,
+    "lakes": 10,
+    "lakeShare": 0.021095702044170175,
+    "provinces": 1503,
+    "provinceKm2": [
+     41353.37054729462,
+     81175.13477802277,
+     247737.32170462608,
+     440719.71759200096
+    ],
+    "maxDegree": 9,
+    "isolated": 8
+   }
+  },
+  {
+   "params": {
+    "seed": 7,
+    "size": "medium",
+    "mapType": "continents",
+    "landFraction": 0.3
+   },
+   "worldHash": "399c5fd6ad4b7fa8",
+   "worldgenMs": 4808.177874999999,
+   "stages": {
+    "plates": 682.2147080000004,
+    "relief": 1613.494917,
+    "erosion": 219.34712500000023,
+    "climate": 178.0096250000006,
+    "hydrology": 261.72116599999936,
+    "biomes": 154.53983399999925,
+    "provinces": 796.5418330000011,
+    "seas": 735.9814580000002,
+    "graph": 53.60783399999855,
+    "hash": 112.57145800000035
+   },
+   "metrics": {
+    "landShare": 0.29769039154052734,
+    "landError": 0.007698694864908817,
+    "highland": 0.015857709890405604,
+    "medianElevationM": 350.39349365234375,
+    "convergentRanges": 1,
+    "coastOnBoundary": 0.4810810810810811,
+    "desertInBand": 0.7826446184818405,
+    "desertPeakLat": 32.5,
+    "desertShare": 0.13771601010918497,
+    "wetRatio": 6.77902040652635,
+    "rowBiome": 0.815324678238489,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.3393187219434909,
+    "longestStraightKm": 2462.9102331919235,
+    "lakes": 1,
+    "lakeShare": 0.0005045634965129056,
+    "provinces": 1508,
+    "provinceKm2": [
+     64327.465295791626,
+     126740.42269587517,
+     353801.05912685394,
+     636382.4245333672
+    ],
+    "maxDegree": 9,
+    "isolated": 11
+   }
+  },
+  {
+   "params": {
+    "seed": 8,
+    "size": "medium",
+    "mapType": "pangaea",
+    "landFraction": 0.3
+   },
+   "worldHash": "72cfa0f5c5af3af1",
+   "worldgenMs": 4633.292874999999,
+   "stages": {
+    "plates": 649.8460839999998,
+    "relief": 1623.4694579999996,
+    "erosion": 209.5639170000013,
+    "climate": 108.19895799999904,
+    "hydrology": 267.5259580000002,
+    "biomes": 159.5972500000007,
+    "provinces": 781.1011669999989,
+    "seas": 677.9433330000011,
+    "graph": 54.718417000000045,
+    "hash": 101.05166699999972
+   },
+   "metrics": {
+    "landShare": 0.29987001419067383,
+    "landError": 0.00043328603108716557,
+    "highland": 0.07873290791622474,
+    "medianElevationM": 541.1401977539062,
+    "convergentRanges": 1,
+    "coastOnBoundary": 0.16039644012944984,
+    "desertInBand": 0.822112849358411,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.194254114540482,
+    "wetRatio": 4.486770621789882,
+    "rowBiome": 0.7356466682059271,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.33726629152296245,
+    "longestStraightKm": 2435.237084504374,
+    "lakes": 29,
+    "lakeShare": 0.022037835938257803,
+    "provinces": 1509,
+    "provinceKm2": [
+     71985.49687862396,
+     133249.74954128265,
+     322786.031216383,
+     664717.1413898468
+    ],
+    "maxDegree": 9,
+    "isolated": 4
+   }
+  },
+  {
+   "params": {
+    "seed": 9,
+    "size": "medium",
+    "mapType": "archipelago",
+    "landFraction": 0.2
+   },
+   "worldHash": "5dde6df55a9330aa",
+   "worldgenMs": 4366.508791999999,
+   "stages": {
+    "plates": 734.4319579999992,
+    "relief": 1436.0021670000006,
+    "erosion": 185.77158299999974,
+    "climate": 164.00124999999935,
+    "hydrology": 206.86462500000016,
+    "biomes": 217.4585420000003,
+    "provinces": 666.1816670000007,
+    "seas": 607.8065829999996,
+    "graph": 47.66479199999958,
+    "hash": 100.18358299999818
+   },
+   "metrics": {
+    "landShare": 0.19969892501831055,
+    "landError": 0.0015053749084472656,
+    "highland": 0.050050262775221524,
+    "medianElevationM": 548.853759765625,
+    "convergentRanges": 0.8586899479986642,
+    "coastOnBoundary": 0.2696458218040952,
+    "desertInBand": 0.8962854206430774,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.08140488261968107,
+    "wetRatio": 5.942978568315306,
+    "rowBiome": 0.6665638797057902,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.243423585268831,
+    "longestStraightKm": 1217.618542252187,
+    "lakes": 1,
+    "lakeShare": 0.0010936033753662258,
+    "provinces": 1503,
+    "provinceKm2": [
+     39821.76423072815,
+     82706.74109458923,
+     253863.74697089195,
+     466757.0249736309
+    ],
+    "maxDegree": 9,
+    "isolated": 5
+   }
+  },
+  {
+   "params": {
+    "seed": 10,
+    "size": "medium",
+    "mapType": "continents",
+    "landFraction": 0.3
+   },
+   "worldHash": "c8c3806dcb1ffb50",
+   "worldgenMs": 4481.648958,
+   "stages": {
+    "plates": 628.4279590000006,
+    "relief": 1453.0097499999993,
+    "erosion": 197.0464580000007,
+    "climate": 110.61499999999978,
+    "hydrology": 280.3702919999996,
+    "biomes": 226.5576660000006,
+    "provinces": 791.039249999998,
+    "seas": 628.6510000000017,
+    "graph": 57.31983400000172,
+    "hash": 108.47216599999956
+   },
+   "metrics": {
+    "landShare": 0.29921483993530273,
+    "landError": 0.002617200215657478,
+    "highland": 0.07874275496853382,
+    "medianElevationM": 641.3765869140625,
+    "convergentRanges": 1,
+    "coastOnBoundary": 0.3192277992277992,
+    "desertInBand": 0.802305458306811,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.1649479123943893,
+    "wetRatio": 4.821568746872987,
+    "rowBiome": 0.6675104585349848,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.3035399052308836,
+    "longestStraightKm": 2241.5250436915258,
+    "lakes": 9,
+    "lakeShare": 0.02860402964785601,
+    "provinces": 1501,
+    "provinceKm2": [
+     68156.4810872078,
+     127889.12743330002,
+     328529.55490350723,
+     613791.2313640118
+    ],
+    "maxDegree": 9,
+    "isolated": 3
+   }
+  },
+  {
+   "params": {
+    "seed": 11,
+    "size": "medium",
+    "mapType": "pangaea",
+    "landFraction": 0.3
+   },
+   "worldHash": "88ce7bb6b9394a06",
+   "worldgenMs": 5184.855999999998,
+   "stages": {
+    "plates": 610.7852500000008,
+    "relief": 1460.2455410000002,
+    "erosion": 223.54041699999834,
+    "climate": 256.1391670000012,
+    "hydrology": 330.2060829999991,
+    "biomes": 336.9957080000004,
+    "provinces": 761.3217089999998,
+    "seas": 970.5341660000013,
+    "graph": 76.16216699999859,
+    "hash": 158.75795800000196
+   },
+   "metrics": {
+    "landShare": 0.2999534606933594,
+    "landError": 0.00015513102213537966,
+    "highland": 0.018726710839236434,
+    "medianElevationM": 178.2353973388672,
+    "convergentRanges": 0.9988964346349746,
+    "coastOnBoundary": 0.07302921168467387,
+    "desertInBand": 0.8271439358932455,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.14107992679432607,
+    "wetRatio": 4.291869554036074,
+    "rowBiome": 0.7662570180613216,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.3165937061204262,
+    "longestStraightKm": 3044.046355630467,
+    "lakes": 1,
+    "lakeShare": 0.00021461001386221718,
+    "provinces": 1500,
+    "provinceKm2": [
+     75048.7095117569,
+     133249.74954128265,
+     341548.2085943222,
+     656293.3066487312
+    ],
+    "maxDegree": 9,
+    "isolated": 3
+   }
+  },
+  {
+   "params": {
+    "seed": 12,
+    "size": "medium",
+    "mapType": "archipelago",
+    "landFraction": 0.2
+   },
+   "worldHash": "fc049ba34ec8789c",
+   "worldgenMs": 4904.517332999998,
+   "stages": {
+    "plates": 722.0000419999997,
+    "relief": 1512.3533750000006,
+    "erosion": 234.70508299999892,
+    "climate": 191.75479200000154,
+    "hydrology": 276.5439159999987,
+    "biomes": 188.91245899999922,
+    "provinces": 514.8504580000008,
+    "seas": 1063.0741669999989,
+    "graph": 59.942833000000974,
+    "hash": 140.21408299999894
+   },
+   "metrics": {
+    "landShare": 0.1992487907409668,
+    "landError": 0.0037560462951660156,
+    "highland": 0.049562647329815364,
+    "medianElevationM": 275.591796875,
+    "convergentRanges": 0.9322066634476098,
+    "coastOnBoundary": 0.20960741763661472,
+    "desertInBand": 0.7603708791208791,
+    "desertPeakLat": 32.5,
+    "desertShare": 0.03497553394140157,
+    "wetRatio": 4.11230044552605,
+    "rowBiome": 0.6956552027307821,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.1332382762991128,
+    "longestStraightKm": 719.5018658762922,
+    "lakes": 1,
+    "lakeShare": 0.003742925177394072,
+    "provinces": 1504,
+    "provinceKm2": [
+     37524.35475587845,
+     85769.95372772217,
+     242759.60117578506,
+     677352.8935015202
+    ],
+    "maxDegree": 9,
+    "isolated": 12
+   }
+  },
+  {
+   "params": {
+    "seed": 13,
+    "size": "medium",
+    "mapType": "continents",
+    "landFraction": 0.3
+   },
+   "worldHash": "236a8f985e554dd9",
+   "worldgenMs": 4847.228709000003,
+   "stages": {
+    "plates": 719.2388749999991,
+    "relief": 1610.9495830000014,
+    "erosion": 203.4675419999985,
+    "climate": 119.9039580000026,
+    "hydrology": 333.6522499999992,
+    "biomes": 154.81820900000093,
+    "provinces": 800.905999999999,
+    "seas": 709.3548750000009,
+    "graph": 57.70554099999936,
+    "hash": 137.06737499999872
+   },
+   "metrics": {
+    "landShare": 0.29883289337158203,
+    "landError": 0.003890355428059822,
+    "highland": 0.013309440910933177,
+    "medianElevationM": 220.0562286376953,
+    "convergentRanges": 1,
+    "coastOnBoundary": 0.23058570917332696,
+    "desertInBand": 0.7496483128925522,
+    "desertPeakLat": 32.5,
+    "desertShare": 0.16204571030448386,
+    "wetRatio": 4.796535482788263,
+    "rowBiome": 0.799487256049303,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.27443747694577647,
+    "longestStraightKm": 1854.10096206583,
+    "lakes": 3,
+    "lakeShare": 0.006023634988463342,
+    "provinces": 1503,
+    "provinceKm2": [
+     63178.760558366776,
+     132101.0448038578,
+     344228.5196483135,
+     724066.8861567974
+    ],
+    "maxDegree": 10,
+    "isolated": 3
+   }
+  },
+  {
+   "params": {
+    "seed": 14,
+    "size": "medium",
+    "mapType": "pangaea",
+    "landFraction": 0.3
+   },
+   "worldHash": "7648a674c346c628",
+   "worldgenMs": 5010.417125,
+   "stages": {
+    "plates": 660.4609999999993,
+    "relief": 1614.8369999999995,
+    "erosion": 268.0751670000027,
+    "climate": 182.31145800000013,
+    "hydrology": 325.38287499999933,
+    "biomes": 283.0537499999991,
+    "provinces": 832.5943340000013,
+    "seas": 626.4427909999977,
+    "graph": 65.36991699999999,
+    "hash": 151.43820800000321
+   },
+   "metrics": {
+    "landShare": 0.2987542152404785,
+    "landError": 0.004152615865071541,
+    "highland": 0.03407322519324601,
+    "medianElevationM": 654.5023193359375,
+    "convergentRanges": 0.9999063144088439,
+    "coastOnBoundary": 0.482305727836556,
+    "desertInBand": 0.7824592014779842,
+    "desertPeakLat": 32.5,
+    "desertShare": 0.1556208301587834,
+    "wetRatio": 4.4794648173084495,
+    "rowBiome": 0.8171187704948145,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.30256094341283113,
+    "longestStraightKm": 2407.563935816824,
+    "lakes": 2,
+    "lakeShare": 0.0007341991563094043,
+    "provinces": 1501,
+    "provinceKm2": [
+     62412.95740008354,
+     128272.02901244164,
+     358395.87807655334,
+     606516.101360321
+    ],
+    "maxDegree": 9,
+    "isolated": 4
+   }
+  },
+  {
+   "params": {
+    "seed": 15,
+    "size": "medium",
+    "mapType": "archipelago",
+    "landFraction": 0.2
+   },
+   "worldHash": "e086489c6beda738",
+   "worldgenMs": 4782.203708000001,
+   "stages": {
+    "plates": 810.5671660000007,
+    "relief": 1632.979875000001,
+    "erosion": 257.197874999998,
+    "climate": 124.12270900000294,
+    "hydrology": 213.07849999999962,
+    "biomes": 109.2278750000005,
+    "provinces": 488.8413330000003,
+    "seas": 952.0927080000001,
+    "graph": 54.16583399999945,
+    "hash": 139.74754100000064
+   },
+   "metrics": {
+    "landShare": 0.19840002059936523,
+    "landError": 0.007999897003173828,
+    "highland": 0.04104788800096137,
+    "medianElevationM": 527.4381103515625,
+    "convergentRanges": 0.9896363955735114,
+    "coastOnBoundary": 0.4423407917383821,
+    "desertInBand": 0.9119848924259796,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.10741712066767127,
+    "wetRatio": 4.967574140551625,
+    "rowBiome": 0.6443819790579962,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.19126707741762658,
+    "longestStraightKm": 1162.2722448770874,
+    "lakes": 10,
+    "lakeShare": 0.004756354022712251,
+    "provinces": 1510,
+    "provinceKm2": [
+     40970.468968153,
+     89216.06793999672,
+     226677.73485183716,
+     610728.0187308788
+    ],
+    "maxDegree": 9,
+    "isolated": 6
+   }
+  },
+  {
+   "params": {
+    "seed": 16,
+    "size": "medium",
+    "mapType": "continents",
+    "landFraction": 0.3
+   },
+   "worldHash": "13dd5588dcdf7e3a",
+   "worldgenMs": 5246.9005,
+   "stages": {
+    "plates": 759.2356670000008,
+    "relief": 1666.3380829999987,
+    "erosion": 244.4311250000028,
+    "climate": 204.25766699999804,
+    "hydrology": 318.6254579999986,
+    "biomes": 264.15049999999974,
+    "provinces": 807.502875000002,
+    "seas": 781.1637499999997,
+    "graph": 63.353917000000365,
+    "hash": 137.6764579999981
+   },
+   "metrics": {
+    "landShare": 0.29923439025878906,
+    "landError": 0.002552032470703125,
+    "highland": 0.009722089428562323,
+    "medianElevationM": 119.19661712646484,
+    "convergentRanges": 1,
+    "coastOnBoundary": 0.14876098487847358,
+    "desertInBand": 0.9108226533089219,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.07748637520742042,
+    "wetRatio": 4.4335531349761625,
+    "rowBiome": 0.7174379810918643,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.16088149058923673,
+    "longestStraightKm": 1079.2527988144384,
+    "lakes": 1,
+    "lakeShare": 0.00030436306848965805,
+    "provinces": 1504,
+    "provinceKm2": [
+     68539.38266634941,
+     141290.6827032566,
+     316276.7043709755,
+     945766.9004797935
+    ],
+    "maxDegree": 10,
+    "isolated": 2
+   }
+  },
+  {
+   "params": {
+    "seed": 17,
+    "size": "medium",
+    "mapType": "pangaea",
+    "landFraction": 0.3
+   },
+   "worldHash": "9a72b3d2a59b8722",
+   "worldgenMs": 5123.812458,
+   "stages": {
+    "plates": 663.7851249999985,
+    "relief": 1633.5970000000016,
+    "erosion": 204.893250000001,
+    "climate": 179.19874999999956,
+    "hydrology": 287.99283300000025,
+    "biomes": 349.2966669999987,
+    "provinces": 898.4278330000016,
+    "seas": 719.4849579999973,
+    "graph": 59.969709000000876,
+    "hash": 126.96791600000142
+   },
+   "metrics": {
+    "landShare": 0.29956912994384766,
+    "landError": 0.0014362335205078125,
+    "highland": 0.07935158744560217,
+    "medianElevationM": 45.9665641784668,
+    "convergentRanges": 1,
+    "coastOnBoundary": 0.05893143774363678,
+    "desertInBand": 0.7270501835985312,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.06837546311645588,
+    "wetRatio": 4.1845546042443065,
+    "rowBiome": 0.7166145744478815,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.2643933539412674,
+    "longestStraightKm": 4759.781574258549,
+    "lakes": 4,
+    "lakeShare": 0.010995762779311156,
+    "provinces": 1505,
+    "provinceKm2": [
+     60881.351083517075,
+     132101.0448038578,
+     367585.51597595215,
+     778056.0088157654
+    ],
+    "maxDegree": 10,
+    "isolated": 4
+   }
+  },
+  {
+   "params": {
+    "seed": 18,
+    "size": "medium",
+    "mapType": "archipelago",
+    "landFraction": 0.2
+   },
+   "worldHash": "b1f8f8e7ff27c88f",
+   "worldgenMs": 4694.214040999999,
+   "stages": {
+    "plates": 877.2797920000012,
+    "relief": 1516.1383749999986,
+    "erosion": 226.4344170000004,
+    "climate": 190.6828749999986,
+    "hydrology": 227.0547910000023,
+    "biomes": 104.63587499999994,
+    "provinces": 486.62383399999817,
+    "seas": 863.1301249999997,
+    "graph": 56.504916000001685,
+    "hash": 145.5915419999983
+   },
+   "metrics": {
+    "landShare": 0.19868803024291992,
+    "landError": 0.006559848785400391,
+    "highland": 0.06691721925031019,
+    "medianElevationM": 664.42138671875,
+    "convergentRanges": 0.9989240756016211,
+    "coastOnBoundary": 0.4920353982300885,
+    "desertInBand": 0.9184998764128262,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.10952778249494853,
+    "wetRatio": 5.472394285298085,
+    "rowBiome": 0.6463869343394443,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.2243519029233315,
+    "longestStraightKm": 1964.7935568160287,
+    "lakes": 3,
+    "lakeShare": 0.024868063905308404,
+    "provinces": 1511,
+    "provinceKm2": [
+     36375.6500184536,
+     85004.15056943893,
+     229740.9474849701,
+     595029.0539860725
+    ],
+    "maxDegree": 9,
+    "isolated": 15
+   }
+  },
+  {
+   "params": {
+    "seed": 19,
+    "size": "medium",
+    "mapType": "continents",
+    "landFraction": 0.3
+   },
+   "worldHash": "a1409001725de9fb",
+   "worldgenMs": 4959.588666,
+   "stages": {
+    "plates": 708.8738330000015,
+    "relief": 1531.934541999999,
+    "erosion": 276.862083,
+    "climate": 196.32658400000219,
+    "hydrology": 313.97849999999744,
+    "biomes": 167.66983299999993,
+    "provinces": 782.4568749999999,
+    "seas": 810.9172920000019,
+    "graph": 56.941249999999854,
+    "hash": 113.46762500000114
+   },
+   "metrics": {
+    "landShare": 0.3004927635192871,
+    "landError": 0.0016425450642905126,
+    "highland": 0.49864562291031594,
+    "medianElevationM": 2081.1875,
+    "convergentRanges": 0.5578991585941776,
+    "coastOnBoundary": 0.17319877962919503,
+    "desertInBand": 0.8646100116414436,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.029723029119226026,
+    "wetRatio": 5.149705687747239,
+    "rowBiome": 0.644816722404555,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.29826834727294144,
+    "longestStraightKm": 1688.0620699405317,
+    "lakes": 28,
+    "lakeShare": 0.0827955231767482,
+    "provinces": 1520,
+    "provinceKm2": [
+     34461.142122745514,
+     115636.27690076828,
+     341548.2085943222,
+     525340.9665822983
+    ],
+    "maxDegree": 9,
+    "isolated": 19
+   }
+  },
+  {
+   "params": {
+    "seed": 20,
+    "size": "medium",
+    "mapType": "pangaea",
+    "landFraction": 0.3
+   },
+   "worldHash": "2413c43a3db91fcd",
+   "worldgenMs": 4765.0428329999995,
+   "stages": {
+    "plates": 650.9889589999984,
+    "relief": 1630.4056660000024,
+    "erosion": 218.57091699999728,
+    "climate": 156.41204199999993,
+    "hydrology": 273.03016600000046,
+    "biomes": 142.93637500000114,
+    "provinces": 623.2910420000007,
+    "seas": 848.4557079999977,
+    "graph": 65.14716700000281,
+    "hash": 155.35470799999894
+   },
+   "metrics": {
+    "landShare": 0.29934120178222656,
+    "landError": 0.0021959940592447547,
+    "highland": 0.01136255025774017,
+    "medianElevationM": 251.240966796875,
+    "convergentRanges": 0.9988784522641245,
+    "coastOnBoundary": 0.1874827681279294,
+    "desertInBand": 0.8259647100902118,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.16033413830675222,
+    "wetRatio": 4.326693409435844,
+    "rowBiome": 0.8132530696248909,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.33957825026141514,
+    "longestStraightKm": 4704.435276883449,
+    "lakes": 0,
+    "lakeShare": 0,
+    "provinces": 1502,
+    "provinceKm2": [
+     75814.51267004013,
+     131335.24164557457,
+     353418.1575477123,
+     768483.469337225
+    ],
+    "maxDegree": 9,
+    "isolated": 2
+   }
+  },
+  {
+   "params": {
+    "seed": 21,
+    "size": "medium",
+    "mapType": "archipelago",
+    "landFraction": 0.2
+   },
+   "worldHash": "732e252321a13480",
+   "worldgenMs": 4971.249499999998,
+   "stages": {
+    "plates": 890.9619590000002,
+    "relief": 1587.0237500000003,
+    "erosion": 206.37924999999814,
+    "climate": 179.40591600000334,
+    "hydrology": 266.4252090000009,
+    "biomes": 192.7012079999986,
+    "provinces": 559.8501669999969,
+    "seas": 865.8966250000012,
+    "graph": 65.76858300000458,
+    "hash": 156.68237499999668
+   },
+   "metrics": {
+    "landShare": 0.19887399673461914,
+    "landError": 0.005630016326904297,
+    "highland": 0.03268044376350196,
+    "medianElevationM": 244.83084106445312,
+    "convergentRanges": 0.9992663242846662,
+    "coastOnBoundary": 0.311163308196316,
+    "desertInBand": 0.832571566033197,
+    "desertPeakLat": 32.5,
+    "desertShare": 0.12957328403693394,
+    "wetRatio": 5.341673169045347,
+    "rowBiome": 0.6962469039895077,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.2487824141108332,
+    "longestStraightKm": 2711.968571379871,
+    "lakes": 0,
+    "lakeShare": 0,
+    "provinces": 1506,
+    "provinceKm2": [
+     45565.2879178524,
+     90747.67425656319,
+     223997.42379784584,
+     515002.6239454746
+    ],
+    "maxDegree": 10,
+    "isolated": 11
+   }
+  },
+  {
+   "params": {
+    "seed": 22,
+    "size": "medium",
+    "mapType": "continents",
+    "landFraction": 0.3
+   },
+   "worldHash": "e01bba3ec863fc7e",
+   "worldgenMs": 4919.127584000002,
+   "stages": {
+    "plates": 769.8412919999973,
+    "relief": 1611.1207080000022,
+    "erosion": 208.99145800000406,
+    "climate": 121.7881669999988,
+    "hydrology": 304.6667499999967,
+    "biomes": 177.12595800000418,
+    "provinces": 775.4642919999969,
+    "seas": 711.586000000003,
+    "graph": 71.12666699999681,
+    "hash": 167.2602909999987
+   },
+   "metrics": {
+    "landShare": 0.29900598526000977,
+    "landError": 0.0033133824666340406,
+    "highland": 0.0304101195896412,
+    "medianElevationM": 735.5546264648438,
+    "convergentRanges": 0.9863128638103729,
+    "coastOnBoundary": 0.5842375785265562,
+    "desertInBand": 0.8851803374054683,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.10965492825225098,
+    "wetRatio": 4.253697516372025,
+    "rowBiome": 0.7408166389711957,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.254453125,
+    "longestStraightKm": 1964.7935568160287,
+    "lakes": 1,
+    "lakeShare": 0.0000047842235444398555,
+    "provinces": 1505,
+    "provinceKm2": [
+     61647.15424180031,
+     130569.43848729134,
+     330444.0627992153,
+     507344.5923626423
+    ],
+    "maxDegree": 9,
+    "isolated": 4
+   }
+  },
+  {
+   "params": {
+    "seed": 23,
+    "size": "medium",
+    "mapType": "pangaea",
+    "landFraction": 0.3
+   },
+   "worldHash": "d7343169fca5b8f6",
+   "worldgenMs": 4976.205958999999,
+   "stages": {
+    "plates": 770.2437920000011,
+    "relief": 1561.0247919999965,
+    "erosion": 275.29500000000553,
+    "climate": 192.41054099999747,
+    "hydrology": 257.98995899999863,
+    "biomes": 180.84737499999756,
+    "provinces": 773.9975410000043,
+    "seas": 795.255833999996,
+    "graph": 52.97433300000557,
+    "hash": 115.99558299999626
+   },
+   "metrics": {
+    "landShare": 0.29921436309814453,
+    "landError": 0.0026187896728515625,
+    "highland": 0.023306847193138466,
+    "medianElevationM": 777.7894897460938,
+    "convergentRanges": 0.9784615384615385,
+    "coastOnBoundary": 0.4167279411764706,
+    "desertInBand": 0.7762184473725988,
+    "desertPeakLat": 32.5,
+    "desertShare": 0.10625323659942412,
+    "wetRatio": 4.498367115934248,
+    "rowBiome": 0.738621086350364,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.4195284945238537,
+    "longestStraightKm": 3127.065801693116,
+    "lakes": 29,
+    "lakeShare": 0.0552495784847123,
+    "provinces": 1507,
+    "provinceKm2": [
+     51691.71318411827,
+     122145.60374617577,
+     322020.22805809975,
+     547166.3565933704
+    ],
+    "maxDegree": 9,
+    "isolated": 6
+   }
+  },
+  {
+   "params": {
+    "seed": 24,
+    "size": "medium",
+    "mapType": "archipelago",
+    "landFraction": 0.2
+   },
+   "worldHash": "decb5bbdb010bdbc",
+   "worldgenMs": 4843.138291000003,
+   "stages": {
+    "plates": 864.5848750000005,
+    "relief": 1611.5950410000005,
+    "erosion": 193.17612499999814,
+    "climate": 174.6853340000016,
+    "hydrology": 205.33737499999552,
+    "biomes": 143.0747909999991,
+    "provinces": 611.598917000003,
+    "seas": 876.2112080000006,
+    "graph": 51.10108400000172,
+    "hash": 111.62337499999558
+   },
+   "metrics": {
+    "landShare": 0.19880008697509766,
+    "landError": 0.005999565124511719,
+    "highland": 0.018114047501403167,
+    "medianElevationM": 324.7366943359375,
+    "convergentRanges": 1,
+    "coastOnBoundary": 0.25325504212407457,
+    "desertInBand": 0.8420260095824778,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.035043198357455015,
+    "wetRatio": 3.9521308473939536,
+    "rowBiome": 0.6960092489098472,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.18251057827926656,
+    "longestStraightKm": 1300.6379883148359,
+    "lakes": 0,
+    "lakeShare": 0,
+    "provinces": 1504,
+    "provinceKm2": [
+     42502.07528471947,
+     83855.44583201408,
+     237016.0774886608,
+     554441.4865970612
+    ],
+    "maxDegree": 9,
+    "isolated": 3
+   }
+  },
+  {
+   "params": {
+    "seed": 25,
+    "size": "medium",
+    "mapType": "continents",
+    "landFraction": 0.3
+   },
+   "worldHash": "4e2d14e22a271bb5",
+   "worldgenMs": 4760.198582999998,
+   "stages": {
+    "plates": 705.9114169999957,
+    "relief": 1524.7332920000044,
+    "erosion": 215.78845799999544,
+    "climate": 118.52208300000348,
+    "hydrology": 267.2406669999982,
+    "biomes": 158.82870800000092,
+    "provinces": 727.9819999999963,
+    "seas": 745.4206250000061,
+    "graph": 61.507041999997455,
+    "hash": 234.10916700000234
+   },
+   "metrics": {
+    "landShare": 0.29810571670532227,
+    "landError": 0.006314277648925781,
+    "highland": 0.010038821254276816,
+    "medianElevationM": 126.65257263183594,
+    "convergentRanges": 1,
+    "coastOnBoundary": 0.2642912642912643,
+    "desertInBand": 0.8659257153969275,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.10693200122206173,
+    "wetRatio": 4.842058092371006,
+    "rowBiome": 0.7460830842022929,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.2684201652335188,
+    "longestStraightKm": 2462.9102331919235,
+    "lakes": 0,
+    "lakeShare": 0,
+    "provinces": 1502,
+    "provinceKm2": [
+     70070.98898291588,
+     133632.65112042427,
+     347291.73228144646,
+     1020815.6099915504
+    ],
+    "maxDegree": 10,
+    "isolated": 2
+   }
+  },
+  {
+   "params": {
+    "seed": 26,
+    "size": "medium",
+    "mapType": "pangaea",
+    "landFraction": 0.3
+   },
+   "worldHash": "3e6681a0cad215a8",
+   "worldgenMs": 5847.803417000003,
+   "stages": {
+    "plates": 670.7969999999987,
+    "relief": 1538.1935830000002,
+    "erosion": 222.84083400000236,
+    "climate": 175.80325000000448,
+    "hydrology": 282.9033749999944,
+    "biomes": 252.60241600000154,
+    "provinces": 796.6667920000036,
+    "seas": 1496.0571249999994,
+    "graph": 140.88787500000035,
+    "hash": 270.8843749999942
+   },
+   "metrics": {
+    "landShare": 0.29920244216918945,
+    "landError": 0.002658526102701786,
+    "highland": 0.034438135186693294,
+    "medianElevationM": 623.1529541015625,
+    "convergentRanges": 0.9994909528437225,
+    "coastOnBoundary": 0.6910179640718563,
+    "desertInBand": 0.8434345532339135,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.15782546626302824,
+    "wetRatio": 4.471785715752508,
+    "rowBiome": 0.7969930357619932,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.33001629921935316,
+    "longestStraightKm": 3431.4704372561628,
+    "lakes": 8,
+    "lakeShare": 0.027660154301459985,
+    "provinces": 1509,
+    "provinceKm2": [
+     66241.97319149971,
+     123677.21006274223,
+     360693.28755140305,
+     873398.502022028
+    ],
+    "maxDegree": 9,
+    "isolated": 10
+   }
+  },
+  {
+   "params": {
+    "seed": 27,
+    "size": "medium",
+    "mapType": "archipelago",
+    "landFraction": 0.2
+   },
+   "worldHash": "c8c91aa9ec758248",
+   "worldgenMs": 5262.838084000003,
+   "stages": {
+    "plates": 788.181500000006,
+    "relief": 1532.4432499999966,
+    "erosion": 209.92874999999913,
+    "climate": 129.58875000000262,
+    "hydrology": 214.28812499999913,
+    "biomes": 119.43437499999709,
+    "provinces": 509.3325000000041,
+    "seas": 1400.638500000001,
+    "graph": 98.49108400000114,
+    "hash": 260.3466249999983
+   },
+   "metrics": {
+    "landShare": 0.19871139526367188,
+    "landError": 0.006443023681640625,
+    "highland": 0.008367568293947131,
+    "medianElevationM": 200.8681182861328,
+    "convergentRanges": 0.9954115285345569,
+    "coastOnBoundary": 0.3119266055045872,
+    "desertInBand": 0.9924327912379688,
+    "desertPeakLat": 22.5,
+    "desertShare": 0.03623205833686074,
+    "wetRatio": 2.985953569182546,
+    "rowBiome": 0.8100276099588256,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.26126253354046036,
+    "longestStraightKm": 1937.120408128479,
+    "lakes": 2,
+    "lakeShare": 0.002246069378587472,
+    "provinces": 1503,
+    "provinceKm2": [
+     51308.811604976654,
+     91896.37899398804,
+     224380.32537698746,
+     556738.8960719109
+    ],
+    "maxDegree": 9,
+    "isolated": 5
+   }
+  },
+  {
+   "params": {
+    "seed": 28,
+    "size": "medium",
+    "mapType": "continents",
+    "landFraction": 0.3
+   },
+   "worldHash": "092e9c6d284f9d45",
+   "worldgenMs": 6146.809541999995,
+   "stages": {
+    "plates": 668.6285830000052,
+    "relief": 1543.7148339999985,
+    "erosion": 235.9861249999958,
+    "climate": 190.19774999999936,
+    "hydrology": 267.689916000003,
+    "biomes": 296.4027090000018,
+    "provinces": 1805.5033330000006,
+    "seas": 950.9127079999962,
+    "graph": 67.33075000000099,
+    "hash": 120.29029199999786
+   },
+   "metrics": {
+    "landShare": 0.29840850830078125,
+    "landError": 0.00530497233072913,
+    "highland": 0.012142701914964334,
+    "medianElevationM": 183.51129150390625,
+    "convergentRanges": 0.9989472298986709,
+    "coastOnBoundary": 0.23709050527484732,
+    "desertInBand": 0.8566777264411299,
+    "desertPeakLat": 27.5,
+    "desertShare": 0.10306355943036842,
+    "wetRatio": 4.083518922383331,
+    "rowBiome": 0.7248501137729144,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.2903979161052726,
+    "longestStraightKm": 2241.5250436915258,
+    "lakes": 0,
+    "lakeShare": 0,
+    "provinces": 1506,
+    "provinceKm2": [
+     69305.18582463264,
+     136695.8637535572,
+     335421.78332805634,
+     629490.196108818
+    ],
+    "maxDegree": 9,
+    "isolated": 6
+   }
+  },
+  {
+   "params": {
+    "seed": 29,
+    "size": "medium",
+    "mapType": "pangaea",
+    "landFraction": 0.3
+   },
+   "worldHash": "eeea74a39aa58f9f",
+   "worldgenMs": 4868.980665999996,
+   "stages": {
+    "plates": 845.0696669999961,
+    "relief": 1576.736208000002,
+    "erosion": 194.26987499999814,
+    "climate": 190.84483400000317,
+    "hydrology": 266.1030410000021,
+    "biomes": 256.24220899999636,
+    "provinces": 736.4802909999999,
+    "seas": 619.1921670000011,
+    "graph": 56.02387499999895,
+    "hash": 127.77054199999839
+   },
+   "metrics": {
+    "landShare": 0.2998161315917969,
+    "landError": 0.0006128946940103797,
+    "highland": 0.021443794134486927,
+    "medianElevationM": 67.17496490478516,
+    "convergentRanges": 1,
+    "coastOnBoundary": 0.03544151720586973,
+    "desertInBand": 0.8547990766710517,
+    "desertPeakLat": 32.5,
+    "desertShare": 0.12815382657929894,
+    "wetRatio": 5.937574077094724,
+    "rowBiome": 0.7231884979960558,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.18767479025169798,
+    "longestStraightKm": 1494.350029127684,
+    "lakes": 0,
+    "lakeShare": 0,
+    "provinces": 1508,
+    "provinceKm2": [
+     69305.18582463264,
+     140907.781124115,
+     311298.9838421345,
+     1136068.985313177
+    ],
+    "maxDegree": 9,
+    "isolated": 10
+   }
+  },
+  {
+   "params": {
+    "seed": 30,
+    "size": "medium",
+    "mapType": "archipelago",
+    "landFraction": 0.2
+   },
+   "worldHash": "273a11f77c460a78",
+   "worldgenMs": 4133.655624999999,
+   "stages": {
+    "plates": 762.5797079999975,
+    "relief": 1553.152750000001,
+    "erosion": 188.0830419999984,
+    "climate": 95.58462500000314,
+    "hydrology": 181.7441669999971,
+    "biomes": 87.68829099999857,
+    "provinces": 360.6798340000023,
+    "seas": 746.6199160000033,
+    "graph": 42.783917000000656,
+    "hash": 114.58691700000054
+   },
+   "metrics": {
+    "landShare": 0.19885826110839844,
+    "landError": 0.0057086944580078125,
+    "highland": 0.024921109928159678,
+    "medianElevationM": 362.7213134765625,
+    "convergentRanges": 0.9994226883479265,
+    "coastOnBoundary": 0.37964849719816607,
+    "desertInBand": 0.8008168580561146,
+    "desertPeakLat": 32.5,
+    "desertShare": 0.08157018009753271,
+    "wetRatio": 7.211699907328321,
+    "rowBiome": 0.7486625464728888,
+    "riverClimbs": 0,
+    "riverDeadEnds": 0,
+    "straightRivers": 0.2810740580337809,
+    "longestStraightKm": 1663.26904296875,
+    "lakes": 3,
+    "lakeShare": 0.0067524146596456905,
+    "provinces": 1501,
+    "provinceKm2": [
+     36758.551597595215,
+     78111.92214488983,
+     261521.7785537243,
+     485136.3007724285
+    ],
+    "maxDegree": 10,
+    "isolated": 2
+   }
+  }
+ ]
+}

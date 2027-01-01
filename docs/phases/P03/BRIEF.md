@@ -78,8 +78,7 @@ En orden de trabajo. Lo marcado **Δ** cambia o agrega algo respecto del plan.
 - [x] Mapas de vulcanismo y sismicidad
 
 **P3.2 Erosión** (🔶 D03-b)
-- [ ] Hidráulica en dos resoluciones + térmica, con intensidad según la edad del mundo
-  (hecho salvo la edad, que entra con los parámetros de P3.11)
+- [x] Hidráulica en dos resoluciones + térmica, con intensidad según la edad del mundo
 - [x] Sedimentación: llanuras aluviales y deltas
 - [x] Las depresiones se abren por su salida más baja en vez de rellenarse planas
 - [ ] ADR con la medición final en Chrome y Firefox (ADR-009 escrito; falta Firefox)
@@ -109,7 +108,7 @@ En orden de trabajo. Lo marcado **Δ** cambia o agrega algo respecto del plan.
   la navegación)
 - [x] Nombres provisorios (🔶 D03-f), con los textos `live.entity.province` y su fallback (D93)
 - [x] **Δ** El Worker de simulación recibe el mundo sin ráster (80 MB → 0,3 MB)
-- [ ] `ws health --seeds 30`: 0 choques de color
+- [x] `ws health --seeds 30`: 0 choques de color (80 historias, al cerrar)
 
 **P3.9 Deglaciación** (🔶 D03-a). Va después de P3.10, porque define qué provincias se inundan
 - [x] Sistema `environment` v1: nivel del mar, provincias sumergidas, evento "el mar cubre…" (D94, D95)
@@ -134,8 +133,10 @@ En orden de trabajo. Lo marcado **Δ** cambia o agrega algo respecto del plan.
   (D104)
 
 **P3.14 Salud geográfica y cierre**
-- [ ] 30 semillas, checklist visual, líneas base nuevas, `model.md` v1.2, REPORT y prompt de P4
-- [ ] Revisar el ajuste de alturas: en 12 de 15 mundos está al tope y no llega a la tierra alta pedida (D99)
+- [x] 30 semillas, checklist visual, líneas base nuevas, `model.md` v1.2, REPORT y prompt de P4
+- [x] Revisar el ajuste de alturas: en 12 de 15 mundos está al tope y no llega a la tierra alta pedida
+  (D99; queda como está, D106)
+- [x] Recalibrar la población (D83, D90): tierra cultivable contra la Tierra (D105)
 - [ ] Safari: repetir la medición de recarga que en P1 dio 19 s (la hace Cristian)
 
 ### Checkpoints con Cristian
@@ -259,21 +260,22 @@ Aru", "Aru Sea"). **No recomiendo B:** en la lista entran unos 40 caracteres. **
 | El CI se alarga (determinismo ya tarda 15 min) | Medirlo en P3.2; las 30 semillas van al nocturno |
 
 ## 8. Criterios de salida (QA gate)
-- [ ] `ws geo` en verde en ≥ 27 de 30 semillas:
-  - [ ] ≥ 70 % del desierto cálido entre 15° y 35° (≥ 55 % en pangeas, D87), con máximo en 20–35°
-  - [ ] Banda ecuatorial más húmeda que la subtropical
-  - [ ] Ningún tramo de río sube; todo río termina en mar o lago
-  - [ ] ≥ 70 % de las cordilleras en bordes convergentes
-  - [ ] Fracción de tierra a ± 5 % del parámetro
-  - [ ] **Δ** Tierra por encima de 2.000 m entre 5 % y 20 %
-  - [ ] **Δ** ≤ 10 % del largo de los ríos grandes en tramos rectos de 10 celdas o más
-  - [ ] **Δ** Bioma más común por fila: ≤ 60 % de la tierra (D87; antes 55)
-  - [ ] Tamaño de provincias y conectividad dentro de rango
+- [x] `ws geo` en verde en ≥ 27 de 30 semillas (28):
+  - [x] ≥ 70 % del desierto cálido entre 15° y 35° (≥ 55 % en pangeas, D87), con máximo en 20–35°
+  - [x] Banda ecuatorial más húmeda que la subtropical
+  - [x] Ningún tramo de río sube; todo río termina en mar o lago
+  - [x] ≥ 70 % de las cordilleras en bordes convergentes
+  - [x] Fracción de tierra a ± 5 % del parámetro
+  - [x] **Δ** Tierra por encima de 2.000 m entre 5 % y 20 %
+  - [x] **Δ** ≤ 10 % del largo de los ríos grandes en tramos rectos de 10 celdas o más
+  - [x] **Δ** Bioma más común por fila: ≤ 60 % de la tierra (D87; antes 55)
+  - [x] Tamaño de provincias y conectividad dentro de rango
 - [ ] Mundo mediano en ≤ 20 s en Chrome y, **Δ**, en Firefox (el de Playwright no arranca en esta Mac,
   L-012: lo mide Cristian)
-- [ ] 0 choques de color y 0 invariantes rotos en 30 semillas; ningún mundo sin estados en el año 1 d.C.
+- [x] 0 choques de color y 0 invariantes rotos en 30 semillas; ningún mundo sin estados en el año 1 d.C.
+  (se cumple en las 30; en 50 extra de otros mapas falla 1, ver REPORT)
 - [ ] Revisión visual de Cristian aprobada (6 semillas)
-- [ ] E2E, axe, zoom al 200 % y galería en verde; "Crear" ≤ 340 kB
+- [x] E2E, axe, zoom al 200 % y galería en verde; "Crear" ≤ 340 kB
 - [ ] Determinismo idéntico en los tres motores; golden actualizado y justificado
 - [ ] CI verde · bench dentro del presupuesto · REPORT, docs y prompt de P4 al día
 

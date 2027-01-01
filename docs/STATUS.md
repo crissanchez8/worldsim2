@@ -7,8 +7,8 @@
 |---|---|
 | **Última actualización** | 2027-01-01 |
 | **Fase actual** | P3 — El planeta físico |
-| **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82; checkpoints 1, 2 y 3 aprobados: D84, D87 y D101–D103) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
-| **Próximo paso** | P3.14: salud geográfica, recalibrar la población (D83, D90), ajuste de alturas (D99), líneas base, `model.md` v1.2, REPORT, prompt de P4 y checkpoint 4 con Cristian |
+| **Estado** | 🧪 P3 terminada, esperando el checkpoint 4 y el OK de cierre de Cristian (checkpoints 1, 2 y 3 aprobados: D84, D87 y D101–D103) · [REPORT](phases/P03/REPORT.md) · [checkpoint 4](phases/P03/checkpoint-4.md) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
+| **Próximo paso** | Cristian revisa el checkpoint 4. Con su OK: subir la rama, abrir el PR, regenerar la base del bench del CI, medir Firefox y Safari en el preview y registrar el cierre en `decisions.md`. Después, P4 con `docs/prompts/P04-gente.md` |
 | **Bloqueos** | Ninguno |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0, P1 y P2 mergeadas (PR #1, #2 y #3) · rama `phase/p03-planeta` (local) · producción en https://worldsim2.pages.dev |
 
@@ -19,7 +19,7 @@
 | P0 Fundaciones de arquitectura | ✅ cerrada | [BRIEF](phases/P00/BRIEF.md) | [REPORT](phases/P00/REPORT.md) | 2026-10-16 |
 | P1 Rebanada vertical | ✅ cerrada | [BRIEF](phases/P01/BRIEF.md) | [REPORT](phases/P01/REPORT.md) | 2026-10-19 |
 | P2 Dirección de diseño y DS | ✅ cerrada | [BRIEF](phases/P02/BRIEF.md) | [REPORT](phases/P02/REPORT.md) | 2026-12-29 |
-| P3 El planeta físico | 🟢 en curso | [BRIEF](phases/P03/BRIEF.md) | — | — |
+| P3 El planeta físico | 🧪 en QA | [BRIEF](phases/P03/BRIEF.md) | [REPORT](phases/P03/REPORT.md) | — |
 | P4 Gente y sustento | ⚪ | — | — | — |
 | P5 Conocimiento | ⚪ | — | — | — |
 | P6 Economía | ⚪ | — | — | — |
@@ -34,6 +34,15 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2027-01-01 (sesión P3-1, P3.14 hecha; motor 0.9.0):**
+  - **la población volvió al nivel de P2** corrigiendo la tierra cultivable, que estaba casi a la mitad de la que tiene la Tierra (D105). `ws earth` ahora la mide y un test la vigila. El ajuste de alturas no cambia (D106);
+  - **30 planetas:** 28 en verde (se piden 27). **80 historias** (30 de continentes y 10 de cada otro mapa): 0 errores y 0 choques de color;
+  - **una historia falla:** la pangea 8 no tiene estados en el año 1, porque la agricultura es un sorteo y salió tarde. Lo resuelve P4.4;
+  - **tiempos:** mundo mediano en 9,4 s en Node y 8,3 s en Chrome; historia completa en 31 s, sin trabas. Bench dentro del presupuesto;
+  - E2E de la web 15 de 16 (la que falla abre Firefox, L-012), galería 28 de 28, determinismo idéntico en Node y Chromium;
+  - líneas base de P3 en `docs/phases/P03/`; la de `ws geo` del motor 0.1.3 pasó a `docs/phases/P02/`. `model.md` v1.2, REPORT, prompt de P4 y checkpoint 4 escritos;
+  - **sin medir:** Firefox y Safari (Cristian, o el preview cuando se suba la rama). **Al subirla,** el bench del CI va a marcar una regresión contra la base de P1: hay que regenerarla desde el artefacto `bench-ci`.
+
 - **2027-01-01 (sesión P3-1, P3.13 hecha):**
   - **el mapa 3D ya se ve como la maqueta aprobada (D102):** cinco modos con su leyenda, costas y fronteras sin escalones, y nombres de estados, mares, capitales, cordilleras, ríos y ciudades. Los nombres siguen el terreno al mover la cámara, no quedan debajo de un panel y cambian con el idioma;
   - **rendimiento en Chrome con GPU real, mundo mediano, doble densidad:** 60 fps y 0 tirones en el recorrido de 15 s. Arrastrando en el año 1000 con la historia corriendo a 2×, 1 cuadro perdido en 8 s, igual que sin nombres (D104). "Crear", 320 kB (tope 340);
@@ -126,7 +135,7 @@ Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA
   - al subir la rama sigue pendiente regenerar la línea base del bench del CI. LEARNINGS L-039 y L-040. Rama sin subir.
 
 - **2026-12-30 (sesión P3-1, P3.0, P3.1, P3.2 y P3.5 hechas; checkpoint 1 listo):**
-  - **`ws geo`** mide N planetas contra los criterios de P3; línea base del motor 0.1.3 en `docs/phases/P03/geo-baseline.json`;
+  - **`ws geo`** mide N planetas contra los criterios de P3; línea base del motor 0.1.3 en `docs/phases/P02/geo-baseline.json`;
   - **planeta nuevo (motor 0.3.0):** placas y continentes separados, cordilleras, fosas, arcos de islas y volcanes; erosión a dos resoluciones con sedimento y deltas; lagos dulces y salados según lluvia y evaporación; orden de los ríos, navegabilidad y llanuras de inundación;
   - **30 semillas medianas** (antes → ahora): ríos rectos 27 → 5 %; tramo recto más largo 2.103 → 526 km; tierra sobre 2.000 m entre 5 y 20 % en 30 de 30 (antes 9); costa que copia un borde de placa 31 → 5 %. **Todavía 1 de 30 con todo en verde:** falta el bioma por fila (61 %, objetivo ≤ 55 %), que es P3.3 y P3.4. Provincias: 28 y 27 de 30 en sus dos criterios (P3.10);
   - **tiempo del mundo mediano:** 7,3 s en Node (tope 12) y 6,9 s en Chrome (tope 20). ADR-009;

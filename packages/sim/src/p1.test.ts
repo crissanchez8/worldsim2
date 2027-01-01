@@ -12,12 +12,13 @@ vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 let world: WorldStatic;
 let midRun: Uint8Array; // estado al −4000, con agricultura, pueblos, polities y guerras
+const kinds = new Set<string>(); // lo que pasó desde el comienzo hasta ahí
 beforeAll(() => {
   world = generateWorld(
     worldParams({ seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 }),
   );
   const sim = Sim.create(world);
-  while (sim.year < -4000) sim.step();
+  while (sim.year < -4000) for (const e of sim.step().events) kinds.add(e.type);
   midRun = sim.snapshot();
 });
 
@@ -30,11 +31,9 @@ describe('rebanada P1 · sistemas juntos', () => {
     expect(s.farmingProvinces).toBeGreaterThan(50);
   });
 
-  it('en mil años mueren gobernantes, cambian fronteras y crecen ciudades', () => {
-    // Sin guard (cuesta 40 veces más): una ventana corta dependía de la suerte de la seed.
-    const sim = Sim.load(world, midRun);
-    const kinds = new Set<string>();
-    for (let i = 0; i < 1000; i++) for (const e of sim.step().events) kinds.add(e.type);
+  it('en ocho mil años mueren gobernantes, cambian fronteras y crecen ciudades', () => {
+    // Toda la historia y no una ventana: cuando la población llega a su techo casi no cambian
+    // fronteras, y el año en que pasa depende de la seed (L-038).
     for (const k of ['ruler.succeeded', 'person.died', 'territory.changed', 'settlement.grew']) {
       expect(kinds.has(k), k).toBe(true);
     }
@@ -54,7 +53,7 @@ describe('rebanada P1 · sistemas juntos', () => {
   });
 
   it('golden: estado al −4000 (si cambia a propósito, subir ENGINE_VERSION y actualizar)', () => {
-    expect(Sim.load(world, midRun).hash()).toBe('3f25dc001dcd9cb8');
+    expect(Sim.load(world, midRun).hash()).toBe('d822b323cef0908d');
   });
 
   it('la historia tiene forma: agricultura, pueblos y polities antes del −4000', () => {

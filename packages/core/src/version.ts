@@ -7,6 +7,7 @@
  * 0.4.0 = clima con vientos y estaciones, y 14 biomas (P3.3, P3.4); 0.5.0 = suelos, yacimientos
  * y especies silvestres (P3.6, P3.7, P3.8); 0.6.0 = provincias por crestas y ríos, mares y nombres
  * (P3.10); 0.7.0 = el mar que sube: provincias que se inundan y su gente (P3.9); 0.8.0 = seis tipos
- * de mapa, y edad, temperatura y lluvia del mundo (P3.11).
+ * de mapa, y edad, temperatura y lluvia del mundo (P3.11); 0.9.0 = tierra cultivable calibrada
+ * contra la Tierra (P3.14).
  */
-export const ENGINE_VERSION = '0.8.0';
+export const ENGINE_VERSION = '0.9.0';

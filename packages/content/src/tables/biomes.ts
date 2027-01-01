@@ -33,7 +33,8 @@ export const Biomes = defineTable(
       floodedMin: fraction.optional(),
       /** Atracción para asentarse (score [0, 1]): densidad de provincias y población inicial. */
       habitability: fraction,
-      /** Parte de la tierra apta para cultivo (fraction). */
+      /** Parte de la tierra apta para cultivo sin riego (fraction), antes de suelo y pendiente.
+       *  Calibrada contra la Tierra con `ws earth` (D105). */
       arable: fraction,
       /** Qué parte de la vegetación son árboles (fraction): de ahí sale la madera. */
       trees: fraction,
@@ -75,11 +76,11 @@ export const Biomes = defineTable(
       floodedMin: 0.5,
       aridityMin: 1.2,
       habitability: 0.45,
-      arable: 0.25,
+      arable: 0.35,
       trees: 0.4,
       moveCost: 2,
     },
-    { key: 'taiga', tMax: 3.5, habitability: 0.25, arable: 0.08, trees: 0.95, moveCost: 1.6 },
+    { key: 'taiga', tMax: 3.5, habitability: 0.25, arable: 0.16, trees: 0.95, moveCost: 1.6 },
     {
       key: 'mediterranean',
       tMin: 9,
@@ -89,7 +90,7 @@ export const Biomes = defineTable(
       aridityMax: 2.6,
       seasonalityMax: -0.25,
       habitability: 0.85,
-      arable: 0.5,
+      arable: 0.7,
       trees: 0.5,
       moveCost: 1.2,
     },
@@ -98,7 +99,7 @@ export const Biomes = defineTable(
       tMax: 17,
       aridityMax: 1.2,
       habitability: 0.4,
-      arable: 0.25,
+      arable: 0.45,
       trees: 0.05,
       moveCost: 1,
     },
@@ -108,7 +109,7 @@ export const Biomes = defineTable(
       summerMin: 21,
       aridityMax: 1.8,
       habitability: 0.75,
-      arable: 0.6,
+      arable: 0.85,
       trees: 0.1,
       moveCost: 1,
     },
@@ -117,7 +118,7 @@ export const Biomes = defineTable(
       winterMax: 13,
       aridityMin: 1.2,
       habitability: 0.8,
-      arable: 0.45,
+      arable: 0.75,
       trees: 0.95,
       moveCost: 1.4,
     },
@@ -125,7 +126,7 @@ export const Biomes = defineTable(
       key: 'savanna',
       aridityMax: 1.6,
       habitability: 0.55,
-      arable: 0.3,
+      arable: 0.6,
       trees: 0.3,
       moveCost: 1.1,
     },
@@ -133,11 +134,11 @@ export const Biomes = defineTable(
       key: 'monsoonForest',
       aridityMax: 2.2,
       habitability: 0.7,
-      arable: 0.4,
+      arable: 0.7,
       trees: 0.85,
       moveCost: 1.6,
     },
-    { key: 'tropicalForest', habitability: 0.45, arable: 0.2, trees: 1, moveCost: 2.2 },
+    { key: 'tropicalForest', habitability: 0.45, arable: 0.5, trees: 1, moveCost: 2.2 },
   ],
 );
 

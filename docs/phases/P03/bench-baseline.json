@@ -1,0 +1,183 @@
+{
+  "engine": "0.9.0",
+  "machine": {
+    "cpu": "Apple M1 Pro",
+    "platform": "darwin-arm64",
+    "node": "v24.21.0"
+  },
+  "calibrationMs": 4.80966699999999,
+  "worldgenSeconds": 9.390562417000002,
+  "peakHeapMB": 140,
+  "metrics": [
+    {
+      "key": "core.rng.uniform",
+      "value": 46.716917000000024,
+      "unit": "ns/llamada"
+    },
+    {
+      "key": "core.math.exp",
+      "value": 15.21712500000001,
+      "unit": "ns/llamada"
+    },
+    {
+      "key": "core.math.sin",
+      "value": 21.21133400000008,
+      "unit": "ns/llamada"
+    },
+    {
+      "key": "core.serialize.15kPops",
+      "value": 0.41908300000000054,
+      "unit": "ms"
+    },
+    {
+      "key": "core.hashState.15kPops",
+      "value": 0.32095800000001873,
+      "unit": "ms"
+    },
+    {
+      "key": "core.scheduler.tick8Systems",
+      "value": 0.589584000000059,
+      "unit": "µs/tick"
+    },
+    {
+      "key": "core.buffer.objects30k",
+      "value": 0.4214999999999236,
+      "unit": "ms"
+    },
+    {
+      "key": "core.buffer.soa30k",
+      "value": 0.39895799999999326,
+      "unit": "ms"
+    },
+    {
+      "key": "synthetic.msPerYear.avg",
+      "value": 2.3003848688888913,
+      "unit": "ms/año"
+    },
+    {
+      "key": "synthetic.msPerYear.p95",
+      "value": 2.5997919999999795,
+      "unit": "ms/año"
+    },
+    {
+      "key": "worldgen.medium",
+      "value": 9.390562417000002,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.plates",
+      "value": 1.1501637500000002,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.relief",
+      "value": 0.8637183749999995,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.erosion",
+      "value": 2.4873788750000005,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.climate",
+      "value": 0.7995526250000002,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.hydrology",
+      "value": 0.5468450000000011,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.biomes",
+      "value": 0.510355207999999,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.soils",
+      "value": 0.4856370420000003,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.provinces",
+      "value": 0.691739125,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.floodlands",
+      "value": 0.3217460410000003,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.resources",
+      "value": 0.24697499999999856,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.seas",
+      "value": 0.5236451660000002,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.graph",
+      "value": 0.024309583000000204,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.places",
+      "value": 0.17797445800000058,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.species",
+      "value": 0.42834845900000074,
+      "unit": "s"
+    },
+    {
+      "key": "worldgen.medium.hash",
+      "value": 0.1316850409999988,
+      "unit": "s"
+    },
+    {
+      "key": "world.medium.msPerYear",
+      "value": 1.8641710064748298,
+      "unit": "ms"
+    },
+    {
+      "key": "world.medium.msPerYearP95",
+      "value": 2.330499999996391,
+      "unit": "ms"
+    },
+    {
+      "key": "world.medium.recordMsPerYear",
+      "value": 0.7018019478416821,
+      "unit": "ms"
+    },
+    {
+      "key": "world.medium.keyframeKB",
+      "value": 745.796875,
+      "unit": "KB"
+    },
+    {
+      "key": "world.medium.wsimMB",
+      "value": 11.283413,
+      "unit": "MB"
+    },
+    {
+      "key": "world.medium.mapAtMaxMs",
+      "value": 0.08583300000464078,
+      "unit": "ms"
+    },
+    {
+      "key": "world.medium.fullStateMaxMs",
+      "value": 287.87754100000166,
+      "unit": "ms"
+    },
+    {
+      "key": "world.medium.finalHashMs",
+      "value": 30.482667000003858,
+      "unit": "ms"
+    }
+  ]
+}

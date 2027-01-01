@@ -47,6 +47,9 @@ Mundo mediano, semilla 1, continentes, motor 0.3.0, M1 Pro:
 Por etapa en Node: placas 1,4 s · relieve y erosión gruesa 1,0 s · erosión fina 2,8 s · hidrología
 0,6 s · todo lo demás 1,5 s.
 
+**Al cerrar P3 (motor 0.9.0), con clima, suelos, provincias v2 y todo lo demás:** 9,4 s en Node y 8,3 s en
+Chrome. Firefox sigue sin medir.
+
 ## Consecuencias
 - Quedan unos 4,5 s de margen en Node para clima, biomas, suelos y provincias v2.
 - El `ws bench` informa cada etapa por separado, así se ve cuál se encarece.

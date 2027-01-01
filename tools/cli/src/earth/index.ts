@@ -3,7 +3,15 @@
 // validación independiente, sino el piso que ningún cambio posterior debería romper.
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { type Climate, computeClimate, PLANET } from '@ws/worldgen';
+import { Biomes } from '@ws/content';
+import {
+  type Climate,
+  computeBiomes,
+  computeClimate,
+  localClimate,
+  PLANET,
+  Water,
+} from '@ws/worldgen';
 
 interface Region {
   readonly key: string;
@@ -26,6 +34,11 @@ const SOURCE = { width: 360, height: 180 } as const;
 const GRID = { width: 1024, height: 512 } as const;
 /** Suma al comparar cocientes (mm_per_year): entre 40 y 80 mm no hay diferencia que importe. */
 const FLOOR_MM = 80;
+/** Lo que queda de lo cultivable según el bioma después de suelo y pendiente (ratio): mediana de seis
+ *  mundos medianos del motor. El relieve de un punto por grado no alcanza para calcularlo acá. */
+const AFTER_SOIL_AND_SLOPE = 0.76;
+/** Altura desde la que `ws geo` cuenta tierra alta (m). */
+const HIGHLAND_M = 2000;
 
 export interface EarthRow {
   readonly key: string;
@@ -46,6 +59,13 @@ export interface EarthReport {
   readonly typicalFactor: number;
   /** Correlación entre regiones, en raíz de la lluvia (ratio). */
   readonly correlation: number;
+  /** Partes de toda la tierra, con la Antártida (fraction). */
+  readonly land: {
+    /** Apta para cultivo según el bioma, y lo que queda con el suelo y la pendiente de los mundos. */
+    readonly arableByBiome: number;
+    readonly arable: number;
+    readonly highland: number;
+  };
 }
 
 const file = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url));
@@ -120,7 +140,35 @@ export function compareEarth(): { report: EarthReport; climate: Climate; elevati
     rows.map((r) => Math.sqrt(r.model)),
     rows.map((r) => Math.sqrt(r.measured)),
   );
-  return { report: { rows, bands, typicalFactor, correlation }, climate, elevation };
+  const land = landShares(elevation, ocean, climate);
+  return { report: { rows, bands, typicalFactor, correlation, land }, climate, elevation };
+}
+
+/** Los biomas del motor sobre la Tierra: cuánta tierra sería cultivable y cuánta es alta. */
+function landShares(
+  elevation: Float32Array,
+  ocean: Uint8Array,
+  climate: Climate,
+): EarthReport['land'] {
+  const water = Uint8Array.from(ocean, (o) => (o ? Water.ocean : Water.land));
+  const none = new Uint8Array(elevation.length);
+  const local = localClimate(1, GRID, PLANET.circumferenceKm / GRID.width, climate);
+  const input = { elevation, water, climate, local, floodplain: none, exposed: none };
+  const { biome } = computeBiomes(GRID, input);
+  let [total, arable, high] = [0, 0, 0];
+  for (let y = 0; y < GRID.height; y++) {
+    // Cada fila cubre menos superficie cuanto más cerca del polo.
+    const km2 = Math.cos((0.5 - (y + 0.5) / GRID.height) * Math.PI);
+    for (let x = 0; x < GRID.width; x++) {
+      const i = y * GRID.width + x;
+      if (ocean[i]) continue;
+      total += km2;
+      arable += km2 * (Biomes.rows[biome[i] ?? 0]?.arable ?? 0);
+      if ((elevation[i] ?? 0) > HIGHLAND_M) high += km2;
+    }
+  }
+  const arableByBiome = arable / total;
+  return { arableByBiome, arable: arableByBiome * AFTER_SOIL_AND_SLOPE, highland: high / total };
 }
 
 function pearson(a: readonly number[], b: readonly number[]): number {
@@ -137,6 +185,7 @@ function pearson(a: readonly number[], b: readonly number[]): number {
 }
 
 export function earthText(r: EarthReport): string {
+  const percent = (share: number) => `${Math.round(share * 100)} %`;
   const line = (cells: readonly (string | number)[]) =>
     cells.map((c, i) => (i === 0 ? String(c).padEnd(20) : String(c).padStart(9))).join('');
   return [
@@ -155,6 +204,9 @@ export function earthText(r: EarthReport): string {
     ...r.bands.map((b) => line([`${b.lat[0]}° a ${b.lat[1]}°`, Math.round(b.model), b.measured])),
     '',
     `correlación entre regiones ${r.correlation.toFixed(2)} · error típico ×${r.typicalFactor.toFixed(2)}`,
+    `tierra cultivable ${percent(r.land.arable)} (${percent(r.land.arableByBiome)} según el bioma, menos suelo y pendiente) · FAO: más de 4.000 M ha, ≈ 27 %`,
+    `tierra sobre ${HIGHLAND_M} m ${percent(r.land.highland)}`,
+    '',
     'Lluvia en mm por año. Medida: GPCP, datos de NOAA PSL (https://psl.noaa.gov).',
   ].join('\n');
 }

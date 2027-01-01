@@ -1,0 +1,211 @@
+{
+ "engine": "0.9.0",
+ "stateVersion": "0.9.0+d31e516d8309f978",
+ "generatedAt": "2027-01-01T23:28:42.594Z",
+ "summary": {
+  "seeds": 30,
+  "failures": 0,
+  "population": [
+   {
+    "year": -10000,
+    "min": 1000000,
+    "max": 10000000,
+    "median": 11257725.009394944,
+    "inside": 19
+   },
+   {
+    "year": -5000,
+    "min": 3000000,
+    "max": 30000000,
+    "median": 132546624.67554826,
+    "inside": 5
+   },
+   {
+    "year": -3000,
+    "min": 8000000,
+    "max": 60000000,
+    "median": 206855689.75750017,
+    "inside": 4
+   },
+   {
+    "year": -1000,
+    "min": 25000000,
+    "max": 100000000,
+    "median": 342363316.4699364,
+    "inside": 4
+   },
+   {
+    "year": 1,
+    "min": 100000000,
+    "max": 400000000,
+    "median": 372702401.0106467,
+    "inside": 25
+   },
+   {
+    "year": 1000,
+    "min": 150000000,
+    "max": 450000000,
+    "median": 448072525.4475917,
+    "inside": 26
+   },
+   {
+    "year": 1500,
+    "min": 250000000,
+    "max": 700000000,
+    "median": 465736012.1237507,
+    "inside": 18
+   },
+   {
+    "year": 1800,
+    "min": 500000000,
+    "max": 1400000000,
+    "median": 469867134.1211853,
+    "inside": 0
+   },
+   {
+    "year": 1900,
+    "min": 900000000,
+    "max": 2200000000,
+    "median": 473777425.27738243,
+    "inside": 0
+   }
+  ],
+  "milestones": [
+   {
+    "key": "agriculture",
+    "from": -11000,
+    "to": -6000,
+    "median": -10986.5,
+    "inside": 13,
+    "missing": 0
+   },
+   {
+    "key": "firstCity",
+    "from": -5500,
+    "to": -2500,
+    "median": -7256,
+    "inside": 6,
+    "missing": 0
+   },
+   {
+    "key": "writing",
+    "from": -4500,
+    "to": -1500,
+    "median": -6527,
+    "inside": 5,
+    "missing": 0
+   },
+   {
+    "key": "bronze",
+    "from": -4500,
+    "to": -2000,
+    "median": -7436,
+    "inside": 4,
+    "missing": 0
+   },
+   {
+    "key": "iron",
+    "from": -2000,
+    "to": 200,
+    "median": -6001.5,
+    "inside": 4,
+    "missing": 0
+   },
+   {
+    "key": "coinage",
+    "from": -1500,
+    "to": 500,
+    "median": -4807,
+    "inside": 3,
+    "missing": 0
+   },
+   {
+    "key": "printing",
+    "from": 500,
+    "to": 1700,
+    "median": -3856,
+    "inside": 0,
+    "missing": 1
+   },
+   {
+    "key": "gunpowder",
+    "from": 300,
+    "to": 1500,
+    "median": -3725,
+    "inside": 2,
+    "missing": 3
+   },
+   {
+    "key": "oceanNavigation",
+    "from": 900,
+    "to": 1700,
+    "median": -2496,
+    "inside": 2,
+    "missing": 5
+   }
+  ],
+  "hegemons": 0,
+  "politiesAt1": 64,
+  "politiesAt1500": 59.5,
+  "ownedAt1500": 0.6028651713583221,
+  "urbanizationAt1": 0.12884552887808604,
+  "warsPerSeed": 1281,
+  "warYears": 5.719873556899396,
+  "reignYears": 31.429219695828095,
+  "msPerYear": 2.7277755206115737,
+  "worldgenSeconds": 15.832749000500007,
+  "events": {
+   "battle.fought": 7380,
+   "famine.ended": 10295.5,
+   "famine.started": 4343,
+   "innovation.invented": 146.5,
+   "person.died": 20001.5,
+   "polity.absorbed": 161.5,
+   "polity.collapsed": 115,
+   "polity.formed": 331,
+   "ruler.succeeded": 20369,
+   "sea.flooded": 175.5,
+   "sea.isolated": 10,
+   "settlement.abandoned": 12.5,
+   "settlement.declined": 3,
+   "settlement.founded": 1093.5,
+   "settlement.grew": 1924.5,
+   "subsistence.shifted": 1274.5,
+   "territory.changed": 1726.5,
+   "treaty.signed": 1281,
+   "war.declared": 1281.5,
+   "war.ended": 1281
+  },
+  "playback": {
+   "median": 15.010748637291318,
+   "min": 6.632432054116584,
+   "max": 15.013767650058712,
+   "inside": 0
+  },
+  "palette": {
+   "slots": 12,
+   "clashPairYears": 0,
+   "seedsWithClashes": 0,
+   "polities": 9695,
+   "neverChanged": 0.9380092831356369,
+   "neverChangedMin": 0.9007633587786259,
+   "changes": 638,
+   "maxChanges": 4,
+   "histogram": [
+    9094,
+    566,
+    34,
+    1
+   ],
+   "fallbacks": 0,
+   "unresolved": 0,
+   "maxNeighbors": 12,
+   "coloringMs": 32.63288949994603,
+   "coloringMsMax": 51.12988699953712,
+   "rewindMs": 0.038825539568318315,
+   "rewindMsMax": 0.08209771942451978,
+   "rewindMismatches": 0
+  }
+ },
+ "results": []
+}

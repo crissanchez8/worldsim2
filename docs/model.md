@@ -2,11 +2,12 @@
 
 | | |
 |---|---|
-| **Versión** | 1.1 (P1.10) |
-| **Fecha** | 2026-10-17 |
-| **Estado** | ✅ v1.0 aprobada el 2026-10-15 con M1–M8 (D42); v1.1 recoge los cambios aprobados en P1 (D51, D53, D55) y lo implementado |
+| **Versión** | 1.2 (P3.14) |
+| **Fecha** | 2027-01-01 |
+| **Estado** | ✅ v1.0 aprobada el 2026-10-15 con M1–M8 (D42); v1.1 recoge los cambios aprobados en P1 (D51, D53, D55) y lo implementado; v1.2, el planeta de P3 (D75–D105) |
 | **Implementado en P0** | Solo las primitivas de `packages/core` (rng, math, store, serialize; luego events, modifiers, time) |
 | **Implementado en P1** | `WorldStatic` v1 (§4); `World`, `Province`, `Pop`, `Settlement`, `Culture`, `Language`, `Name`, `Polity`, `Title`, `Person`, `War` y `Front` con los campos marcados P1; 11 sistemas (production, demography, knowledge, characters, succession, statecraft, diplomacy, military, settlements, ledger, derive); 17 tipos de evento; historia (§14) |
+| **Implementado en P3** | `WorldStatic` v2 (§4): relieve por placas y erosión, clima con estaciones, 14 biomas, suelos, yacimientos, especies silvestres, provincias y mares con nombre; el sistema `environment` v1 con `Province.submerged`; los eventos `sea.flooded`, `sea.isolated` y `settlement.abandoned` |
 | **Fuentes** | DEVELOPMENT_PLAN §8, §10, §11 y §16 (P1–P11); LEARNINGS (herencia H-01…H-14) |
 
 > Este documento es la **fuente de verdad del estado del motor**: qué entidades existen, qué
@@ -192,7 +193,7 @@ lleva un código y datos, y la interfaz lo traduce (D98).
 |---|---|---|---|
 | area | f64 | km2 | |
 | landArea | f64 | km2 | descuenta lagos |
-| arableFraction | f32 | fraction | |
+| arableFraction | f32 | fraction | bioma × suelo × pendiente. Con la misma tabla, la Tierra da ≈ 27 % de tierra cultivable, como estima la FAO (D105) |
 | ruggedness | f32 | score | [0, 1] |
 | meanElevation | f32 | m | |
 | centroidLat, centroidLon | f32 | degrees | puede caer en el agua: hay provincias de varias islas |
@@ -1048,3 +1049,4 @@ ley y tipo de cambio. Sin esto, comparar riqueza entre siglos o entre monedas es
 | 1.0-rc | 2026-10-15 | Primera versión completa para el gate de P0 |
 | 1.0 | 2026-10-15 | Aprobada por Cristian con M1–M8 tal como se recomendaron (D42) |
 | 1.1 | 2026-10-17 | Cierre de P1: cambios aprobados D51, D53 y D55 (cropShare, Title mínimo con heir, Person sin rasgos, War + Front, eventos en lugar de registros, efectos de innovación como datos, sin reclamos), campos nuevos de P1 (`Polity.succession`, `Polity.warCooldownUntil`), lo que no entró en P1 marcado ⏳, y la historia como quedó (§14) |
+| 1.2 | 2027-01-01 | Cierre de P3: parámetros `worldAge`, `temperature` y `rainfall` con límites y rechazo (D97–D99); campos nuevos del ráster y de las provincias; yacimientos, especies y lugares con nombre (D80, D88, D89, D93); zonas costeras y oceánicas (D92); deglaciación con provincias inundables, sin guardar el nivel del mar en el estado (D94–D96); tierra cultivable calibrada contra la Tierra (D105) |

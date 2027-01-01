@@ -40,7 +40,7 @@ const HELP = [
   '  geo             Salud geográfica (P3): N mundos en paralelo contra los criterios del BRIEF de P3',
   '                  --seeds 30 · --seed-list 1,2 · el mundo, como en run (sin --map, todos los tipos)',
   '                  --maps (PNG de cada mundo) · --workers N · --out out/geo · --compare · --save',
-  '  earth           El clima del motor sobre el relieve de la Tierra, contra la lluvia medida (P3.3)',
+  '  earth           Clima y biomas del motor sobre el relieve de la Tierra: lluvia y tierra cultivable (P3)',
   '  --help, -h      Esta ayuda',
 ].join('\n');
 
