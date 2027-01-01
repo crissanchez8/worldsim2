@@ -30,7 +30,9 @@ export function runGeoSeed(params: WorldParams, mapsDir?: string): GeoResult {
     open = next;
     last = now;
   };
-  const world = generateWorld(params, lap, { tectonics: (f) => (fields = f) });
+  const world = generateWorld(params, lap, (s) => {
+    if (s.stage === 'plates') fields = s.tectonics;
+  });
   lap();
   const worldgenMs = performance.now() - t0;
   if (!fields) throw new Error('ws geo: el worldgen no informó la tectónica');

@@ -92,7 +92,27 @@ export const en: Catalog = {
     create: {
       title: 'Create a world',
       lead: 'Pick a planet and watch its history from 12,000 BC to 1900. Nobody steers it: its climate, its people and its wars write it.',
-      params: 'The planet',
+      planet: 'Planet',
+      custom: 'Custom',
+      customNote: 'With the settings you changed by hand.',
+      adjust: 'Adjust by hand',
+      example: 'Example planet: {{planet}}',
+      exampleNote: 'An example made with seed 1. Another seed gives another planet.',
+      exampleCustom: 'An example of this map type, without your changes.',
+      planetNote: {
+        earth: 'Large continents separated by oceans.',
+        pangaea: 'A single continent, with high mountains and a dry interior.',
+        islands: 'Archipelagos, 2\u00a0°C warmer and with 20% more rain.',
+        inland: 'A sea in the middle, with coasts facing each other.',
+        ice: 'Very jagged coasts and 3\u00a0°C colder.',
+        old: 'Small continents, worn-down mountains and 10% less rain.',
+      },
+      summary: {
+        land: 'Land: {{value}}%',
+        age: 'Mountains: {{value}}',
+        temperature: 'Temperature: {{value}}',
+        rainfall: 'Rain: {{value}}',
+      },
       seed: 'Seed',
       seedHint: 'A number or some text. The same seed always makes the same world.',
       random: 'Random one',
@@ -120,6 +140,51 @@ export const en: Catalog = {
       generating: 'Generating {{stage}}',
       error: 'Could not generate the world: {{message}}',
       retry: 'Try again',
+    },
+    genesis: {
+      picture: 'The planet taking shape: {{act}}',
+      act: {
+        plates: {
+          title: 'Plates push the continents',
+          text: 'Mountains will grow where they collide. The sea opens where they part.',
+        },
+        mountains: {
+          title: 'The mountains rise',
+          text: 'The highest ones form where two plates collided.',
+        },
+        erosion: {
+          title: 'Water wears down the land',
+          text: 'Rivers carve the valleys and carry soil to the coast.',
+        },
+        climate: {
+          title: 'The winds blow and it rains',
+          text: 'The slope facing the wind takes the rain. The other side stays dry.',
+        },
+        rivers: {
+          title: 'The rivers find the sea',
+          text: 'Rain gathers downhill. Where it has no way out, it leaves a lake.',
+        },
+        biomes: {
+          title: 'Each climate has its vegetation',
+          text: 'From the ice at the poles to the rainforest at the equator.',
+        },
+        soils: {
+          title: 'The soil decides where crops can grow',
+          text: 'The darker, the more fertile.',
+        },
+        provinces: {
+          title: 'The land is divided into {{provinces}} provinces',
+          text: 'These places will later have people, crops and an owner.',
+        },
+      },
+    },
+    legend: {
+      platesIn: 'Colliding',
+      platesOut: 'Moving apart',
+      height: 'Height above sea level (m)',
+      rain: 'Rain per year (mm)',
+      fertility: 'Soil fertility (0 to 100)',
+      orMore: '{{value}} or more',
     },
     saves: {
       title: 'Saved worlds',
@@ -467,6 +532,14 @@ export const en: Catalog = {
     },
   },
   content: {
+    planet: {
+      earth: 'Earth-like',
+      pangaea: 'Young Pangaea',
+      islands: 'Warm islands',
+      inland: 'Inland sea',
+      ice: 'Ice age',
+      old: 'Old world',
+    },
     worldSize: { small: 'Small', medium: 'Medium' },
     mapType: {
       continents: 'Continents',

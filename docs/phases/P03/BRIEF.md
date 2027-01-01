@@ -123,6 +123,9 @@ En orden de trabajo. Lo marcado **Δ** cambia o agrega algo respecto del plan.
   regenerado ya no coincide y el archivo se rechaza con un error técnico (ver pregunta 3; D100)
 
 **P3.12 Génesis animada 🎨** (🔶 D03-g) · maqueta primero
+- [x] "Crear" con seis planetas listos, su imagen y "Ajustar a mano" (D101)
+- [x] Génesis de ocho actos con los datos reales del motor, sin demorar la generación ni cambiar el
+  mundo; con menos movimiento, cuadros fijos
 
 **P3.13 Render v2**
 - [ ] Modos: político, terreno, biomas, relieve y, **Δ**, fertilidad

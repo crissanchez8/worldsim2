@@ -25,6 +25,7 @@ export {
   toleratesClimate,
   WildSpecies,
 } from './tables/species';
+export { Planets } from './tables/planets';
 export { MapTypes, WorldSizes } from './tables/world';
 
 /** Todas las tablas, en orden fijo (el del hash). Cada tabla nueva se agrega acá. */

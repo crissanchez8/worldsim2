@@ -22,7 +22,6 @@ export interface Terrain {
   readonly volcanism: Uint8Array;
   readonly seismicity: Uint8Array;
   readonly geology: Geology;
-  readonly tectonics: TectonicFields;
 }
 
 /** Origen de la roca por celda (score [0, 255]): decide suelos y yacimientos. */
@@ -42,12 +41,29 @@ const SUB_DELTA = 3;
 /** Etapas que avisa mientras trabaja. */
 export type TerrainStage = 'plates' | 'relief' | 'erosion';
 
+/** El relieve mientras se forma. Son los campos de trabajo del motor: se copian, no se tocan. */
+export type TerrainSnapshot =
+  | {
+      readonly stage: 'plates';
+      readonly tectonics: TectonicFields;
+      /** m; 0 = nivel del mar. */
+      readonly elevation: ArrayLike<number>;
+    }
+  | {
+      readonly stage: 'relief' | 'erosion';
+      readonly grid: Grid;
+      readonly elevation: ArrayLike<number>;
+      /** La etapa terminó y el relieve queda así. */
+      readonly done: boolean;
+    };
+
 export function buildTerrain(
   { seed, landFraction, worldAge }: WorldParams,
   g: Grid,
   cellKm: number,
   type: MapType,
   stage: (name: TerrainStage) => void,
+  inspect?: (snapshot: TerrainSnapshot) => void,
 ): Terrain {
   const stream = rng.createRng(seed).stream(rng.Streams.worldgenErosion);
   stage('plates');
@@ -58,6 +74,8 @@ export function buildTerrain(
   stage('relief');
   const h = t.elevation;
   settleSeaLevel(h, landFraction);
+  inspect?.({ stage: 'plates', tectonics: t.fields, elevation: h });
+  const rising = (done: boolean) => inspect?.({ stage: 'relief', grid: half, elevation: h, done });
   // Lo que sube durante la historia: las montañas activas y, más despacio, el interior.
   const upliftShare = EROSION.upliftShare * atAge(AGE.uplift, worldAge);
   const rise = Float64Array.from(
@@ -70,11 +88,25 @@ export function buildTerrain(
   const wet = Float64Array.from({ length: half.height }, (_, y) => rainWeight(half.height, y));
   const sea = oceanMask(half, h, TERRAIN.minSeaKm2 / (halfKm * halfKm));
   const carving = atAge(AGE.carving, worldAge);
-  const { delivered, area } = erode(seed, half, halfKm, h, sea, rise, wet, EROSION.coarse, carving);
+  const { delivered, area } = erode(
+    seed,
+    half,
+    halfKm,
+    h,
+    sea,
+    rise,
+    wet,
+    EROSION.coarse,
+    carving,
+    () => {
+      rising(false);
+    },
+  );
   relaxSlopes(half, halfKm, h, sea, EROSION.coarseSlopePasses);
   const highland = stream.sub(SUB_DELTA).at(0, 1).range(TERRAIN.highlandMin, TERRAIN.highlandMax);
   settleHighlands(h, highland * atAge(AGE.highland, worldAge));
   growDeltas(seed, half, halfKm, h, sea, delivered);
+  rising(true);
 
   stage('erosion');
   const fine = resample(half, h, g);
@@ -85,13 +117,16 @@ export function buildTerrain(
   const fineWet = Float64Array.from({ length: g.height }, (_, y) => rainWeight(g.height, y));
   const seaCells = TERRAIN.minSeaKm2 / (cellKm * cellKm);
   const fineSea = oceanMask(g, fine, seaCells);
-  erode(seed, g, cellKm, fine, fineSea, fineRise, fineWet, EROSION.fine, carving);
+  erode(seed, g, cellKm, fine, fineSea, fineRise, fineWet, EROSION.fine, carving, () => {
+    inspect?.({ stage: 'erosion', grid: g, elevation: fine, done: false });
+  });
   scourGlacialLakes(seed, g, cellKm, fine);
   settleSeaLevel(fine, landFraction);
   const ocean = oceanMask(g, fine, seaCells);
   relaxSlopes(g, cellKm, fine, ocean, EROSION.fineSlopePasses);
   const elevation = Float32Array.from(fine, softCap);
   sinkIslets(g, elevation, ocean);
+  inspect?.({ stage: 'erosion', grid: g, elevation, done: true });
   const byte = (f: Float32Array) =>
     Uint8Array.from(resample(half, f, g), (v) => Math.round(255 * math.clamp01(v)));
   return {
@@ -100,7 +135,6 @@ export function buildTerrain(
     volcanism: byte(t.volcanism),
     seismicity: byte(t.seismicity),
     geology: { orogen: byte(t.orogen), oldOrogen: byte(t.oldOrogen), basin: byte(t.basin) },
-    tectonics: t.fields,
   };
 }
 

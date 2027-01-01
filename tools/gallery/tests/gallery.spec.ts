@@ -102,6 +102,19 @@ test('select, radios y deslizador: teclado', async ({ page }) => {
   await expect(slider).toHaveAttribute('aria-valuetext', '31 %');
 });
 
+test('controles plegados: se abren con teclado y Tab entra a lo que muestran', async ({ page }) => {
+  await page.goto('./#/formulario');
+  const rain = page.getByRole('slider', { name: 'Lluvia' });
+  await expect(rain).toBeHidden();
+  await page.locator('summary', { hasText: 'Ajustar a mano' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(rain).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(rain).toBeFocused();
+  await page.locator('summary', { hasText: 'Ajustar a mano' }).press('Space');
+  await expect(rain).toBeHidden();
+});
+
 test('línea de tiempo: flechas, saltos y extremos', async ({ page }) => {
   await page.goto('./#/tiempo');
   const slider = page.getByRole('slider', { name: 'Línea de tiempo' });

@@ -95,7 +95,27 @@ export const es = {
     create: {
       title: 'Crear un mundo',
       lead: 'Elegí un planeta y mirá su historia desde 12.000 a.C. hasta 1900. Nadie la dirige: la escriben su clima, su gente y sus guerras.',
-      params: 'El planeta',
+      planet: 'Planeta',
+      custom: 'A medida',
+      customNote: 'Con lo que ajustaste a mano.',
+      adjust: 'Ajustar a mano',
+      example: 'Ejemplo de planeta: {{planet}}',
+      exampleNote: 'Un ejemplo con la semilla 1. Con otra semilla, otro planeta.',
+      exampleCustom: 'Un ejemplo de este tipo de mapa, sin tus ajustes.',
+      planetNote: {
+        earth: 'Continentes grandes separados por océanos.',
+        pangaea: 'Un solo continente, con montañas altas y el centro seco.',
+        islands: 'Archipiélagos con 2\u00a0°C más y 20\u00a0% más de lluvia.',
+        inland: 'Un mar en el medio y costas enfrentadas.',
+        ice: 'Costas muy recortadas y 3\u00a0°C menos.',
+        old: 'Continentes chicos, montañas gastadas y 10\u00a0% menos de lluvia.',
+      },
+      summary: {
+        land: 'Tierra: {{value}}\u00a0%',
+        age: 'Montañas: {{value}}',
+        temperature: 'Temperatura: {{value}}',
+        rainfall: 'Lluvia: {{value}}',
+      },
       seed: 'Semilla',
       seedHint: 'Un número o un texto. La misma semilla genera siempre el mismo mundo.',
       random: 'Otra al azar',
@@ -123,6 +143,53 @@ export const es = {
       generating: 'Generando {{stage}}',
       error: 'No se pudo generar el mundo: {{message}}',
       retry: 'Reintentar',
+    },
+    /** La génesis: lo que se ve mientras se genera el planeta. */
+    genesis: {
+      picture: 'El planeta en formación: {{act}}',
+      act: {
+        plates: {
+          title: 'Las placas empujan los continentes',
+          text: 'Donde chocan van a crecer montañas. Donde se separan se abre el mar.',
+        },
+        mountains: {
+          title: 'Se levantan las montañas',
+          text: 'Las más altas nacen donde chocaron dos placas.',
+        },
+        erosion: {
+          title: 'El agua gasta el relieve',
+          text: 'Los ríos cavan los valles y llevan la tierra hacia la costa.',
+        },
+        climate: {
+          title: 'Soplan los vientos y llueve',
+          text: 'La ladera que mira al viento se lleva la lluvia. Del otro lado queda seco.',
+        },
+        rivers: {
+          title: 'Los ríos encuentran el mar',
+          text: 'La lluvia se junta cuesta abajo. Donde no tiene salida, queda un lago.',
+        },
+        biomes: {
+          title: 'Cada clima tiene su vegetación',
+          text: 'Del hielo de los polos a la selva del ecuador.',
+        },
+        soils: {
+          title: 'El suelo decide dónde se puede cultivar',
+          text: 'Cuanto más oscuro, más fértil.',
+        },
+        provinces: {
+          title: 'La tierra queda dividida en {{provinces}} provincias',
+          text: 'Son los lugares que después van a tener gente, cultivos y dueño.',
+        },
+      },
+    },
+    /** Leyendas del mapa y de la génesis. */
+    legend: {
+      platesIn: 'Chocan',
+      platesOut: 'Se separan',
+      height: 'Altura sobre el mar (m)',
+      rain: 'Lluvia por año (mm)',
+      fertility: 'Fertilidad del suelo (0 a 100)',
+      orMore: '{{value}} o más',
     },
     saves: {
       title: 'Mundos guardados',
@@ -473,6 +540,14 @@ export const es = {
   },
   /** Nombres de las filas de contenido: `content.<tabla>.<clave>` (los exige un test). */
   content: {
+    planet: {
+      earth: 'Como la Tierra',
+      pangaea: 'Pangea joven',
+      islands: 'Islas cálidas',
+      inland: 'Mar interior',
+      ice: 'Era de hielo',
+      old: 'Mundo viejo',
+    },
     worldSize: { small: 'Chico', medium: 'Mediano' },
     mapType: {
       continents: 'Continentes',

@@ -1,3 +1,4 @@
+import { Planets } from '@ws/content';
 import { describe, expect, it, vi } from 'vitest';
 import {
   D8_DX,
@@ -45,6 +46,43 @@ describe('worldgen v2 · determinismo', () => {
       (s) => stages.push(s),
     );
     expect(stages).toEqual([...WORLDGEN_STAGES]);
+  });
+
+  it('quien mira la generación no la cambia, y ve lo mismo que queda en el mundo', () => {
+    const params = worldParams({ seed: 3, size: 'small', mapType: 'archipelago' });
+    const seen: string[] = [];
+    let last: Float32Array | undefined;
+    const w = generateWorld(params, undefined, (s) => {
+      if (s.stage === 'relief' || s.stage === 'erosion') {
+        if (!s.done) return;
+        last = Float32Array.from(s.elevation);
+      }
+      seen.push(s.stage);
+    });
+    expect(w.hash).toBe(generateWorld(params).hash);
+    expect(seen).toEqual([
+      'plates',
+      'relief',
+      'erosion',
+      'climate',
+      'hydrology',
+      'biomes',
+      'soils',
+      'provinces',
+      'places',
+    ]);
+    // Los ríos después solo retocan la altura de algunas orillas.
+    const { elevation } = w.raster;
+    const same = elevation.filter((v, i) => v === last?.[i]).length;
+    expect(same / elevation.length).toBeGreaterThan(0.99);
+  });
+
+  it('los planetas listos de "Crear" tienen parámetros válidos', () => {
+    for (const { key, ...planet } of Planets.rows) {
+      expect(() => {
+        validateParams(worldParams({ seed: 1, ...planet }));
+      }, key).not.toThrow();
+    }
   });
 });
 
@@ -163,7 +201,9 @@ describe('worldgen v2 · relieve y agua', () => {
       mapType: 'continents',
       landFraction: 0.3,
     });
-    const w = generateWorld(p, undefined, { tectonics: (f) => (fields = f) });
+    const w = generateWorld(p, undefined, (s) => {
+      if (s.stage === 'plates') fields = s.tectonics;
+    });
     if (!fields) throw new Error('la tectónica no llegó al inspector');
     const { grid, boundaryKm, convergence } = fields;
     const { width, water, elevation } = w.raster;

@@ -106,6 +106,20 @@ describe('WorldgenClient (lado página)', () => {
     expect(progressA).toHaveBeenCalledWith('relief', 1, 10);
   });
 
+  it('pide la génesis solo si alguien la mira, y entrega sus cuadros', () => {
+    const fake = new FakeWorker();
+    const client = new WorldgenClient(fake);
+    const onGenesis = vi.fn();
+    void client.generate(SMALL);
+    void client.generate(SMALL, undefined, onGenesis);
+    expect(fake.requests.map((r) => r.genesis)).toEqual([undefined, true]);
+    const message = { act: 'names', seas: [], sea: { width: 2, data: new Uint8Array(2) } } as const;
+    fake.reply({ type: 'genesis', id: 1, message });
+    expect(onGenesis).not.toHaveBeenCalled();
+    fake.reply({ type: 'genesis', id: 2, message });
+    expect(onGenesis).toHaveBeenCalledWith(message);
+  });
+
   it('un planeta rechazado llega con su motivo, no como una falla', async () => {
     const fake = new FakeWorker();
     const client = new WorldgenClient(fake);

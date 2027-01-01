@@ -7,8 +7,8 @@
 |---|---|
 | **Última actualización** | 2027-01-01 |
 | **Fase actual** | P3 — El planeta físico |
-| **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82; checkpoints 1 y 2 aprobados, D84 y D87) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
-| **Próximo paso** | 🎨 Checkpoint 3: Cristian mira las maquetas de "Crear" (presets y génesis) y del mapa (rótulos y modos). Con su OK, P3.12 génesis y P3.13 render v2 |
+| **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82; checkpoints 1, 2 y 3 aprobados: D84, D87 y D101–D103) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
+| **Próximo paso** | P3.13 render v2 sobre el mapa 3D: cinco modos, costas y fronteras suaves de lejos, rótulos. Después P3.14 (salud geográfica, población, cierre y checkpoint 4) |
 | **Bloqueos** | Ninguno |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0, P1 y P2 mergeadas (PR #1, #2 y #3) · rama `phase/p03-planeta` (local) · producción en https://worldsim2.pages.dev |
 
@@ -34,6 +34,15 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2027-01-01 (sesión P3-1, checkpoint 3 aprobado; P3.12 hecha):**
+  - Cristian aprobó las dos maquetas (D101, D102). **El mapa de la app es 3D y sigue siéndolo** (D103): las maquetas planas definen colores, modos y nombres; los modelos 3D de ciudades, bosques y vida llegan en P12;
+  - **"Crear" nueva:** seis planetas listos con su imagen, "Ajustar a mano" plegado y "A medida" cuando se toca un control;
+  - **la génesis se ve mientras el motor trabaja:** placas, montañas, erosión, lluvia, ríos, biomas, suelos y provincias, con los nombres de los mares al final. Son los datos reales de cada etapa; el mundo sale idéntico con génesis o sin ella. Nunca demora la generación: si dos etapas llegan juntas, se saltea una;
+  - **en Chrome con GPU real:** mundo mediano, 9,0 s desde el botón hasta que se abre; chico, 2,8 s; sin tareas largas en la página. "Crear", 317 kB de JS principal (tope 340);
+  - las imágenes de los planetas se regeneran con `node apps/web/scripts/planet-images.mjs` (20 s). Hay que correrlo si cambia el worldgen;
+  - E2E de "Crear" 5 de 5, galería 28 de 28, axe sin fallas a 1440, 640 y 375 px y en inglés. De 16 roturas a propósito se detectan 15; la otra solo quita un atajo de velocidad. **Sin medir:** Firefox;
+  - `labels/` (ubicar y dibujar nombres sobre una curva) está hecho para reutilizarse en P3.13.
+
 - **2027-01-01 (sesión P3-1, maquetas del checkpoint 3):**
   - dos páginas nuevas en la galería, `#/crear` y `#/atlas`, con datos reales del motor 0.8.0. Qué
     proponen y qué no prueban: [`phases/P03/checkpoint-3.md`](phases/P03/checkpoint-3.md);

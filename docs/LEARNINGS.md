@@ -551,6 +551,15 @@
 - **Cómo detectarlo antes:** varios modificadores con la misma fuente y un solo `expect`.
 - **Promovido a CLAUDE.md:** no.
 
+### L-051 · Una maqueta aprobada no dice cuánto cuesta dibujarla
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** observación propia (génesis, al cablearla)
+- **Contexto:** en la maqueta los cuadros de la génesis ya venían hechos.
+- **Qué pasó:** en la app, dos cuadros tardaban entre 0,6 y 1,1 s a doble densidad, y copiar los datos le sumaba casi medio segundo al motor. Se vio recién con todo cableado, y hubo que reescribir el pintor.
+- **Regla:** medir el dibujo a 2× y con el motor corriendo apenas se cablea la primera capa. Calcular solo lo que ese cuadro muestra.
+- **Cómo detectarlo antes:** una maqueta con datos o imágenes preparados de antemano.
+- **Promovido a CLAUDE.md:** no.
+
 ---
 
 ## Herencia del proyecto anterior (`human-history-simulator`)

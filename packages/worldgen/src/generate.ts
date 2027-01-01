@@ -1,6 +1,6 @@
 // Worldgen v2 (P3): pipeline determinista, sin plataforma (corre igual en el Worker de worldgen,
-// en Node y en los tests). Cada etapa avisa su comienzo para la barra de progreso (la génesis
-// animada es P3.12).
+// en Node y en los tests). Cada etapa avisa su comienzo para la barra de progreso y muestra lo que
+// dejó (la génesis de "Crear", P3.12).
 import { MapTypes, WorldSizes } from '@ws/content';
 import { computeBiomes, computeHabitability, localClimate } from './biomes';
 import { computeClimate } from './climate';
@@ -17,11 +17,12 @@ import { assignProvinces, provinceStatics } from './provinces';
 import { assignSeaZones, seaZoneStatics } from './seas';
 import { computeSoils } from './soils';
 import { computeSpecies, habitatShare, spreadToFloodlands } from './species';
-import type { TectonicFields } from './tectonics';
-import { buildTerrain } from './terrain';
+import { buildTerrain, type TerrainSnapshot } from './terrain';
 import {
   hashWorldStatic,
+  type PlaceStatic,
   validateWorldStatic,
+  type WorldRaster,
   type WorldStatic,
   type WorldStaticData,
 } from './world-static';
@@ -48,15 +49,34 @@ export type WorldgenStage = (typeof WORLDGEN_STAGES)[number];
 /** Aviso de comienzo de etapa: índice en `WORLDGEN_STAGES` y total de etapas. */
 export type WorldgenProgress = (stage: WorldgenStage, index: number, total: number) => void;
 
-/** Recibe campos intermedios; no puede modificar el mundo. */
-export interface WorldgenInspector {
-  tectonics?(fields: TectonicFields): void;
-}
+/** Lo que va dejando cada etapa, apenas está listo. */
+export type WorldgenSnapshot =
+  | TerrainSnapshot
+  | { readonly stage: 'climate'; readonly raster: Pick<WorldRaster, 'precipitation'> }
+  | {
+      readonly stage: 'hydrology';
+      readonly raster: Pick<WorldRaster, 'width' | 'height' | 'water' | 'flow' | 'flowDir'>;
+    }
+  | { readonly stage: 'biomes'; readonly raster: Pick<WorldRaster, 'biome'> }
+  | { readonly stage: 'soils'; readonly raster: Pick<WorldRaster, 'fertility'> }
+  | {
+      readonly stage: 'provinces';
+      readonly raster: Pick<WorldRaster, 'province'>;
+      /** Provincias sobre el mar de hoy (count). */
+      readonly count: number;
+    }
+  | { readonly stage: 'places'; readonly places: PlaceStatic };
+
+/**
+ * Mira el mundo mientras se genera (la génesis, `ws geo`). Recibe los campos de trabajo del motor:
+ * copia lo que necesite y no los modifica.
+ */
+export type WorldgenInspector = (snapshot: WorldgenSnapshot) => void;
 
 export function generateWorld(
   params: WorldParams,
   onProgress?: WorldgenProgress,
-  inspector?: WorldgenInspector,
+  inspect?: WorldgenInspector,
 ): WorldStatic {
   validateParams(params);
   const size = WorldSizes.byKey(params.size);
@@ -68,13 +88,13 @@ export function generateWorld(
     onProgress?.(name, stageIndex++, WORLDGEN_STAGES.length);
   };
 
-  const terrain = buildTerrain(params, g, cellKm, type, stage);
+  const terrain = buildTerrain(params, g, cellKm, type, stage, inspect);
   const { elevation } = terrain;
-  inspector?.tectonics?.(terrain.tectonics);
 
   stage('climate');
   const { wind, ...climate } = computeClimate(g, elevation, terrain.ocean, cellKm, params);
   const { temperature, precipitation } = climate;
+  inspect?.({ stage: 'climate', raster: { precipitation } });
 
   stage('hydrology');
   const { navigable, ...rivers } = computeHydrology(
@@ -89,6 +109,7 @@ export function generateWorld(
   const { water, flow } = rivers;
   const exposed = exposedShelf(elevation, water);
   extendRivers(g, elevation, water, exposed, flow, rivers.flowDir);
+  inspect?.({ stage: 'hydrology', raster: { ...g, water, flow, flowDir: rivers.flowDir } });
 
   stage('biomes');
   const local = localClimate(params.seed, g, cellKm, climate);
@@ -101,6 +122,7 @@ export function generateWorld(
     exposed,
   });
   const habitability = computeHabitability(g, elevation, water, biome, flow, exposed);
+  inspect?.({ stage: 'biomes', raster: { biome } });
 
   stage('soils');
   const { arable, ...soils } = computeSoils(params.seed, g, cellKm, {
@@ -117,6 +139,7 @@ export function generateWorld(
     exposed,
     worldAge: params.worldAge,
   });
+  inspect?.({ stage: 'soils', raster: { fertility: soils.fertility } });
 
   stage('provinces');
   const shore = nearestShore(g, cellKm, water);
@@ -138,6 +161,7 @@ export function generateWorld(
   const today = assignProvinces(params.seed, g, size.provinceTarget, cellKm, input);
   const { province } = today;
   const links = provinceLinks(g, cellKm, province, shore);
+  inspect?.({ stage: 'provinces', raster: { province }, count: today.count });
 
   stage('floodlands');
   const flooded = assignFloodlands(params.seed, g, cellKm, {
@@ -197,6 +221,7 @@ export function generateWorld(
     seaZone: zones.seaZone,
     zoneCount: zones.count,
   });
+  inspect?.({ stage: 'places', places });
 
   stage('species');
   const share = habitatShare({ climate, local, province: flooded.region, area: provinces.area });

@@ -89,9 +89,10 @@ profundidad.
 Los tests exigen claridad monótona y pasos vecinos distinguibles en visión normal, protanopia,
 deuteranopia y tritanopia.
 
-**Rótulos** (se dibujan desde P3.13). Orden de prioridad: estado → mar → capital → cordillera →
-ciudad → provincia. Estados en mayúsculas espaciadas; agua y relieve en serif cursiva; siempre con
-halo blanco.
+**Rótulos** (`MAP_LABEL`; en el mapa 3D desde P3.13). Orden de prioridad: estado → mar → capital →
+cordillera → río → ciudad → provincia. Estados en mayúsculas espaciadas; agua y relieve en serif
+cursiva, los ríos en color de agua y siguiendo su curso; siempre con halo blanco. El que no entra en su
+lugar no se dibuja (D102).
 
 ## 6. Movimiento
 Comunica un cambio de estado o no existe. Entrar 160 ms, salir 110 ms, mapa 200 ms; nada rebota. Con
@@ -118,7 +119,8 @@ estados.
 | Necesito… | Uso | No uso |
 |---|---|---|
 | Una acción | `Button` (una sola `primary` por pantalla), `ButtonLink` si navega | `IconButton`, salvo cerrar, volver, plegar o ayuda |
-| Elegir entre 2 a 5 opciones | `Segmented`; `RadioList` si cada una lleva aclaración | `Select`, que es para más de 5 |
+| Elegir entre 2 a 5 opciones | `Segmented`; `RadioList` si cada una lleva aclaración (`notes="below"` si es una frase) | `Select`, que es para más de 5 |
+| Guardar controles que pocos tocan | `Disclosure` (`<details>` nativo) | Esconder algo que hace falta para seguir, o un error |
 | Aclarar un control | `Tooltip` | Tooltip con información que no está en otro lado |
 | Algo corto al lado del botón | `Popover` | `Dialog`, que es el último recurso |
 | Confirmar algo que no se deshace | `Dialog` con `cancelLabel` | Toast |

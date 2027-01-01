@@ -175,6 +175,17 @@
   cursor: pointer;
 }
 
+/* La aclaración debajo del nombre, alineada con él. */
+.stacked {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--space-2);
+}
+
+.stacked .note {
+  grid-column: 2;
+}
+
 .radioDot {
   width: 16px;
   height: 16px;

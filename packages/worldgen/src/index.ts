@@ -8,6 +8,7 @@ export {
   WORLDGEN_STAGES,
   type WorldgenInspector,
   type WorldgenProgress,
+  type WorldgenSnapshot,
   type WorldgenStage,
 } from './generate';
 export { createGridWorld, type GridOptions } from './grid';

@@ -9,6 +9,7 @@ export {
 } from './Button';
 export { IconButton, type IconButtonProps } from './IconButton';
 export { DataTable, type TableColumn } from './DataTable';
+export { Disclosure } from './Disclosure';
 export { Emblem } from './Emblem';
 export {
   EntityHeader,

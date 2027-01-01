@@ -1,6 +1,6 @@
 # P3 · Checkpoint 3: maquetas de "Crear" y del mapa
 
-**Fecha:** 2027-01-01 · **Estado:** esperando la aprobación de Cristian. Nada de esto está en la app.
+**Fecha:** 2027-01-01 · **Estado:** aprobado por Cristian el mismo día ("Apruebo las dos"; D101 y D102).
 
 **Verlas:** `pnpm --filter @ws/gallery dev`, páginas "Crear, con génesis" (`#/crear`) y "Mapa con
 rótulos y modos" (`#/atlas`). Las dos usan componentes del Design System, y mundos, tiempos y nombres

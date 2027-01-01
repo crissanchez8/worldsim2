@@ -167,7 +167,7 @@ lleva un código y datos, y la interfaz lo traduce (D98).
 | Campo | Tipo | Unidad | Fase |
 |---|---|---|---|
 | elevation | f32 | m | P1 |
-| plate | u8 | id | ⏳ no se guarda: la tectónica la expone al inspector del worldgen (`TectonicFields`) |
+| plate | u8 | id | ⏳ no se guarda: la tectónica la expone a quien mire la generación (`WorldgenSnapshot`, etapa `plates`) |
 | temperature | f32 | celsius | P1 (media anual) |
 | tempAmplitude | f32 | celsius | P3: semiamplitud anual; estación cálida = media + amplitud |
 | precipitation | f32 | mm_per_year | P1 |

@@ -1,6 +1,6 @@
 import { D8_DX, D8_DY, generateWorld, NO_DIR, Water, worldParams } from '@ws/worldgen';
 import { describe, expect, it } from 'vitest';
-import { buildRiverGeometry, flowT, smoothRiver, traceRivers } from './rivers';
+import { buildRiverGeometry, carriedFlow, flowT, smoothRiver, traceRivers } from './rivers';
 import { wrap } from './wrap';
 
 /** Los tests que generan un mundo real tardan segundos; con `pnpm check` en paralelo, más (ms). */
@@ -35,6 +35,23 @@ function set(r: Raster, x: number, y: number, flow: number, dir: number, water =
 function points(line: { x: Float32Array; z: Float32Array }): [number, number][] {
   return [...line.x].map((x, k) => [x, line.z[k] ?? NaN]);
 }
+
+describe('carriedFlow', () => {
+  it('un río que pierde agua aguas abajo sigue hasta el mar; los chicos no cambian', () => {
+    const r = blank(6, 2);
+    [100, 20, 5].forEach((flow, x) => {
+      set(r, x, 0, flow, E);
+    });
+    set(r, 3, 0, 1, E, Water.ocean);
+    set(r, 0, 1, 5, E);
+    const flow = carriedFlow(r, 50);
+    expect([...flow.slice(0, 4)]).toEqual([100, 50, 50, 1]);
+    expect(flow[6]).toBe(5);
+    expect(r.flow[1]).toBe(20);
+    expect(traceRivers(r, 50).map((l) => l.x.length)).toEqual([2]);
+    expect(traceRivers({ ...r, flow }, 50).map((l) => l.x.length)).toEqual([4]);
+  });
+});
 
 describe('traceRivers', () => {
   it('confluencia: dos afluentes y el tramo de abajo son tres líneas; el umbral corta los chicos', () => {

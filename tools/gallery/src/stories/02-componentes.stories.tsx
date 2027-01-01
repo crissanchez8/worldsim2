@@ -4,6 +4,7 @@ import {
   Button,
   type ButtonVariant,
   Dialog,
+  Disclosure,
   EmptyState,
   EntityLink,
   IconButton,
@@ -132,6 +133,8 @@ function FormDemo() {
   const [land, setLand] = useState(30);
   const [map, setMap] = useState('continents');
   const [size, setSize] = useState('medium');
+  const [planet, setPlanet] = useState('pangaea');
+  const [rain, setRain] = useState(0);
   return (
     <div className={css['stack']}>
       <TextField
@@ -180,6 +183,31 @@ function FormDemo() {
           { value: 'large', label: 'Grande', note: 'llega más adelante', disabled: true },
         ]}
       />
+      <RadioList
+        label="Planeta"
+        notes="below"
+        value={planet}
+        onChange={setPlanet}
+        options={[
+          {
+            value: 'pangaea',
+            label: 'Pangea joven',
+            note: 'Un solo continente, con montañas altas y el centro seco.',
+          },
+          { value: 'ice', label: 'Era de hielo', note: 'Costas muy recortadas y 3 °C menos.' },
+        ]}
+      />
+      <Disclosure label="Ajustar a mano">
+        <Slider
+          label="Lluvia"
+          value={rain}
+          min={-40}
+          max={40}
+          step={10}
+          format={(v) => `${v} %`}
+          onChange={setRain}
+        />
+      </Disclosure>
     </div>
   );
 }

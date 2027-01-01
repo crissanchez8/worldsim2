@@ -20,7 +20,8 @@ export interface Eroded {
 
 /**
  * Erosiona `h` (m) in situ. `uplift` (m) es lo que sube (o se hunde) cada celda en toda la historia;
- * `rain`, la lluvia relativa de cada fila; `carving`, cuánto cavan los ríos (ratio; 1 = lo normal).
+ * `rain`, la lluvia relativa de cada fila; `carving`, cuánto cavan los ríos (ratio; 1 = lo normal);
+ * `onStep`, aviso después de cada iteración (para mirar, no para tocar).
  */
 export function erode(
   seed: number,
@@ -32,6 +33,7 @@ export function erode(
   rain: Float64Array,
   step: ErosionStep,
   carving = 1,
+  onStep?: () => void,
 ): Eroded {
   const n = h.length;
   const router = new Router(g, seed);
@@ -110,6 +112,7 @@ export function erode(
       const gap = (level[i] ?? 0) - (h[i] ?? 0);
       if (gap > 0) h[i] = (h[i] ?? 0) + gap * (trapped[s] ?? 0);
     }
+    onStep?.();
   }
   return { delivered, area };
 }

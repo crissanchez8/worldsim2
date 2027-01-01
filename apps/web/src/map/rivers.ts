@@ -26,6 +26,23 @@ function downstream(r: RiverRaster, i: number): number {
 }
 
 /**
+ * Caudal con el que se dibuja (m3_per_s): un río que ya llegó a `minFlow` no desaparece aguas abajo
+ * aunque pierda agua en un desierto.
+ */
+export function carriedFlow(r: RiverRaster, minFlow: number): Float32Array {
+  const flow = Float32Array.from(r.flow);
+  const seen = new Uint8Array(flow.length);
+  for (let start = 0; start < flow.length; start++) {
+    if ((r.flow[start] ?? 0) < minFlow) continue;
+    for (let i = start; i >= 0 && !seen[i] && r.water[i] !== Water.ocean; i = downstream(r, i)) {
+      seen[i] = 1;
+      flow[i] = Math.max(flow[i] ?? 0, minFlow);
+    }
+  }
+  return flow;
+}
+
+/**
  * Tramos de río: cada celda de tierra (o de la plataforma que estuvo en seco) con caudal ≥ `minFlow` desagua en su vecina D8, y cada lago
  * desagua por su celda de salida si la vecina de tierra es río. Los tramos se encadenan en líneas
  * que empiezan en las nacientes, las confluencias y las salidas de lagos, y terminan en el mar, en

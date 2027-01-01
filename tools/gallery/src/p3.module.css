@@ -93,50 +93,6 @@
   gap: 0 var(--space-3);
 }
 
-/* Aclaración debajo de cada planeta: al lado, las largas se parten en columnas angostas. */
-.planets label {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0 var(--space-2);
-}
-
-.planets label > span {
-  grid-column: 2;
-}
-
-.disclosure summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-regular);
-  font: var(--type-label);
-  list-style: none;
-  cursor: pointer;
-}
-
-.disclosure summary::-webkit-details-marker {
-  display: none;
-}
-
-.disclosure summary:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.disclosure summary svg {
-  transition: transform var(--duration-instant) ease-out;
-}
-
-.disclosure[open] summary svg {
-  transform: rotate(90deg);
-}
-
-.knobs {
-  display: grid;
-  gap: var(--space-5);
-  padding: var(--space-3) 0 var(--space-2) var(--space-5);
-}
-
 .saves > li {
   display: flex;
   align-items: center;

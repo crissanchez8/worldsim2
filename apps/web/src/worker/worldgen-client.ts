@@ -5,6 +5,7 @@ import {
   WorldRejected,
   type WorldStatic,
 } from '@ws/worldgen';
+import type { GenesisMessage } from '../genesis/frames';
 import { absoluteNow, type WorldgenRequest, type WorldgenResponse } from './worldgen-protocol';
 
 /** Lo mínimo de un `Worker` que usa el cliente (los tests pasan uno falso). */
@@ -31,6 +32,7 @@ interface Pending {
   readonly resolve: (result: WorldgenResult) => void;
   readonly reject: (error: Error) => void;
   readonly onProgress: ProgressCallback | undefined;
+  readonly onGenesis: ((message: GenesisMessage) => void) | undefined;
   readonly startedAt: number;
 }
 
@@ -50,12 +52,17 @@ export class WorldgenClient {
     };
   }
 
-  generate(params: WorldParams, onProgress?: ProgressCallback): Promise<WorldgenResult> {
+  /** Con `onGenesis`, el Worker manda además lo que va dejando cada etapa. */
+  generate(
+    params: WorldParams,
+    onProgress?: ProgressCallback,
+    onGenesis?: (message: GenesisMessage) => void,
+  ): Promise<WorldgenResult> {
     if (this.disposed) return Promise.reject(new Error('worldgen: cliente cerrado'));
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject, onProgress, startedAt: absoluteNow() });
-      this.worker.postMessage({ id, params });
+      this.pending.set(id, { resolve, reject, onProgress, onGenesis, startedAt: absoluteNow() });
+      this.worker.postMessage({ id, params, ...(onGenesis && { genesis: true }) });
     });
   }
 
@@ -73,6 +80,9 @@ export class WorldgenClient {
     switch (message.type) {
       case 'progress':
         entry.onProgress?.(message.stage, message.index, message.total);
+        return;
+      case 'genesis':
+        entry.onGenesis?.(message.message);
         return;
       case 'done': {
         this.pending.delete(message.id);

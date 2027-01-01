@@ -62,9 +62,8 @@ export function MapLabels({
         </g>
       ))}
       {labels.map((l, i) => {
-        // Los ríos todavía no tienen estilo propio: usan el de las cordilleras, en color de agua.
         const river = l.kind === 'river';
-        const style = MAP_LABEL[(river ? 'range' : l.kind) as keyof typeof MAP_LABEL];
+        const style = MAP_LABEL[l.kind as keyof typeof MAP_LABEL];
         const text = {
           fill: river || l.kind === 'sea' ? MAP.label.water : MAP.label.ink,
           stroke: MAP.label.halo,

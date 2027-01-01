@@ -3,6 +3,7 @@
 import {
   Button,
   ColorSwatch,
+  Disclosure,
   InlineList,
   Legend,
   Notice,
@@ -13,7 +14,6 @@ import {
   Slider,
   TextField,
 } from '@ws/ui/components';
-import { Icon } from '@ws/ui/icons';
 import { PageShell, TopBar, WorldTitle } from '@ws/ui/layout';
 import { BIOME_COLOR, MAP, RAMP } from '@ws/ui/tokens';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -245,91 +245,84 @@ export function CreateMock() {
             if (!running) genesis.start();
           }}
         >
-          <div className={css['planets']}>
+          <RadioList
+            label="Planeta"
+            notes="below"
+            value={planetKey}
+            disabled={running}
+            options={options}
+            onChange={(key) => {
+              const planet = PLANETS.find((p) => p.key === key);
+              setPlanetKey(key);
+              if (planet) setKnobs(planet);
+            }}
+          />
+          <Disclosure label="Ajustar a mano">
             <RadioList
-              label="Planeta"
-              value={planetKey}
+              label="Tipo de mapa"
+              value={knobs.mapType}
               disabled={running}
-              options={options}
-              onChange={(key) => {
-                const planet = PLANETS.find((p) => p.key === key);
-                setPlanetKey(key);
-                if (planet) setKnobs(planet);
+              options={MAP_TYPES}
+              onChange={(mapType) => {
+                tune({
+                  mapType,
+                  land: MAP_TYPES.find((m) => m.value === mapType)?.land ?? knobs.land,
+                });
               }}
             />
-          </div>
-          <details className={css['disclosure']}>
-            <summary>
-              <Icon name="chevronRight" />
-              Ajustar a mano
-            </summary>
-            <div className={css['knobs']}>
-              <RadioList
-                label="Tipo de mapa"
-                value={knobs.mapType}
-                disabled={running}
-                options={MAP_TYPES}
-                onChange={(mapType) => {
-                  tune({
-                    mapType,
-                    land: MAP_TYPES.find((m) => m.value === mapType)?.land ?? knobs.land,
-                  });
-                }}
-              />
-              <Slider
-                label="Tierra"
-                hint="Parte del planeta que no es mar. La Tierra tiene 29 %."
-                value={knobs.land}
-                min={0.1}
-                max={0.8}
-                step={0.01}
-                format={(v) => percent(v * 100)}
-                disabled={running}
-                onChange={(land) => {
-                  tune({ land });
-                }}
-              />
-              <Slider
-                label="Edad de las montañas"
-                hint="Las nuevas son altas y abruptas; las viejas, bajas y con suelos más gastados."
-                value={knobs.age}
-                min={0}
-                max={AGES.length - 1}
-                step={1}
-                format={(v) => AGES[v] ?? ''}
-                disabled={running}
-                onChange={(age) => {
-                  tune({ age });
-                }}
-              />
-              <Slider
-                label="Temperatura"
-                hint="Diferencia con la Tierra. Con frío avanzan los hielos y llueve menos."
-                value={knobs.temperature}
-                min={-5}
-                max={5}
-                step={1}
-                format={(v) => signed(v, '°C')}
-                disabled={running}
-                onChange={(temperature) => {
-                  tune({ temperature });
-                }}
-              />
-              <Slider
-                label="Lluvia"
-                hint="Diferencia con la que daría ese clima. Con menos crecen los desiertos."
-                value={knobs.rainfall}
-                min={-40}
-                max={40}
-                step={10}
-                format={(v) => signed(v, '%')}
-                disabled={running}
-                onChange={(rainfall) => {
-                  tune({ rainfall });
-                }}
-              />
-            </div>
-          </details>
+            <Slider
+              label="Tierra"
+              hint="Parte del planeta que no es mar. La Tierra tiene 29 %."
+              value={knobs.land}
+              min={0.1}
+              max={0.8}
+              step={0.01}
+              format={(v) => percent(v * 100)}
+              disabled={running}
+              onChange={(land) => {
+                tune({ land });
+              }}
+            />
+            <Slider
+              label="Edad de las montañas"
+              hint="Las nuevas son altas y abruptas; las viejas, bajas y con suelos más gastados."
+              value={knobs.age}
+              min={0}
+              max={AGES.length - 1}
+              step={1}
+              format={(v) => AGES[v] ?? ''}
+              disabled={running}
+              onChange={(age) => {
+                tune({ age });
+              }}
+            />
+            <Slider
+              label="Temperatura"
+              hint="Diferencia con la Tierra. Con frío avanzan los hielos y llueve menos."
+              value={knobs.temperature}
+              min={-5}
+              max={5}
+              step={1}
+              format={(v) => signed(v, '°C')}
+              disabled={running}
+              onChange={(temperature) => {
+                tune({ temperature });
+              }}
+            />
+            <Slider
+              label="Lluvia"
+              hint="Diferencia con la que daría ese clima. Con menos crecen los desiertos."
+              value={knobs.rainfall}
+              min={-40}
+              max={40}
+              step={10}
+              format={(v) => signed(v, '%')}
+              disabled={running}
+              onChange={(rainfall) => {
+                tune({ rainfall });
+              }}
+            />
+          </Disclosure>
           <TextField
             label="Semilla"
             hint="Un número o un texto. La misma semilla genera siempre el mismo mundo."
