@@ -8,7 +8,7 @@
 | **Última actualización** | 2027-01-01 |
 | **Fase actual** | P3 — El planeta físico |
 | **Estado** | 🟢 P3 en curso, BRIEF aprobado el 2026-12-30 (D75–D82; checkpoints 1 y 2 aprobados, D84 y D87) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
-| **Próximo paso** | P3.11 parámetros y presets (6 tipos de mapa; edad, temperatura y lluvia en "Crear" y en el link; mundo degenerado y mundos viejos con mensaje claro, D82). Después, frenar en el 🎨 checkpoint 3 (maquetas) |
+| **Próximo paso** | 🎨 Checkpoint 3: Cristian mira las maquetas de "Crear" (presets y génesis) y del mapa (rótulos y modos). Con su OK, P3.12 génesis y P3.13 render v2 |
 | **Bloqueos** | Ninguno |
 | **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0, P1 y P2 mergeadas (PR #1, #2 y #3) · rama `phase/p03-planeta` (local) · producción en https://worldsim2.pages.dev |
 
@@ -34,6 +34,19 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2027-01-01 (sesión P3-1, P3.11 hecha):**
+  - **seis tipos de mapa (motor 0.8.0, D97):** se suman continentes chicos, mar interior y costas fractales. Cada uno cambia placas, continentes y costa, no es un filtro;
+  - **edad, temperatura y lluvia** en "Crear", en el link y en la CLI (`--age --temp --rain`), con palabras y unidades. Con los valores de siempre el planeta es idéntico al de 0.7.0 (4 de 4 mundos, 67 campos cada uno) y las 30 historias de continentes también; cambian solo las huellas (D99);
+  - **un planeta donde casi no se puede vivir se rechaza** y dice cuántas provincias buenas hay, cuántas hacen falta y qué probar (D98). La tierra va ahora de 10 % a 80 %;
+  - **mundos de otra versión:** no se abren ni se importan; se explican y se pueden exportar o borrar (D100);
+  - **30 planetas medianos, cinco de cada tipo:** 28 de 30 con todo en verde (objetivo 27). Fallan mar interior 5 (desierto, 66 % y pide 70) y pangea 14 (cordilleras). Ningún criterio se aflojó. La lista de mundos no es la misma que antes: no compara con la línea base vieja;
+  - **60 historias** (30 de continentes y 10 de cada tipo nuevo): 0 errores, 0 choques de color y 20 estados como mínimo en el 1 d.C. La población sigue fuera de la banda desde el 1500 (D83, D90). En los extremos de tierra, 2 de los mundos chicos probados no tenían estados en el 1 d.C.: la agricultura tarda por azar;
+  - **hallazgo para P3.14:** el ajuste de alturas está al tope en 12 de 15 mundos y no llega a la tierra alta que pide (D99). Viene de P3.1;
+  - **tiempo:** mundo mediano 9,55 s en Node (tope 12). "Crear", 300 kB (tope 340);
+  - los tests nuevos se probaron con 33 roturas a propósito: se detectan todas (al principio, cuatro no: L-050);
+  - E2E nuevo de "Crear" (3 de 3) y el de siempre, 5 de 6: la que falla abre Firefox, que no arranca acá (lo corre el CI). **Sin medir:** Chrome con GPU real y Firefox en 0.8.0;
+  - al subir la rama sigue pendiente regenerar la línea base del bench del CI. LEARNINGS L-049 y L-050. Rama sin subir.
+
 - **2027-01-01 (sesión P3-1, P3.9 hecha):**
   - **el mar sube (motor 0.7.0, D75, D94–D96):** de −80 m en el 12.000 a.C. al nivel de hoy en el 500 a.C. Según el mundo, entre 116 y 318 provincias (3 a 11 % de la tierra inicial) quedan bajo el agua en su año;
   - **la gente se muda** a las provincias vecinas secas con su cultura y lo que sabe hacer. El asentamiento desaparece, la capital se muda y un estado sin tierra seca termina. En las corridas medidas nadie murió por la inundación;

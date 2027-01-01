@@ -149,13 +149,18 @@ la acuñación, los precios son de trueque expresados en la misma unidad de cuen
 | Campo | Tipo | Unidad | Notas |
 |---|---|---|---|
 | seed | u32 | id | `seedFromString` si viene de texto |
-| mapType | enum<MapType> | enum | continentes, pangea, archipiélago, continentes chicos, mar interior, fractal |
-| landFraction | f64 | fraction | objetivo de tierra (nivel del mar por percentil) |
-| worldAge | f64 | score | [0, 1] intensidad de erosión |
-| temperature, rainfall | f64 | score | [−1, 1] desvío global |
+| mapType | enum<MapType> | enum | continentes, pangea, archipiélago, continentes chicos, mar interior, fractal. Cada tipo dice cuántas placas y continentes hay, cómo se reparten (sueltos, juntos o en anillo alrededor de un mar) y cuánto se recorta la costa (D97) |
+| landFraction | f64 | fraction | [0,1, 0,8] objetivo de tierra (nivel del mar por percentil); si no se pide, la que sugiere el tipo de mapa (D98) |
+| worldAge | f64 | score | [0, 1]; 0,5 = como la Tierra. Más viejo: menos tierra alta, ríos que cavaron más, montañas que suben menos y suelos tropicales más lavados (D99) |
+| temperature | f64 | score | [−1, 1] = ±5 °C en todo el planeta (`CLIMATE_SWING`). El frío también trae menos lluvia y más hielo |
+| rainfall | f64 | score | [−1, 1] = ±40 % sobre la lluvia que da ese clima (`CLIMATE_SWING`) |
 | size | enum<WorldSize> | enum | resolución del ráster y cantidad de provincias |
 | provinceTarget | u16 | count | ≈1.500 por defecto (D21) |
 | startYear, endYear | i32 | year | ≈ −12000 / 1900 |
+
+Los siete primeros identifican al mundo y entran en su hash. Un parámetro fuera de rango, o un
+planeta con menos de 1 provincia buena (habitabilidad ≥ 0,3) cada 20, se rechaza con `WorldRejected`:
+lleva un código y datos, y la interfaz lo traduce (D98).
 
 ### 4.2 `WorldRaster` (W, por celda; mundo mediano 2048×1024, wrap E-O)
 

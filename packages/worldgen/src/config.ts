@@ -14,6 +14,9 @@ export const PLANET = {
 /** Escalas de ancho en celdas se dan para el mundo mediano (2048) y se escalan por `width/2048`. */
 export const REFERENCE_WIDTH = 2048;
 
+/** Lo que cambian la temperatura (celsius) y la lluvia (ratio) con su parámetro en ±1 (P3.11). */
+export const CLIMATE_SWING = { temperatureC: 5, rainfall: 0.4 } as const;
+
 /**
  * Clima v2 (P3.3). Se calcula en una grilla propia y en tres momentos: los dos solsticios y el
  * equinoccio, que vale por dos estaciones. Los valores salen de ajustar el modelo sobre el relieve
@@ -29,10 +32,6 @@ export const CLIMATE = {
   latitudeExponent: 1.48,
   /** Gradiente térmico vertical (celsius por km de altura). */
   lapseRateCPerKm: 6.5,
-  /** Desvío de un parámetro global en ±1: temperatura (celsius) y lluvia (ratio). */
-  temperatureSwingC: 5,
-  rainfallSwing: 0.35,
-
   /** Semiamplitud anual (celsius) en el polo: en el mar y lo que suma el interior continental. */
   seaAmplitudeC: 8.4,
   landAmplitudeC: 29.7,
@@ -524,6 +523,16 @@ export const CRUST = {
   leadShare: 0.75,
   /** Cuánto se separan los continentes agrupados (ratio de la distancia entre placas). */
   clusterPull: 0.55,
+  /**
+   * Anillo de continentes: semiejes este-oeste y norte-sur (km), cuánto se corre cada uno (ratio del
+   * paso) y mar del centro: tamaño sobre el anillo (ratio) y cuánto hunde la corteza (unidades).
+   */
+  ringLongKm: 8800,
+  ringShortKm: 5200,
+  ringJitter: 0.3,
+  ringSeaMin: 0.45,
+  ringSeaMax: 0.65,
+  ringSeaDepth: 1.6,
   /** Lóbulos por continente (count), corrimiento y tamaño (fraction del radio) y alcance (ratio). */
   lobes: 6,
   lobeOffsetMin: 0.45,
@@ -580,6 +589,21 @@ export const EROSION = {
   /** Talud máximo de las laderas (m por km) y parte del exceso que cae por pasada (fraction). */
   talusMPerKm: 60,
   talusRate: 0.2,
+} as const;
+
+/**
+ * Edad del relieve (P3.11): por cuánto se multiplica cada cosa en un mundo recién formado y en uno
+ * gastado (ratio). Con la edad media (0,5) todo vale 1.
+ */
+export const AGE = {
+  /** Parte de la tierra por encima de `highlandM`. */
+  highland: { young: 1.3, old: 0.6 },
+  /** Lo que suben las montañas mientras los ríos las cavan. */
+  uplift: { young: 1.3, old: 0.5 },
+  /** Cuánto cavan los ríos. */
+  carving: { young: 0.5, old: 1.8 },
+  /** Cuánto lavó la lluvia los suelos. */
+  leaching: { young: 0.5, old: 1.5 },
 } as const;
 
 /** Relieve v2 (P3.1–P3.2): del terreno erosionado al mapa final. */

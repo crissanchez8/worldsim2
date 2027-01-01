@@ -1,8 +1,9 @@
+import { worldParams } from '@ws/worldgen';
 import { describe, expect, it } from 'vitest';
 import { MemoryWorldStore, type NewSavedWorld } from './world-store';
 
 const meta = (savedAt: number): NewSavedWorld => ({
-  params: { seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 },
+  params: worldParams({ seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 }),
   worldHash: 'h',
   engineVersion: '0.1.3',
   years: 100,

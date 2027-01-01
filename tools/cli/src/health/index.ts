@@ -6,13 +6,13 @@ import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { ENGINE_VERSION } from '@ws/core';
 import { STATE_VERSION } from '@ws/sim';
-import { validateParams, type WorldParams } from '@ws/worldgen';
+import type { WorldParams } from '@ws/worldgen';
+import { readWorldArgs, worldFrom } from '../world-args';
 import { type HealthReport, summarizeHealth, toHtml, toMarkdown } from './report';
 import type { SeedResult } from './seed';
 
 export interface HealthOptions {
-  readonly seeds: readonly number[];
-  readonly base: Omit<WorldParams, 'seed'>;
+  readonly worlds: readonly WorldParams[];
   /** Cada cuántos años se muestrea el mundo (years). */
   readonly sample: number;
   readonly years?: number;
@@ -30,12 +30,7 @@ export function parseHealthArgs(args: readonly string[]): HealthOptions {
   const list = value('--seed-list');
   const count = Number(value('--seeds') ?? 10);
   const seeds = list ? list.split(',').map(Number) : Array.from({ length: count }, (_, k) => k + 1);
-  const base = {
-    size: value('--size') ?? 'medium',
-    mapType: value('--map') ?? 'continents',
-    landFraction: Number(value('--land') ?? 0.3),
-  };
-  for (const seed of seeds) validateParams({ seed, ...base });
+  const worlds = seeds.map((seed) => worldFrom(seed, readWorldArgs(value)));
   const years = value('--years');
   const compareTo = value('--compare');
   const saveTo = value('--save');
@@ -44,8 +39,7 @@ export function parseHealthArgs(args: readonly string[]): HealthOptions {
   );
   if (!(Number.isInteger(workers) && workers >= 1)) throw new Error('--workers ≥ 1');
   return {
-    seeds,
-    base,
+    worlds,
     sample: Number(value('--sample') ?? 100),
     workers,
     out: value('--out') ?? 'out/health',
@@ -72,18 +66,18 @@ export async function runHealth(
   options: HealthOptions,
   log: (line: string) => void,
 ): Promise<HealthReport> {
-  const queue = [...options.seeds];
+  const queue = [...options.worlds];
   const results: SeedResult[] = [];
   const lane = async () => {
-    for (let seed = queue.shift(); seed !== undefined; seed = queue.shift()) {
-      const r = await runInWorker({ seed, ...options.base }, options.sample, options.years);
+    for (let params = queue.shift(); params; params = queue.shift()) {
+      const r = await runInWorker(params, options.sample, options.years);
       results.push(r);
       log(
-        `seed ${seed}: ${r.years} años · ${(r.simMs / 1000).toFixed(1)} s · ${r.errors.length ? `❌ ${r.errors[0] ?? ''}` : '✅'}`,
+        `seed ${params.seed}: ${r.years} años · ${(r.simMs / 1000).toFixed(1)} s · ${r.errors.length ? `❌ ${r.errors[0] ?? ''}` : '✅'}`,
       );
     }
   };
-  await Promise.all(Array.from({ length: Math.min(options.workers, options.seeds.length) }, lane));
+  await Promise.all(Array.from({ length: Math.min(options.workers, options.worlds.length) }, lane));
   results.sort((a, b) => a.params.seed - b.params.seed);
   return {
     engine: ENGINE_VERSION,

@@ -6,11 +6,27 @@ import { formatNumber } from '@ws/i18n';
 import { useNavigate } from '@tanstack/react-router';
 import { Button, Notice, Panel, Progress, RadioList, Slider, TextField } from '@ws/ui/components';
 import { PageShell, TopBar, WorldTitle } from '@ws/ui/layout';
-import { LAND_FRACTION_RANGE, type WorldgenStage, type WorldParams } from '@ws/worldgen';
+import {
+  DEFAULT_PARAMS,
+  PARAM_RANGES,
+  type WorldgenStage,
+  type WorldParams,
+  type WorldProblem,
+  WorldRejected,
+} from '@ws/worldgen';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseSeed } from '../map/params';
 import { LanguageToggle } from '../ui/LanguageToggle';
+import {
+  AGE_STEP,
+  ageText,
+  RAINFALL_STEP,
+  rainfallText,
+  TEMPERATURE_STEP,
+  temperatureText,
+} from '../ui/param-text';
+import { rejectionText } from '../ui/rejection-text';
 import { useUi } from '../ui/store';
 import { worldKey, worldSearch } from '../ui/world-url';
 import { createWorldgenClient } from '../worker/worldgen-client';
@@ -25,6 +41,7 @@ type Generation =
       readonly index: number;
       readonly total: number;
     }
+  | { readonly kind: 'rejected'; readonly problem: WorldProblem }
   | { readonly kind: 'error'; readonly message: string };
 
 /** Paso del control de tierra (fraction). */
@@ -40,9 +57,12 @@ export function CreateScreen() {
   const navigate = useNavigate();
   const patch = useUi((s) => s.patch);
   const [seedText, setSeedText] = useState('1');
-  const [size, setSize] = useState('medium');
-  const [mapType, setMapType] = useState('continents');
-  const [land, setLand] = useState(MapTypes.byKey('continents').defaultLandFraction);
+  const [size, setSize] = useState<string>(DEFAULT_PARAMS.size);
+  const [mapType, setMapType] = useState<string>(DEFAULT_PARAMS.mapType);
+  const [land, setLand] = useState(MapTypes.byKey(DEFAULT_PARAMS.mapType).defaultLandFraction);
+  const [worldAge, setWorldAge] = useState<number>(DEFAULT_PARAMS.worldAge);
+  const [temperature, setTemperature] = useState<number>(DEFAULT_PARAMS.temperature);
+  const [rainfall, setRainfall] = useState<number>(DEFAULT_PARAMS.rainfall);
   const [generation, setGeneration] = useState<Generation>({ kind: 'idle' });
 
   useEffect(() => {
@@ -50,7 +70,15 @@ export function CreateScreen() {
   }, [t]);
 
   const generate = () => {
-    const params: WorldParams = { seed: parseSeed(seedText), size, mapType, landFraction: land };
+    const params: WorldParams = {
+      seed: parseSeed(seedText),
+      size,
+      mapType,
+      landFraction: land,
+      worldAge,
+      temperature,
+      rainfall,
+    };
     const client = createWorldgenClient();
     setGeneration({ kind: 'running', stage: 'plates', index: 0, total: 1 });
     client
@@ -65,16 +93,16 @@ export function CreateScreen() {
         },
         (error: unknown) => {
           client.dispose();
-          setGeneration({
-            kind: 'error',
-            message: error instanceof Error ? error.message : String(error),
-          });
+          setGeneration(
+            error instanceof WorldRejected
+              ? { kind: 'rejected', problem: error.problem }
+              : { kind: 'error', message: error instanceof Error ? error.message : String(error) },
+          );
         },
       );
   };
 
   const running = generation.kind === 'running';
-  const [landLo, landHi] = LAND_FRACTION_RANGE;
   return (
     <PageShell
       topBar={
@@ -149,13 +177,46 @@ export function CreateScreen() {
               label={t('ui.create.land')}
               hint={t('ui.create.landHint')}
               value={land}
-              min={landLo}
-              max={landHi}
+              min={PARAM_RANGES.landFraction[0]}
+              max={PARAM_RANGES.landFraction[1]}
               step={LAND_STEP}
               format={(value) =>
                 t('ui.inspector.percent', { value: formatNumber(i18n, Math.round(value * 100)) })
               }
               onChange={setLand}
+              disabled={running}
+            />
+            <Slider
+              label={t('ui.create.age')}
+              hint={t('ui.create.ageHint')}
+              value={worldAge}
+              min={PARAM_RANGES.worldAge[0]}
+              max={PARAM_RANGES.worldAge[1]}
+              step={AGE_STEP}
+              format={(value) => ageText(t, value)}
+              onChange={setWorldAge}
+              disabled={running}
+            />
+            <Slider
+              label={t('ui.create.temperature')}
+              hint={t('ui.create.temperatureHint')}
+              value={temperature}
+              min={PARAM_RANGES.temperature[0]}
+              max={PARAM_RANGES.temperature[1]}
+              step={TEMPERATURE_STEP}
+              format={(value) => temperatureText(t, i18n, value)}
+              onChange={setTemperature}
+              disabled={running}
+            />
+            <Slider
+              label={t('ui.create.rainfall')}
+              hint={t('ui.create.rainfallHint')}
+              value={rainfall}
+              min={PARAM_RANGES.rainfall[0]}
+              max={PARAM_RANGES.rainfall[1]}
+              step={RAINFALL_STEP}
+              format={(value) => rainfallText(t, i18n, value)}
+              onChange={setRainfall}
               disabled={running}
             />
             <div>
@@ -173,6 +234,12 @@ export function CreateScreen() {
                   total: generation.total,
                 })}
               />
+            )}
+            {generation.kind === 'rejected' && (
+              <Notice tone="error">
+                <strong>{t('ui.rejected.title')}</strong>
+                <p>{rejectionText(t, generation.problem)}</p>
+              </Notice>
             )}
             {generation.kind === 'error' && (
               <Notice

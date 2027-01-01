@@ -11,6 +11,7 @@ import { exposedShelf, extendRivers, iceCover } from './deglaciation';
 import { assignFloodlands } from './floodlands';
 import { type Links, provinceGraph, provinceLinks, seaGraph } from './graph';
 import { computeHydrology } from './hydrology';
+import { requireHabitable, validateParams, type WorldParams } from './params';
 import { namePlaces } from './places';
 import { assignProvinces, provinceStatics } from './provinces';
 import { assignSeaZones, seaZoneStatics } from './seas';
@@ -21,7 +22,6 @@ import { buildTerrain } from './terrain';
 import {
   hashWorldStatic,
   validateWorldStatic,
-  type WorldParams,
   type WorldStatic,
   type WorldStaticData,
 } from './world-static';
@@ -53,23 +53,6 @@ export interface WorldgenInspector {
   tectonics?(fields: TectonicFields): void;
 }
 
-/** Límites de la fracción de tierra (fraction): fuera de esto el mundo es degenerado. */
-export const LAND_FRACTION_RANGE = [0.05, 0.9] as const;
-
-export function validateParams(params: WorldParams): void {
-  if (!(Number.isInteger(params.seed) && params.seed >= 0 && params.seed <= 0xffffffff)) {
-    throw new Error(`worldgen: seed inválida (${params.seed})`);
-  }
-  WorldSizes.indexOf(params.size);
-  MapTypes.indexOf(params.mapType);
-  const [lo, hi] = LAND_FRACTION_RANGE;
-  if (!(params.landFraction >= lo && params.landFraction <= hi)) {
-    throw new Error(
-      `worldgen: fracción de tierra fuera de [${lo}, ${hi}] (${params.landFraction})`,
-    );
-  }
-}
-
 export function generateWorld(
   params: WorldParams,
   onProgress?: WorldgenProgress,
@@ -85,12 +68,12 @@ export function generateWorld(
     onProgress?.(name, stageIndex++, WORLDGEN_STAGES.length);
   };
 
-  const terrain = buildTerrain(params.seed, g, cellKm, type, params.landFraction, stage);
+  const terrain = buildTerrain(params, g, cellKm, type, stage);
   const { elevation } = terrain;
   inspector?.tectonics?.(terrain.tectonics);
 
   stage('climate');
-  const { wind, ...climate } = computeClimate(g, elevation, terrain.ocean, cellKm);
+  const { wind, ...climate } = computeClimate(g, elevation, terrain.ocean, cellKm, params);
   const { temperature, precipitation } = climate;
 
   stage('hydrology');
@@ -132,6 +115,7 @@ export function generateWorld(
     volcanism: terrain.volcanism,
     geology: terrain.geology,
     exposed,
+    worldAge: params.worldAge,
   });
 
   stage('provinces');
@@ -169,6 +153,7 @@ export function generateWorld(
     exposed,
     dryAboveM: flooded.dryAboveM,
   });
+  requireHabitable(provinces.habitability, floodYear);
 
   stage('resources');
   const deposits = computeDeposits(params.seed, g, cellKm, count, {

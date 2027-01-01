@@ -101,6 +101,21 @@ export const en: Catalog = {
       mapType: 'Map type',
       land: 'Land',
       landHint: 'Share of the planet that is not sea. Earth has 29%.',
+      age: 'Age of the mountains',
+      ageHint: 'New ones are high and steep; old ones are low, with more worn soils.',
+      ages: {
+        newest: 'Just risen',
+        young: 'Young',
+        middle: 'Like the ones on Earth',
+        old: 'Old',
+        oldest: 'Heavily worn',
+      },
+      temperature: 'Temperature',
+      temperatureHint: 'Difference from Earth. In the cold, ice spreads and it rains less.',
+      temperatureValue: '{{value}}\u00a0°C',
+      rainfall: 'Rainfall',
+      rainfallHint: 'Difference from what that climate would give. With less, deserts grow.',
+      rainfallValue: '{{value}}%',
       generate: 'Generate world',
       generating: 'Generating {{stage}}',
       error: 'Could not generate the world: {{message}}',
@@ -121,10 +136,28 @@ export const en: Catalog = {
       removeNo: 'Cancel',
       import: 'Import .wsim',
       importError: 'Could not import: {{message}}',
-      viewOnly: 'view only (engine {{version}})',
+      outdated: 'engine {{version}}',
+      outdatedHint:
+        'Worlds saved with another engine version cannot be opened: with this engine ({{version}}), the same seed makes a different planet. You can export or delete them.',
+      importOutdated:
+        'It cannot be opened: the file was saved with engine {{file}} and this is {{version}}. With this engine, the same seed makes a different planet.',
+    },
+    rejected: {
+      title: 'This planet would have no history',
+      uninhabitable:
+        'It is almost all desert or ice: {{habitable}} provinces are good to live in and it takes at least {{minimum}}. Try less land, more rainfall or more warmth.',
+      param: 'The value {{value}} does not work for "{{param}}".',
+      change: 'Change the planet',
     },
     world: {
       seed: 'Seed {{seed}}',
+      age: 'mountains: {{age}}',
+      rainfall: 'rainfall {{value}}',
+      outdated: 'This world was saved with another engine version',
+      outdatedText:
+        'It was saved with engine {{saved}} and this is {{version}}. With this engine, the same seed makes a different planet, so the saved history can no longer be shown.',
+      outdatedExport: 'Export the file',
+      savedWorlds: 'See my worlds',
       summary: 'Summary',
       back: 'Back to the map',
       map: 'World map',
@@ -435,7 +468,14 @@ export const en: Catalog = {
   },
   content: {
     worldSize: { small: 'Small', medium: 'Medium' },
-    mapType: { continents: 'Continents', pangaea: 'Pangaea', archipelago: 'Archipelago' },
+    mapType: {
+      continents: 'Continents',
+      pangaea: 'Pangaea',
+      archipelago: 'Archipelago',
+      smallContinents: 'Small continents',
+      inlandSea: 'Inland sea',
+      fractal: 'Fractal coasts',
+    },
     biome: {
       ice: 'Ice',
       alpine: 'Alpine',

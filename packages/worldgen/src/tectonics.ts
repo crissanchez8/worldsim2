@@ -4,7 +4,7 @@
 import type { MapTypes } from '@ws/content';
 import { math, rng } from '@ws/core';
 import { PLANET, TECTONICS } from './config';
-import { coastDistance, type Continent, createContinents } from './crust';
+import { coastDistance, type Continent, createCrust } from './crust';
 import { distanceTo, gaussianBlur, nearestSource, sample, splat } from './field';
 import { createPerm, cylinderColumns, fbmField, ridged3 } from './noise';
 import { assignPlates, type BoundarySite, boundarySites, createPlates, type Plate } from './plates';
@@ -211,8 +211,8 @@ export function buildTectonics(
   const plates = createPlates(seed, type.plates, heightKm);
   const plate = assignPlates(seed, g, cellKm, plates);
   const sites = boundarySites(g, cellKm, plates, plate);
-  const continents = createContinents(seed, type, plates, heightKm, landFraction);
-  const coast = coastDistance(seed, g, cellKm, type, continents, landFraction);
+  const crust = createCrust(seed, type, plates, heightKm, landFraction);
+  const coast = coastDistance(seed, g, cellKm, type, crust, landFraction);
   const isLand = (x: number, y: number) => continentalAt(g, cellKm, coast, x, y);
 
   const layer = (km: number) => new Layer(g, cellKm, km);
@@ -229,7 +229,7 @@ export function buildTectonics(
   };
   for (const s of sites) plantSite(s, layers, isLand);
   const sutures = layer(T.sutureKm);
-  plantSutures(seed, continents, sutures);
+  plantSutures(seed, crust.continents, sutures);
   const cones = layer(T.hotspotKm);
   const plateAt = (x: number, y: number) => {
     const cx = ((Math.floor(x / cellKm) % width) + width) % width;

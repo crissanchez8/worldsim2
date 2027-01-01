@@ -1,4 +1,4 @@
-import { D8_DX, D8_DY, generateWorld, NO_DIR, Water } from '@ws/worldgen';
+import { D8_DX, D8_DY, generateWorld, NO_DIR, Water, worldParams } from '@ws/worldgen';
 import { describe, expect, it } from 'vitest';
 import { buildRiverGeometry, flowT, smoothRiver, traceRivers } from './rivers';
 import { wrap } from './wrap';
@@ -124,12 +124,9 @@ describe('traceRivers', () => {
   it(
     'en un mundo real: cada celda de río aparece como un único tramo y sigue su flowDir',
     () => {
-      const world = generateWorld({
-        seed: 7,
-        size: 'small',
-        mapType: 'continents',
-        landFraction: 0.3,
-      });
+      const world = generateWorld(
+        worldParams({ seed: 7, size: 'small', mapType: 'continents', landFraction: 0.3 }),
+      );
       const r = world.raster;
       const minFlow = 50;
       const lines = traceRivers(r, minFlow);

@@ -1,4 +1,5 @@
 import { rng } from '@ws/core';
+import { worldParams } from '@ws/worldgen';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_VERTICAL_EXAGGERATION } from './config';
 import { DEFAULT_SEED, parseSeed, readMapParams } from './params';
@@ -11,6 +12,9 @@ describe('parámetros de la URL', () => {
       size: 'medium',
       mapType: 'continents',
       landFraction: 0.3,
+      worldAge: 0.5,
+      temperature: 0,
+      rainfall: 0,
     });
     expect(p.backend).toBe('auto');
     expect(p.exaggeration).toBe(DEFAULT_VERTICAL_EXAGGERATION);
@@ -28,7 +32,9 @@ describe('parámetros de la URL', () => {
     const p = readMapParams(
       '?seed=42&size=small&map=archipelago&backend=webgl2&tour=1&repeat=4&lod=0&exaggeration=10&colors=id',
     );
-    expect(p.world).toEqual({ seed: 42, size: 'small', mapType: 'archipelago', landFraction: 0.2 });
+    expect(p.world).toEqual(
+      worldParams({ seed: 42, size: 'small', mapType: 'archipelago', landFraction: 0.2 }),
+    );
     expect([p.backend, p.tour, p.repeat, p.forcedLod, p.exaggeration, p.colors]).toEqual([
       'webgl2',
       true,
@@ -37,7 +43,10 @@ describe('parámetros de la URL', () => {
       10,
       'id',
     ]);
-    const bad = readMapParams('?size=huge&map=x&land=2&repeat=999&lod=9&colors=rojo&dpr=-1');
+    const bad = readMapParams(
+      '?size=huge&map=x&land=2&age=7&temp=-1.5&rain=x&repeat=999&lod=9&colors=rojo&dpr=-1',
+    );
+    expect(bad.world).toEqual(worldParams({ seed: DEFAULT_SEED }));
     expect(bad.world.size).toBe('medium');
     expect(bad.world.mapType).toBe('continents');
     expect(bad.world.landFraction).toBe(0.3);

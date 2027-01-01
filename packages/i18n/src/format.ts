@@ -7,6 +7,12 @@ export function formatNumber(instance: i18n, value: number): string {
   return new Intl.NumberFormat(instance.language).format(value);
 }
 
+/** Diferencia con su signo, también el cero: "+2", "−3", "0" (con el signo menos tipográfico). */
+export function formatSigned(instance: i18n, value: number): string {
+  const text = new Intl.NumberFormat(instance.language).format(Math.abs(value));
+  return value > 0 ? `+${text}` : value < 0 ? `\u2212${text}` : text;
+}
+
 /** Año calendario del mundo (sin año 0): −12000 → "12.000 a.C." / "12,000 BC". */
 export function formatYear(instance: i18n, year: number): string {
   if (!Number.isInteger(year) || year === 0) throw new Error(`año inválido: ${year}`);

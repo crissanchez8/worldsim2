@@ -20,7 +20,7 @@ export interface Eroded {
 
 /**
  * Erosiona `h` (m) in situ. `uplift` (m) es lo que sube (o se hunde) cada celda en toda la historia;
- * `rain`, la lluvia relativa de cada fila.
+ * `rain`, la lluvia relativa de cada fila; `carving`, cuánto cavan los ríos (ratio; 1 = lo normal).
  */
 export function erode(
   seed: number,
@@ -31,6 +31,7 @@ export function erode(
   uplift: Float64Array,
   rain: Float64Array,
   step: ErosionStep,
+  carving = 1,
 ): Eroded {
   const n = h.length;
   const router = new Router(g, seed);
@@ -45,7 +46,7 @@ export function erode(
   const cellKm2 = cellKm * cellKm;
   /** m de sedimento en una celda → km3. */
   const toKm3 = cellKm2 / 1000;
-  const erodibility = EROSION.erodibility * dt;
+  const erodibility = EROSION.erodibility * carving * dt;
 
   for (let it = 0; it < step.iterations; it++) {
     const { order, receiver, level, spill, dir } = router;

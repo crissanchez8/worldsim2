@@ -533,6 +533,24 @@
 - **Cómo detectarlo antes:** `pmset -g log | grep -E "Sleep|Wake"`.
 - **Promovido a CLAUDE.md:** no (complementa L-045).
 
+### L-049 · El reposo se evita comando por comando
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** observación propia (continúa L-048)
+- **Contexto:** con la Mac enchufada y sin nadie usándola, el reposo cortaba tests y mediciones cada pocos segundos.
+- **Qué pasó:** una medición que no terminaba en 120 s tardó 30 con `caffeinate -is` adelante. Solo evita el reposo mientras dura ese comando y no cambia ninguna configuración.
+- **Regla:** tests, benchs, `ws geo` y `ws health` se corren con `caffeinate -is` en la Mac.
+- **Cómo detectarlo antes:** el mismo comando tarda muy distinto en dos corridas seguidas.
+- **Promovido a CLAUDE.md:** no.
+
+### L-050 · Un parámetro con varios efectos necesita un test por efecto
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** observación propia (edad del mundo, vista con roturas a propósito)
+- **Contexto:** la edad baja la tierra alta, lo que suben las montañas y lo que cavan los ríos. El test pedía "un mundo viejo es más bajo".
+- **Qué pasó:** se podía apagar uno de los tres y el test seguía pasando, porque los otros dos empujan para el mismo lado. Al medirlos por separado apareció otra cosa: en los mundos con el tipo de mapa de siempre, el ajuste de alturas está al tope y ese efecto no cambia nada.
+- **Regla:** antes de escribir el test, medir el mundo sin cada efecto, y elegir el caso y el umbral donde la diferencia se ve.
+- **Cómo detectarlo antes:** varios modificadores con la misma fuente y un solo `expect`.
+- **Promovido a CLAUDE.md:** no.
+
 ---
 
 ## Herencia del proyecto anterior (`human-history-simulator`)

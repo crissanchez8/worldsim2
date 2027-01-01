@@ -5,6 +5,8 @@ import {
   transferables,
   type WorldgenStage,
   type WorldParams,
+  type WorldProblem,
+  WorldRejected,
   type WorldStatic,
 } from '@ws/worldgen';
 
@@ -31,7 +33,13 @@ export type WorldgenResponse =
       /** Reloj absoluto al enviar (ms, `timeOrigin + now`): el cliente mide la transferencia. */
       readonly postedAt: number;
     }
-  | { readonly type: 'error'; readonly id: number; readonly message: string };
+  | {
+      readonly type: 'error';
+      readonly id: number;
+      readonly message: string;
+      /** Presente si el planeta se rechazó a propósito: la pantalla explica por qué. */
+      readonly problem?: WorldProblem;
+    };
 
 export type Post = (message: WorldgenResponse, transfer?: Transferable[]) => void;
 
@@ -54,6 +62,11 @@ export function handleWorldgenRequest(request: WorldgenRequest, post: Post): voi
     const generateMs = performance.now() - t0;
     post({ type: 'done', id, world, generateMs, postedAt: absoluteNow() }, transferables(world));
   } catch (error) {
-    post({ type: 'error', id, message: error instanceof Error ? error.message : String(error) });
+    post({
+      type: 'error',
+      id,
+      message: error instanceof Error ? error.message : String(error),
+      ...(error instanceof WorldRejected && { problem: error.problem }),
+    });
   }
 }

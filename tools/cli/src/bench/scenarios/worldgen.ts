@@ -2,7 +2,7 @@
 // Node (D76); el criterio de salida de P3 es ≤ 20 s en Chrome y Firefox.
 // Una sola corrida: tarda unos segundos y la varianza es chica frente al presupuesto.
 import { performance } from 'node:perf_hooks';
-import { generateWorld, type WorldStatic } from '@ws/worldgen';
+import { generateWorld, worldParams, type WorldStatic } from '@ws/worldgen';
 import type { Metric } from '../report';
 
 export function worldgenScenario(): { metrics: Metric[]; world: WorldStatic } {
@@ -14,7 +14,7 @@ export function worldgenScenario(): { metrics: Metric[]; world: WorldStatic } {
     stages.push({ key: current.key, value: (performance.now() - current.from) / 1000, unit: 's' });
   };
   const world = generateWorld(
-    { seed: 1, size: 'medium', mapType: 'continents', landFraction: 0.3 },
+    worldParams({ seed: 1, size: 'medium', mapType: 'continents', landFraction: 0.3 }),
     (stage) => {
       close();
       current = { key: `worldgen.medium.${stage}`, from: performance.now() };

@@ -11,6 +11,12 @@ import { type Grid, wrapDx } from './raster';
 
 type MapType = (typeof MapTypes.rows)[number];
 
+export interface Crust {
+  readonly continents: readonly Continent[];
+  /** Mar en el centro de un anillo de continentes: ahí la corteza se hunde. */
+  readonly inlandSea?: Lobe;
+}
+
 export interface Continent {
   /** Centro (km) y radio medio (km). */
   readonly x: number;
@@ -34,14 +40,15 @@ const SUB_LOBE = 21;
 const SUB_COAST = 22;
 const SUB_WARP_X = 23;
 const SUB_WARP_Y = 24;
+const SUB_RING = 25;
 
-export function createContinents(
+export function createCrust(
   seed: number,
   type: MapType,
   plates: readonly Plate[],
   heightKm: number,
   landFraction: number,
-): Continent[] {
+): Crust {
   const stream = rng.createRng(seed).stream(rng.Streams.worldgenPlates);
   const widthKm = PLANET.circumferenceKm;
   const [yMin, yMax] = [CRUST.centerMinY * heightKm, CRUST.centerMaxY * heightKm];
@@ -54,10 +61,12 @@ export function createContinents(
       return band || a.k - b.k;
     });
   const hub = order[0]?.p;
-  if (type.clustered && hub) {
+  if (type.layout !== 'spread' && hub) {
     const d = (p: Plate) => math.hypot(wrapDx(widthKm, hub.x, p.x), p.y - heightKm / 2);
     order = order.sort((a, b) => d(a.p) - d(b.p) || a.k - b.k);
   }
+  const ring = stream.sub(SUB_RING).at(0, 0);
+  const turn = ring.range(0, math.TAU);
   const plateRadius = Math.sqrt((widthKm * heightKm) / (plates.length * math.PI));
 
   // Tamaños: en progresión, para que haya continentes grandes y chicos; suman la tierra pedida.
@@ -69,7 +78,7 @@ export function createContinents(
   const total = sizes.reduce((s, r) => s + r * r, 0);
   const scale = Math.sqrt((landFraction * widthKm * heightKm) / (math.PI * total));
 
-  return sizes.map((size, k) => {
+  const continents = sizes.map((size, k) => {
     const d = stream.sub(SUB_CONTINENT).at(k, 0);
     const p = order[k]?.p;
     if (!p) throw new Error('worldgen: más continentes que placas');
@@ -78,9 +87,14 @@ export function createContinents(
     const lead = d.range(0, CRUST.leadShare) * plateRadius;
     let x = p.x + (p.vx / speed) * lead;
     let y = p.y + (p.vy / speed) * lead;
-    if (type.clustered && hub) {
+    if (type.layout === 'cluster' && hub) {
       x = hub.x + wrapDx(widthKm, hub.x, x) * CRUST.clusterPull;
       y = heightKm / 2 + (y - heightKm / 2) * CRUST.clusterPull;
+    } else if (type.layout === 'ring' && hub) {
+      const step = k + d.range(-CRUST.ringJitter, CRUST.ringJitter);
+      const angle = turn + (math.TAU * step) / count;
+      x = hub.x + CRUST.ringLongKm * math.cos(angle);
+      y = heightKm / 2 + CRUST.ringShortKm * math.sin(angle);
     }
     y = math.clamp(y, yMin, yMax);
     const lobes = Array.from({ length: CRUST.lobes }, (_, l) => {
@@ -102,6 +116,21 @@ export function createContinents(
     });
     return { x, y, radius, lobes };
   });
+  if (type.layout !== 'ring' || !hub) return { continents };
+  const [long, short] = [CRUST.ringLongKm, CRUST.ringShortKm].map(
+    (km) => km * ring.range(CRUST.ringSeaMin, CRUST.ringSeaMax),
+  ) as [number, number];
+  return { continents, inlandSea: { x: hub.x, y: heightKm / 2, cos: 1, sin: 0, long, short } };
+}
+
+/** Cuánto pesa un lóbulo en un punto (km): 1 en el centro, 0 desde su borde. */
+function lobeAt(l: Lobe, widthKm: number, x: number, y: number): number {
+  const dx = wrapDx(widthKm, l.x, x);
+  const dy = y - l.y;
+  const u = (dx * l.cos + dy * l.sin) / l.long;
+  const v = (dy * l.cos - dx * l.sin) / l.short;
+  const q = 1 - u * u - v * v;
+  return q > 0 ? q * q : 0;
 }
 
 /** Distancia a la costa (km): > 0 dentro del continente, < 0 en el mar. */
@@ -110,7 +139,7 @@ export function coastDistance(
   g: Grid,
   cellKm: number,
   type: MapType,
-  continents: readonly Continent[],
+  { continents, inlandSea }: Crust,
   landFraction: number,
 ): Float32Array {
   const { width, height } = g;
@@ -131,15 +160,9 @@ export function coastDistance(
       const wx = (x + 0.5) * cellKm + CRUST.warpKm * (warpX[i] ?? 0);
       const wy = (y + 0.5) * cellKm + CRUST.warpKm * (warpY[i] ?? 0);
       let c = 0;
-      for (const l of lobes) {
-        const dx = wrapDx(widthKm, l.x, wx);
-        const dy = wy - l.y;
-        const u = (dx * l.cos + dy * l.sin) / l.long;
-        const v = (dy * l.cos - dx * l.sin) / l.short;
-        const q = 1 - u * u - v * v;
-        if (q > 0) c += q * q;
-      }
-      crust[i] = Math.min(CRUST.lobeCap, c) + type.coastNoise * (rough[i] ?? 0) - polar;
+      for (const l of lobes) c += lobeAt(l, widthKm, wx, wy);
+      const sunk = inlandSea ? CRUST.ringSeaDepth * lobeAt(inlandSea, widthKm, wx, wy) : 0;
+      crust[i] = Math.min(CRUST.lobeCap, c) + type.coastNoise * (rough[i] ?? 0) - polar - sunk;
     }
   }
   const level = thresholdFor(crust, landFraction, CRUST.levelBins);

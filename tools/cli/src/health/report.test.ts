@@ -1,3 +1,4 @@
+import { worldParams } from '@ws/worldgen';
 import { describe, expect, it } from 'vitest';
 import { EARTH_LAND_KM2 } from './appendix';
 import { median, summarizeHealth, toHtml, toMarkdown } from './report';
@@ -18,7 +19,7 @@ function fake(seed: number, scale: number, pop1: number, agriculture: number | n
     dominantEra: 'ironAge',
   });
   return {
-    params: { seed, size: 'medium', mapType: 'continents', landFraction: 0.3 },
+    params: worldParams({ seed, size: 'medium', mapType: 'continents', landFraction: 0.3 }),
     worldHash: '0'.repeat(16),
     provinces: 1500,
     landKm2: EARTH_LAND_KM2 * scale,

@@ -4,7 +4,7 @@
 // baja a la resolución del mundo, donde la altura y las laderas ponen el detalle.
 // Se valida corriéndolo sobre el relieve real de la Tierra (D78; `ws earth`).
 import { math } from '@ws/core';
-import { CLIMATE } from './config';
+import { CLIMATE, CLIMATE_SWING } from './config';
 import { gaussianBlur, resample, sample } from './field';
 import { type Grid, latitudeOf } from './raster';
 import {
@@ -104,7 +104,7 @@ export function coarseClimate(
   // El viento medio (sin continentes) lleva el carácter del mar tierra adentro.
   const interior = interiorAir(c, km, land);
   const currents = currentAnomaly(c, km, land);
-  const shift = CLIMATE.temperatureSwingC * (options.temperature ?? 0);
+  const shift = CLIMATE_SWING.temperatureC * (options.temperature ?? 0);
   const mean = new Float64Array(n);
   const amplitude = new Float64Array(n);
   for (let y = 0; y < c.height; y++) {
@@ -374,7 +374,7 @@ export function computeClimate(
       equinox?.wind[k] ?? [],
       (b, j) => ((winter?.wind[k][j] ?? 0) + 2 * b + (summer?.wind[k][j] ?? 0)) / 4,
     );
-  const wetter = 1 + CLIMATE.rainfallSwing * (options.rainfall ?? 0);
+  const wetter = 1 + CLIMATE_SWING.rainfall * (options.rainfall ?? 0);
   for (let j = 0; j < n; j++) {
     const a = winter?.rain[j] ?? 0;
     const b = equinox?.rain[j] ?? 0;

@@ -16,7 +16,8 @@ import { MapSession } from '../map/map-session';
 import { placeName } from '../map/place-name';
 import type { MapPick } from '../map/map-view';
 import { readMapParams } from '../map/params';
-import { createWorldStore } from '../storage/world-store';
+import { createWorldStore, isOutdated } from '../storage/world-store';
+import { OutdatedWorld, RejectedWorld } from './UnplayableWorld';
 import { useUi } from '../ui/store';
 import { useShortcuts } from '../ui/use-shortcuts';
 import { worldKey } from '../ui/world-url';
@@ -72,6 +73,7 @@ export function WorldLayout() {
       colorMode: p.colors,
     });
     const run = { cancelled: false };
+    const saved = p.load === null ? null : store.load(p.load).catch(() => null);
     let live: LiveSession | null = null;
     const map = new MapSession(
       container,
@@ -87,7 +89,7 @@ export function WorldLayout() {
           void (async () => {
             let file: Uint8Array | undefined;
             if (p.load !== null) {
-              const found = await store.load(p.load);
+              const found = await saved;
               if (!found) {
                 useUi.getState().patch({ problem: { key: 'live.saves.notFound', id: p.load } });
                 return;
@@ -119,7 +121,11 @@ export function WorldLayout() {
         onReady: () => {
           useUi.getState().patch({ mapReady: true });
         },
-        onError: (message) => {
+        onError: (message, rejected) => {
+          if (rejected) {
+            useUi.getState().patch({ boot: { kind: 'rejected', problem: rejected } });
+            return;
+          }
           // Con el mundo ya generado, lo que falló es el mapa: la simulación y la UI siguen.
           if (useUi.getState().world) useUi.getState().patch({ mapError: message });
           else useUi.getState().patch({ boot: { kind: 'error', message } });
@@ -134,6 +140,13 @@ export function WorldLayout() {
       pending,
     );
     useUi.getState().patch({ map });
+    // Un mundo de otra versión no se genera: saldría otro planeta, no el de esa historia.
+    void saved?.then((found) => {
+      if (run.cancelled || !found || !isOutdated(found.meta)) return;
+      run.cancelled = true;
+      map.dispose();
+      useUi.getState().patch({ map: null, boot: { kind: 'outdated', saved: found.meta } });
+    });
     return () => {
       run.cancelled = true;
       live?.dispose();
@@ -159,7 +172,11 @@ export function WorldLayout() {
       {hover && world && mapVisible && <HoverLabel hover={hover} world={world} />}
       {!world && (
         <div className={css['boot']}>
-          {boot.kind === 'error' ? (
+          {boot.kind === 'rejected' ? (
+            <RejectedWorld problem={boot.problem} />
+          ) : boot.kind === 'outdated' ? (
+            <OutdatedWorld saved={boot.saved} store={store} />
+          ) : boot.kind === 'error' ? (
             <EmptyState
               tone="error"
               title={t('ui.world.error')}

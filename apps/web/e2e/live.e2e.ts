@@ -142,7 +142,7 @@ test('UI v1: crear → vivo → inspector → resumen → ficha; es/en sin regen
   expect(await seriousViolations(page)).toEqual([]);
   await fitsAt200(page);
   await page.getByLabel('Semilla').fill('7');
-  await page.getByLabel('Chico').check();
+  await page.getByRole('radio', { name: /^Chico/ }).check();
   await page.getByRole('button', { name: 'Generar mundo' }).click();
   await page.waitForURL(/\/mundo\?/);
   await live(page);

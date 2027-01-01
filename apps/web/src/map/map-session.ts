@@ -3,7 +3,12 @@
 // la `MapView`. React solo muestra el estado (textos por i18n).
 import { NO_LEVEL, type VisualFrame } from '@ws/history';
 import { SIM_DEFAULTS } from '@ws/sim';
-import type { WorldgenStage, WorldStatic } from '@ws/worldgen';
+import {
+  type WorldgenStage,
+  type WorldProblem,
+  WorldRejected,
+  type WorldStatic,
+} from '@ws/worldgen';
 import {
   createWorldgenClient,
   type WorldgenClient,
@@ -36,8 +41,11 @@ export interface MapSessionCallbacks {
   /** El mundo existe (generado o dado), antes de que el mapa esté listo: la simulación puede arrancar. */
   onWorld(world: WorldStatic): void;
   onReady(ready: MapReady): void;
-  /** Falló el mundo o el mapa (si `onWorld` ya llegó, lo que falló es el mapa). */
-  onError(message: string): void;
+  /**
+   * Falló el mundo o el mapa (si `onWorld` ya llegó, lo que falló es el mapa). Con `problem`, no es
+   * una falla: el motor rechazó el planeta.
+   */
+  onError(message: string, problem?: WorldProblem): void;
   onHover(pick: MapPick | null, clientX: number, clientY: number): void;
   onSelect(province: number): void;
 }
@@ -89,7 +97,9 @@ export class MapSession {
     void this.run(container, params, callbacks, world).catch((error: unknown) => {
       const message = error instanceof Error ? error.message : String(error);
       this.report.error = message;
-      if (!this.disposed) callbacks.onError(message);
+      if (!this.disposed) {
+        callbacks.onError(message, error instanceof WorldRejected ? error.problem : undefined);
+      }
       // Fallo manejado: la UI lo muestra y la simulación sigue (P1.6). Aviso, no error de consola.
       console.warn('[map]', error);
     });
@@ -133,8 +143,9 @@ export class MapSession {
       void handleResult.value.renderer.dispose();
     }
     if (this.disposed) return;
-    if (handleResult.status === 'rejected') throw handleResult.reason;
+    // Primero el mundo: sin él no hay nada que mostrar, aunque también haya fallado el mapa.
     if (worldResult.status === 'rejected') throw worldResult.reason;
+    if (handleResult.status === 'rejected') throw handleResult.reason;
     const handle = handleResult.value;
     const generated = worldResult.value;
     const world = generated.world;

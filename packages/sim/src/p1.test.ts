@@ -1,4 +1,4 @@
-import { generateWorld, type WorldStatic } from '@ws/worldgen';
+import { generateWorld, worldParams, type WorldStatic } from '@ws/worldgen';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { Sim, summarize, yearHash } from './index';
 import { mortality } from './systems/characters';
@@ -13,7 +13,9 @@ vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 let world: WorldStatic;
 let midRun: Uint8Array; // estado al −4000, con agricultura, pueblos, polities y guerras
 beforeAll(() => {
-  world = generateWorld({ seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 });
+  world = generateWorld(
+    worldParams({ seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 }),
+  );
   const sim = Sim.create(world);
   while (sim.year < -4000) sim.step();
   midRun = sim.snapshot();
@@ -52,7 +54,7 @@ describe('rebanada P1 · sistemas juntos', () => {
   });
 
   it('golden: estado al −4000 (si cambia a propósito, subir ENGINE_VERSION y actualizar)', () => {
-    expect(Sim.load(world, midRun).hash()).toBe('10283f681a8fcd21');
+    expect(Sim.load(world, midRun).hash()).toBe('3f25dc001dcd9cb8');
   });
 
   it('la historia tiene forma: agricultura, pueblos y polities antes del −4000', () => {

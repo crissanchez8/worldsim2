@@ -5,11 +5,12 @@ import {
   generateWorld,
   isLake,
   NO_DIR,
-  validateParams,
   type TectonicFields,
+  validateParams,
   Water,
   WORLDGEN_STAGES,
   type WorldParams,
+  worldParams,
   type WorldStatic,
 } from './index';
 import { world } from './test-worlds';
@@ -34,13 +35,14 @@ describe('worldgen v2 · determinismo', () => {
   });
 
   it('golden del mundo chico (si cambia a propósito, subir ENGINE_VERSION y actualizar)', () => {
-    expect(world().hash).toBe('b7d06cabfb49757a');
+    expect(world().hash).toBe('1987f32913229091');
   });
 
   it('avisa cada etapa en orden', () => {
     const stages: string[] = [];
-    generateWorld({ seed: 3, size: 'small', mapType: 'archipelago', landFraction: 0.2 }, (s) =>
-      stages.push(s),
+    generateWorld(
+      worldParams({ seed: 3, size: 'small', mapType: 'archipelago', landFraction: 0.2 }),
+      (s) => stages.push(s),
     );
     expect(stages).toEqual([...WORLDGEN_STAGES]);
   });
@@ -155,7 +157,12 @@ describe('worldgen v2 · relieve y agua', () => {
 
   it('las cordilleras están donde chocan placas, y las costas no copian sus bordes', () => {
     let fields: TectonicFields | undefined;
-    const p: WorldParams = { seed: 2, size: 'small', mapType: 'continents', landFraction: 0.3 };
+    const p: WorldParams = worldParams({
+      seed: 2,
+      size: 'small',
+      mapType: 'continents',
+      landFraction: 0.3,
+    });
     const w = generateWorld(p, undefined, { tectonics: (f) => (fields = f) });
     if (!fields) throw new Error('la tectónica no llegó al inspector');
     const { grid, boundaryKm, convergence } = fields;
@@ -202,7 +209,12 @@ describe('worldgen v2 · relieve y agua', () => {
 
 describe('worldgen v2 · parámetros', () => {
   it('rechaza parámetros inválidos', () => {
-    const ok: WorldParams = { seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 };
+    const ok: WorldParams = worldParams({
+      seed: 1,
+      size: 'small',
+      mapType: 'continents',
+      landFraction: 0.3,
+    });
     expect(() => {
       validateParams(ok);
     }).not.toThrow();
@@ -214,6 +226,6 @@ describe('worldgen v2 · parámetros', () => {
     }).toThrow(/huge/);
     expect(() => {
       validateParams({ ...ok, landFraction: 0.99 });
-    }).toThrow(/fracción/);
+    }).toThrow(/landFraction/);
   });
 });

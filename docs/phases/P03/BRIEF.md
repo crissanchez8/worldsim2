@@ -116,10 +116,11 @@ En orden de trabajo. Lo marcado **Δ** cambia o agrega algo respecto del plan.
 - [x] La gente se muda a provincias vecinas; qué pasa con asentamientos y capitales, con test (D96)
 
 **P3.11 Parámetros y presets**
-- [ ] 6 tipos de mapa definidos en placas; edad, temperatura y lluvia en "Crear" y en el link
-- [ ] Un mundo degenerado se rechaza con un mensaje claro
-- [ ] Mundos guardados con el motor anterior: hoy la app promete que se pueden mirar, pero el mapa
-  regenerado ya no coincide y el archivo se rechaza con un error técnico (ver pregunta 3)
+- [x] 6 tipos de mapa definidos en placas; edad, temperatura y lluvia en "Crear" y en el link
+  (D97, D99)
+- [x] Un mundo degenerado se rechaza con un mensaje claro (D98)
+- [x] Mundos guardados con el motor anterior: hoy la app promete que se pueden mirar, pero el mapa
+  regenerado ya no coincide y el archivo se rechaza con un error técnico (ver pregunta 3; D100)
 
 **P3.12 Génesis animada 🎨** (🔶 D03-g) · maqueta primero
 
@@ -130,6 +131,7 @@ En orden de trabajo. Lo marcado **Δ** cambia o agrega algo respecto del plan.
 
 **P3.14 Salud geográfica y cierre**
 - [ ] 30 semillas, checklist visual, líneas base nuevas, `model.md` v1.2, REPORT y prompt de P4
+- [ ] Revisar el ajuste de alturas: en 12 de 15 mundos está al tope y no llega a la tierra alta pedida (D99)
 - [ ] Safari: repetir la medición de recarga que en P1 dio 19 s (la hace Cristian)
 
 ### Checkpoints con Cristian

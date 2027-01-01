@@ -26,6 +26,7 @@ interface Options {
   /** km por día, hacia el este. */
   wind?: number;
   water?: number;
+  worldAge?: number;
 }
 
 /** Planeta parejo: cambia solo lo que se pida. */
@@ -58,6 +59,7 @@ function planet(o: Options = {}): SoilInput {
     volcanism: byte(o.ash ?? 0),
     geology: { orogen: byte(o.orogen ?? 0), oldOrogen: byte(0), basin: byte(0) },
     exposed: new Uint8Array(n),
+    worldAge: o.worldAge ?? 0.5,
   };
 }
 const soils = (o: Options, seed = 1) => computeSoils(seed, g, cellKm, planet(o));
@@ -80,6 +82,18 @@ describe('surfaceAge', () => {
       expect(age).toBeGreaterThan(0.2);
       expect(age).toBeLessThan(0.8);
     }
+  });
+});
+
+describe('edad del mundo', () => {
+  it('la lluvia cálida lavó más los suelos de un mundo viejo; donde no llueve, da igual', () => {
+    const fertility = (worldAge: number, rain: number, biome: string) =>
+      mean(soils({ worldAge, rain, biome }).fertility);
+    const wet = [0, 0.5, 1].map((age) => fertility(age, 3000, 'tropicalForest'));
+    expect(wet[0]).toBeGreaterThan(1.1 * (wet[1] ?? 0));
+    expect(wet[1]).toBeGreaterThan(1.1 * (wet[2] ?? 0));
+    expect(wet[2]).toBeGreaterThan(0);
+    expect(fertility(1, 100, 'hotDesert')).toBe(fertility(0, 100, 'hotDesert'));
   });
 });
 

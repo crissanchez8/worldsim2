@@ -2,7 +2,7 @@
 // comparación con la Tierra está en `tools/cli/src/earth`.
 import { describe, expect, it, vi } from 'vitest';
 import { coarseClimate, type CoarseClimate, computeClimate } from './climate';
-import { CLIMATE, PLANET } from './config';
+import { CLIMATE, CLIMATE_SWING, PLANET } from './config';
 import { currentAnomaly } from './temperature';
 import { transport } from './transport';
 import { convergenceOf, windFrom, zonalPressure } from './wind';
@@ -172,11 +172,11 @@ describe('clima en un continente de prueba', () => {
     const wet = run(w, { rainfall: 1 });
     const box = [220, 280, 40, 50] as const;
     expect(mean(warm.temperature, ...box) - mean(flat.temperature, ...box)).toBeCloseTo(
-      CLIMATE.temperatureSwingC,
+      CLIMATE_SWING.temperatureC,
       3,
     );
     expect(mean(wet.precipitation, ...box) / mean(flat.precipitation, ...box)).toBeCloseTo(
-      1 + CLIMATE.rainfallSwing,
+      1 + CLIMATE_SWING.rainfall,
       3,
     );
   });

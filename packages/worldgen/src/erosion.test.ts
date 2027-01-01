@@ -121,6 +121,18 @@ describe('erode · los ríos cavan y depositan', () => {
     expect(lost(0.2)).toBeLessThan(lost(1) * 0.8);
   });
 
+  it('en un mundo más gastado los ríos cavan más; sin decir nada, lo de siempre', () => {
+    const lost = (...carving: [] | [number]) => {
+      const { h, ocean } = island();
+      const still = new Float64Array(n);
+      const { delivered } = erode(1, g, CELL_KM, h, ocean, still, flat, step, ...carving);
+      return delivered.reduce((a, b) => a + b, 0);
+    };
+    expect(lost(1)).toBe(lost());
+    expect(lost(2)).toBeGreaterThan(1.2 * lost());
+    expect(lost(0.5)).toBeLessThan(0.8 * lost());
+  });
+
   it('el derrumbe baja el escalón y conserva la masa', () => {
     const h = new Float64Array(n);
     h[10 * g.width + 5] = 9000;

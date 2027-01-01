@@ -37,8 +37,11 @@ export const MapTypes = defineTable(
     continents: count,
     /** Radio del continente más grande sobre el del más chico (ratio). */
     sizeSpread: z.number().min(1),
-    /** Si los continentes se juntan alrededor de uno (un supercontinente). */
-    clustered: z.boolean(),
+    /**
+     * Cómo se reparten: cada uno por su lado, juntos en un supercontinente o en anillo alrededor de
+     * una placa oceánica (un mar casi cerrado).
+     */
+    layout: z.enum(['spread', 'cluster', 'ring']),
     /** Peso del ruido en la costa (ratio): más alto = costas recortadas, islas y mares interiores. */
     coastNoise: z.number().positive(),
     /** Fracción de tierra sugerida (fraction) para la pantalla de crear mundo. */
@@ -50,7 +53,7 @@ export const MapTypes = defineTable(
       plates: 15,
       continents: 6,
       sizeSpread: 2.2,
-      clustered: false,
+      layout: 'spread',
       coastNoise: 1.7,
       defaultLandFraction: 0.3,
     },
@@ -59,7 +62,7 @@ export const MapTypes = defineTable(
       plates: 13,
       continents: 5,
       sizeSpread: 1.6,
-      clustered: true,
+      layout: 'cluster',
       coastNoise: 1.4,
       defaultLandFraction: 0.3,
     },
@@ -68,9 +71,37 @@ export const MapTypes = defineTable(
       plates: 26,
       continents: 18,
       sizeSpread: 2.4,
-      clustered: false,
+      layout: 'spread',
       coastNoise: 2.6,
       defaultLandFraction: 0.2,
+    },
+    {
+      key: 'smallContinents',
+      plates: 22,
+      continents: 13,
+      sizeSpread: 1.4,
+      layout: 'spread',
+      coastNoise: 1.5,
+      defaultLandFraction: 0.27,
+    },
+    {
+      key: 'inlandSea',
+      plates: 15,
+      continents: 8,
+      sizeSpread: 1.7,
+      layout: 'ring',
+      coastNoise: 1.7,
+      defaultLandFraction: 0.35,
+    },
+    {
+      // Casi todo ruido: penínsulas, golfos e islas de todos los tamaños, sin continentes claros.
+      key: 'fractal',
+      plates: 18,
+      continents: 9,
+      sizeSpread: 2,
+      layout: 'spread',
+      coastNoise: 4,
+      defaultLandFraction: 0.3,
     },
   ],
 );

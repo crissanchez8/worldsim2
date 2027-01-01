@@ -4,10 +4,11 @@ import { aridityOf, Biomes, classifySoil, Soils } from '@ws/content';
 import { math, rng } from '@ws/core';
 import { type LocalClimate, slopeAt, slopeFactor } from './biomes';
 import type { Climate, MeanWind } from './climate';
-import { SOIL } from './config';
+import { AGE, SOIL } from './config';
 import { sample } from './field';
 import { Water } from './hydrology';
 import { createPerm, fbmField } from './noise';
+import { atAge } from './params';
 import { type Grid, latitudeOf } from './raster';
 import type { Geology } from './terrain';
 import { transport } from './transport';
@@ -33,6 +34,8 @@ export interface SoilInput {
   readonly geology: Geology;
   /** 1 = plataforma que estuvo en seco (P3.9): también tuvo suelo. */
   readonly exposed: Uint8Array;
+  /** Edad del relieve (score [0, 1]). */
+  readonly worldAge: number;
 }
 
 export interface SoilFields {
@@ -116,6 +119,7 @@ export function computeSoils(seed: number, g: Grid, cellKm: number, input: SoilI
   const { elevation, water, climate, local, biome, vegetation, floodplain, volcanism, geology } =
     input;
   const { exposed } = input;
+  const leachLoss = SOIL.leachLoss * atAge(AGE.leaching, input.worldAge);
   const n = g.width * g.height;
   const soil = new Uint8Array(n).fill(NO_SOIL);
   const fertility = new Uint8Array(n);
@@ -180,7 +184,7 @@ export function computeSoils(seed: number, g: Grid, cellKm: number, input: SoilI
       const leaching =
         math.smoothstep(SOIL.leachFromAridity, SOIL.leachToAridity, site.aridity) *
         math.smoothstep(SOIL.leachFromC, SOIL.leachToC, site.temperature);
-      const worn = 1 - SOIL.leachLoss * leaching * site.age;
+      const worn = 1 - leachLoss * leaching * site.age;
       const patch = 1 + SOIL.patchShare * (patches[i] ?? 0);
       const f = math.clamp01((row?.fertility ?? 0) * worn * patch);
       fertility[i] = Math.round(255 * f);

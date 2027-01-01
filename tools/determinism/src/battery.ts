@@ -4,7 +4,7 @@
 import { CONTENT_HASH } from '@ws/content';
 import { ENGINE_VERSION, hash, math, rng, serialize } from '@ws/core';
 import { Sim, STATE_VERSION, yearHash } from '@ws/sim';
-import { generateWorld, type WorldParams, type WorldStatic } from '@ws/worldgen';
+import { generateWorld, type WorldParams, worldParams, type WorldStatic } from '@ws/worldgen';
 
 const SAMPLES = 4096;
 type Unary = (x: number) => number;
@@ -88,12 +88,12 @@ export function rngBattery(): string {
  * Escenario de la suite: el mundo chico generado por el worldgen real (P1.1). Generarlo en cada
  * motor también compara el worldgen (ruido, clima, hidrología, provincias) bit a bit.
  */
-export const SCENARIO: WorldParams = {
+export const SCENARIO: WorldParams = worldParams({
   seed: 1,
   size: 'small',
   mapType: 'continents',
   landFraction: 0.3,
-};
+});
 
 export function scenarioWorld(): WorldStatic {
   return generateWorld(SCENARIO);

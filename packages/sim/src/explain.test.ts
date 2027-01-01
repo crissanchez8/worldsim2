@@ -1,4 +1,4 @@
-import { generateWorld } from '@ws/worldgen';
+import { generateWorld, worldParams } from '@ws/worldgen';
 import { describe, expect, it, vi } from 'vitest';
 import { KNOWLEDGE, PRODUCTION, SETTLEMENTS } from './config';
 import { explainPolity, explainProvince } from './explain';
@@ -11,12 +11,9 @@ vi.setConfig({ testTimeout: 120_000 });
 
 describe('el "por qué" de los stats (inspector)', () => {
   it('cuenta lo mismo que los sistemas: bases, innovaciones y valor', () => {
-    const world = generateWorld({
-      seed: 1,
-      size: 'small',
-      mapType: 'continents',
-      landFraction: 0.3,
-    });
+    const world = generateWorld(
+      worldParams({ seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 }),
+    );
     const sim = Sim.create(world);
     while (sim.year < 1) sim.step();
     const ctx = sim.ctx;

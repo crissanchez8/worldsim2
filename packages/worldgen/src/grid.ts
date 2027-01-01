@@ -3,6 +3,7 @@
 // sin agua ni zonas marítimas.
 import { Biomes, Soils } from '@ws/content';
 import { math, rng } from '@ws/core';
+import { worldParams } from './params';
 import { NO_DIR } from './raster';
 import {
   hashWorldStatic,
@@ -93,7 +94,7 @@ export function createGridWorld(options: GridOptions): WorldStatic {
   };
 
   const data: WorldStaticData = {
-    params: { seed, size: 'small', mapType: 'continents', landFraction: 1 },
+    params: worldParams({ seed, size: 'small', landFraction: 1 }),
     raster: {
       width: w,
       height: h,

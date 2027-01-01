@@ -4,7 +4,7 @@
 // `.wsim` da los mismos colores (D63: igual en vivo, al rebobinar y con un archivo).
 import { decodeWsim, History } from '@ws/history';
 import { Sim } from '@ws/sim';
-import { createGridWorld, generateWorld, type WorldStatic } from '@ws/worldgen';
+import { createGridWorld, generateWorld, worldParams, type WorldStatic } from '@ws/worldgen';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { PoliticalTrack } from '../map/political';
 import { syntheticHistory } from '../map/political-fixture';
@@ -94,7 +94,9 @@ describe('color político de punta a punta (mundo chico real)', () => {
   let finalSeeds: Map<number, number>;
 
   beforeAll(async () => {
-    world = generateWorld({ seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 });
+    world = generateWorld(
+      worldParams({ seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 }),
+    );
     // En pausa al principio; el Worker simula por lotes hasta YEARS.
     live = rig(world);
     live.session.setSpeed(0);

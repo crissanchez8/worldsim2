@@ -1,7 +1,8 @@
 // Mundos guardados (P1.5, Δ de P1.4): guardar = los bytes del `.wsim` (un solo formato para
 // guardar, exportar e importar) + metadatos para listarlos sin leer los archivos. Sin backend:
 // IndexedDB del navegador. La interfaz permite probar la lógica en Node con la versión en memoria.
-import type { WorldParams } from '@ws/worldgen';
+import { ENGINE_VERSION } from '@ws/core';
+import { type WorldParams, worldParams } from '@ws/worldgen';
 
 export interface SavedWorld {
   readonly id: number;
@@ -28,6 +29,17 @@ export interface WorldStore {
   remove(id: number): Promise<void>;
 }
 
+/**
+ * ¿Se guardó con otra versión del motor? No se puede abrir: la misma semilla da otro planeta y la
+ * historia guardada no coincide con él (D82).
+ */
+export function isOutdated(saved: Pick<SavedWorld, 'engineVersion'>): boolean {
+  return saved.engineVersion !== ENGINE_VERSION;
+}
+
+/** Un mundo guardado antes de P3.11 no tiene edad ni clima: eran los de siempre. */
+const complete = (w: SavedWorld): SavedWorld => ({ ...w, params: worldParams(w.params) });
+
 const newestFirst = (a: SavedWorld, b: SavedWorld) => b.savedAt - a.savedAt || b.id - a.id;
 
 export class MemoryWorldStore implements WorldStore {
@@ -35,7 +47,9 @@ export class MemoryWorldStore implements WorldStore {
   private nextId = 1;
 
   list(): Promise<SavedWorld[]> {
-    return Promise.resolve([...this.worlds.values()].map((w) => w.meta).sort(newestFirst));
+    return Promise.resolve(
+      [...this.worlds.values()].map((w) => complete(w.meta)).sort(newestFirst),
+    );
   }
 
   save(meta: NewSavedWorld, file: Uint8Array): Promise<number> {
@@ -46,7 +60,7 @@ export class MemoryWorldStore implements WorldStore {
 
   load(id: number) {
     const w = this.worlds.get(id);
-    return Promise.resolve(w ? { meta: w.meta, file: w.file.slice() } : null);
+    return Promise.resolve(w ? { meta: complete(w.meta), file: w.file.slice() } : null);
   }
 
   remove(id: number): Promise<void> {
@@ -113,7 +127,7 @@ export class IndexedDbWorldStore implements WorldStore {
     const all = await done(
       db.transaction(META).objectStore(META).getAll() as IDBRequest<SavedWorld[]>,
     );
-    return all.sort(newestFirst);
+    return all.map(complete).sort(newestFirst);
   }
 
   async save(meta: NewSavedWorld, file: Uint8Array): Promise<number> {
@@ -134,7 +148,7 @@ export class IndexedDbWorldStore implements WorldStore {
       done(tx.objectStore(META).get(id) as IDBRequest<SavedWorld | undefined>),
       done(tx.objectStore(FILES).get(id) as IDBRequest<Uint8Array | undefined>),
     ]);
-    return meta && file ? { meta, file } : null;
+    return meta && file ? { meta: complete(meta), file } : null;
   }
 
   async remove(id: number): Promise<void> {

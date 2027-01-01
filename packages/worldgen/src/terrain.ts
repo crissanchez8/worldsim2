@@ -2,11 +2,12 @@
 // resolución completa, y por último el nivel del mar que da la fracción de tierra pedida.
 import type { MapTypes } from '@ws/content';
 import { math, rng } from '@ws/core';
-import { EROSION, TERRAIN } from './config';
+import { AGE, EROSION, TERRAIN } from './config';
 import { erode, relaxSlopes } from './erosion';
 import { resample, thresholdFor } from './field';
 import { MinHeap } from './heap';
 import { createPerm, fbmField, ridgedField } from './noise';
+import { atAge, type WorldParams } from './params';
 import { D8_DX, D8_DY, D8_LENGTH, type Grid } from './raster';
 import { buildTectonics, type TectonicFields } from './tectonics';
 
@@ -42,11 +43,10 @@ const SUB_DELTA = 3;
 export type TerrainStage = 'plates' | 'relief' | 'erosion';
 
 export function buildTerrain(
-  seed: number,
+  { seed, landFraction, worldAge }: WorldParams,
   g: Grid,
   cellKm: number,
   type: MapType,
-  landFraction: number,
   stage: (name: TerrainStage) => void,
 ): Terrain {
   const stream = rng.createRng(seed).stream(rng.Streams.worldgenErosion);
@@ -59,21 +59,21 @@ export function buildTerrain(
   const h = t.elevation;
   settleSeaLevel(h, landFraction);
   // Lo que sube durante la historia: las montañas activas y, más despacio, el interior.
+  const upliftShare = EROSION.upliftShare * atAge(AGE.uplift, worldAge);
   const rise = Float64Array.from(
     t.uplift,
-    (u, i) => EROSION.upliftShare * u + EROSION.reboundShare * Math.max(0, h[i] ?? 0),
+    (u, i) => upliftShare * u + EROSION.reboundShare * Math.max(0, h[i] ?? 0),
   );
   for (let i = 0; i < rise.length; i++) {
     rise[i] = (rise[i] ?? 0) + EROSION.riftShare * (t.rift[i] ?? 0);
   }
   const wet = Float64Array.from({ length: half.height }, (_, y) => rainWeight(half.height, y));
   const sea = oceanMask(half, h, TERRAIN.minSeaKm2 / (halfKm * halfKm));
-  const { delivered, area } = erode(seed, half, halfKm, h, sea, rise, wet, EROSION.coarse);
+  const carving = atAge(AGE.carving, worldAge);
+  const { delivered, area } = erode(seed, half, halfKm, h, sea, rise, wet, EROSION.coarse, carving);
   relaxSlopes(half, halfKm, h, sea, EROSION.coarseSlopePasses);
-  settleHighlands(
-    h,
-    stream.sub(SUB_DELTA).at(0, 1).range(TERRAIN.highlandMin, TERRAIN.highlandMax),
-  );
+  const highland = stream.sub(SUB_DELTA).at(0, 1).range(TERRAIN.highlandMin, TERRAIN.highlandMax);
+  settleHighlands(h, highland * atAge(AGE.highland, worldAge));
   growDeltas(seed, half, halfKm, h, sea, delivered);
 
   stage('erosion');
@@ -84,7 +84,8 @@ export function buildTerrain(
   const fineRise = resample(half, rise, g);
   const fineWet = Float64Array.from({ length: g.height }, (_, y) => rainWeight(g.height, y));
   const seaCells = TERRAIN.minSeaKm2 / (cellKm * cellKm);
-  erode(seed, g, cellKm, fine, oceanMask(g, fine, seaCells), fineRise, fineWet, EROSION.fine);
+  const fineSea = oceanMask(g, fine, seaCells);
+  erode(seed, g, cellKm, fine, fineSea, fineRise, fineWet, EROSION.fine, carving);
   scourGlacialLakes(seed, g, cellKm, fine);
   settleSeaLevel(fine, landFraction);
   const ocean = oceanMask(g, fine, seaCells);

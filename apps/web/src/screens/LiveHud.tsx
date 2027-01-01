@@ -41,7 +41,7 @@ export function LiveHud() {
   const problem = useUi((s) => s.problem);
   const [store] = useState(createWorldStore);
   const [saving, setSaving] = useState(false);
-  usePageTitle(world ? worldTitle(t, world.params).name : '');
+  usePageTitle(world ? worldTitle(t, i18n, world.params).name : '');
   if (!world) return null;
 
   const onSave = () => {

@@ -6,18 +6,7 @@
 // adyacencias. P3 agrega suelos, recursos, especies y deglaciación sin cambiar lo que ya existe.
 import { hash, serialize } from '@ws/core';
 import type { Deposits } from './deposits';
-
-/** Parámetros del mundo (`WorldParams`, docs/model.md §4.1). */
-export interface WorldParams {
-  /** u32 (`seedFromString` si viene de texto). */
-  readonly seed: number;
-  /** Clave de `WorldSizes` (content). */
-  readonly size: string;
-  /** Clave de `MapTypes` (content). */
-  readonly mapType: string;
-  /** Fracción de tierra objetivo (fraction). */
-  readonly landFraction: number;
-}
+import type { WorldParams } from './params';
 
 /** Ráster por celda (`WorldRaster`, model §4.2). Índice i = y·width + x; fila 0 = polo norte. */
 export interface WorldRaster {
@@ -285,6 +274,9 @@ export function hashWorldStatic(world: WorldStaticData): string {
   w.str(params.size);
   w.str(params.mapType);
   w.f64(params.landFraction);
+  w.f64(params.worldAge);
+  w.f64(params.temperature);
+  w.f64(params.rainfall);
   w.u32(raster.width);
   w.u32(raster.height);
   w.f64(raster.cellKm);

@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { MapTypes } from '@ws/content';
 import { ENGINE_VERSION } from '@ws/core';
-import { validateParams, type WorldParams } from '@ws/worldgen';
+import { DEFAULT_PARAMS, type WorldParams } from '@ws/worldgen';
+import { readWorldArgs, worldFrom } from '../world-args';
 import { failedChecks, type GeoReport, suitePasses, toHtml, toMarkdown } from './report';
 import type { GeoResult } from './seed';
 
@@ -32,16 +33,11 @@ export function parseGeoArgs(args: readonly string[]): GeoOptions {
   const list = value('--seed-list');
   const count = Number(value('--seeds') ?? 30);
   const seeds = list ? list.split(',').map(Number) : Array.from({ length: count }, (_, k) => k + 1);
-  const size = value('--size') ?? 'medium';
-  const map = value('--map');
-  const land = value('--land');
+  const given = readWorldArgs(value);
   const worlds = seeds.map((seed, k) => {
-    const type = map ? MapTypes.byKey(map) : MapTypes.rows[k % MapTypes.rows.length];
-    if (!type) throw new Error('ws geo: no hay tipos de mapa');
-    const landFraction = land === undefined ? type.defaultLandFraction : Number(land);
-    return { seed, size, mapType: type.key, landFraction };
+    const type = MapTypes.rows[k % MapTypes.rows.length];
+    return worldFrom(seed, { ...(type && { mapType: type.key }), ...given });
   });
-  for (const w of worlds) validateParams(w);
   const workers = Number(
     value('--workers') ?? Math.max(1, Math.min(MAX_WORKERS, worlds.length, cpus().length - 1)),
   );
@@ -50,7 +46,7 @@ export function parseGeoArgs(args: readonly string[]): GeoOptions {
   const saveTo = value('--save');
   return {
     worlds,
-    size,
+    size: given.size ?? DEFAULT_PARAMS.size,
     workers,
     out: value('--out') ?? 'out/geo',
     maps: args.includes('--maps'),

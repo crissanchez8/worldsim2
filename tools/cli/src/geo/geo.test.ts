@@ -5,6 +5,7 @@ import {
   NO_DIR,
   type TectonicFields,
   Water,
+  worldParams,
   type WorldStatic,
 } from '@ws/worldgen';
 import { describe, expect, it } from 'vitest';
@@ -176,7 +177,7 @@ describe('ws geo · criterios y reporte', () => {
       size: 'small',
       generatedAt: '',
       results: Array.from({ length: 10 }, (_, k) => ({
-        params: { seed: k, size: 'small', mapType: 'continents', landFraction: 0.3 },
+        params: worldParams({ seed: k, size: 'small', mapType: 'continents', landFraction: 0.3 }),
         worldHash: '',
         worldgenMs: 1000,
         stages: {},
@@ -204,7 +205,7 @@ describe('ws geo · criterios y reporte', () => {
     expect(parseGeoArgs(['--map', 'pangaea', '--seeds', '3']).worlds.map((x) => x.mapType)).toEqual(
       ['pangaea', 'pangaea', 'pangaea'],
     );
-    expect(() => parseGeoArgs(['--land', '2'])).toThrow(/fracción/);
+    expect(() => parseGeoArgs(['--land', '2'])).toThrow(/landFraction = 2/);
   });
 
   it('dibuja cada mapa y codifica un PNG que se puede volver a leer', () => {

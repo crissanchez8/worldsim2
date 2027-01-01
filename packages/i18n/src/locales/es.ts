@@ -104,6 +104,21 @@ export const es = {
       mapType: 'Tipo de mapa',
       land: 'Tierra',
       landHint: 'Parte del planeta que no es mar. La Tierra tiene 29\u00a0%.',
+      age: 'Edad de las montañas',
+      ageHint: 'Las nuevas son altas y abruptas; las viejas, bajas y con suelos más gastados.',
+      ages: {
+        newest: 'Recién levantadas',
+        young: 'Jóvenes',
+        middle: 'Como las de la Tierra',
+        old: 'Viejas',
+        oldest: 'Muy gastadas',
+      },
+      temperature: 'Temperatura',
+      temperatureHint: 'Diferencia con la Tierra. Con frío avanzan los hielos y llueve menos.',
+      temperatureValue: '{{value}}\u00a0°C',
+      rainfall: 'Lluvia',
+      rainfallHint: 'Diferencia con la que daría ese clima. Con menos crecen los desiertos.',
+      rainfallValue: '{{value}}\u00a0%',
       generate: 'Generar mundo',
       generating: 'Generando {{stage}}',
       error: 'No se pudo generar el mundo: {{message}}',
@@ -124,10 +139,28 @@ export const es = {
       removeNo: 'Cancelar',
       import: 'Importar .wsim',
       importError: 'No se pudo importar: {{message}}',
-      viewOnly: 'solo para mirar (motor {{version}})',
+      outdated: 'motor {{version}}',
+      outdatedHint:
+        'Los mundos guardados con otra versión del motor no se pueden abrir: con este motor ({{version}}), la misma semilla da otro planeta. Podés exportarlos o borrarlos.',
+      importOutdated:
+        'No se puede abrir: el archivo se guardó con el motor {{file}} y este es el {{version}}. Con este motor, la misma semilla da otro planeta.',
+    },
+    rejected: {
+      title: 'En este planeta no habría historia',
+      uninhabitable:
+        'Es casi todo desierto o hielo: se puede vivir bien en {{habitable}} provincias y hacen falta al menos {{minimum}}. Probá con menos tierra, más lluvia o más calor.',
+      param: 'El valor {{value}} no sirve para "{{param}}".',
+      change: 'Cambiar el planeta',
     },
     world: {
       seed: 'Semilla {{seed}}',
+      age: 'montañas: {{age}}',
+      rainfall: 'lluvia {{value}}',
+      outdated: 'Este mundo se guardó con otra versión del motor',
+      outdatedText:
+        'Se guardó con el motor {{saved}} y este es el {{version}}. Con este motor, la misma semilla da otro planeta, así que la historia guardada ya no se puede mostrar.',
+      outdatedExport: 'Exportar el archivo',
+      savedWorlds: 'Ver mis mundos',
       summary: 'Resumen',
       back: 'Volver al mapa',
       map: 'Mapa del mundo',
@@ -441,7 +474,14 @@ export const es = {
   /** Nombres de las filas de contenido: `content.<tabla>.<clave>` (los exige un test). */
   content: {
     worldSize: { small: 'Chico', medium: 'Mediano' },
-    mapType: { continents: 'Continentes', pangaea: 'Pangea', archipelago: 'Archipiélago' },
+    mapType: {
+      continents: 'Continentes',
+      pangaea: 'Pangea',
+      archipelago: 'Archipiélago',
+      smallContinents: 'Continentes chicos',
+      inlandSea: 'Mar interior',
+      fractal: 'Costas fractales',
+    },
     biome: {
       ice: 'Hielo',
       alpine: 'Alpino',

@@ -1,5 +1,10 @@
 // Cliente tipado del Worker de worldgen: una promesa por pedido + callback de progreso.
-import type { WorldgenStage, WorldParams, WorldStatic } from '@ws/worldgen';
+import {
+  type WorldgenStage,
+  type WorldParams,
+  WorldRejected,
+  type WorldStatic,
+} from '@ws/worldgen';
 import { absoluteNow, type WorldgenRequest, type WorldgenResponse } from './worldgen-protocol';
 
 /** Lo mínimo de un `Worker` que usa el cliente (los tests pasan uno falso). */
@@ -82,7 +87,11 @@ export class WorldgenClient {
       }
       case 'error':
         this.pending.delete(message.id);
-        entry.reject(new Error(`worldgen: ${message.message}`));
+        entry.reject(
+          message.problem
+            ? new WorldRejected(message.problem)
+            : new Error(`worldgen: ${message.message}`),
+        );
         return;
     }
   }
