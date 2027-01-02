@@ -98,8 +98,19 @@ export const MAP_LABEL = {
     uppercase: false,
     weight: 400,
     tracking: 0.12,
-    size: { far: null, mid: 14, near: 15 },
+    /** De lejos, solo en los modos físicos (D102). */
+    size: { far: 13, mid: 14, near: 15 },
     priority: 4,
+  },
+  river: {
+    family: 'reading',
+    italic: true,
+    uppercase: false,
+    weight: 400,
+    tracking: 0.04,
+    /** De lejos, solo en los modos físicos (D102). */
+    size: { far: 12, mid: 13, near: 14 },
+    priority: 5,
   },
   city: {
     family: 'ui',
@@ -108,7 +119,7 @@ export const MAP_LABEL = {
     weight: 500,
     tracking: 0,
     size: { far: null, mid: 12, near: 13 },
-    priority: 5,
+    priority: 6,
   },
   province: {
     family: 'ui',
@@ -117,6 +128,6 @@ export const MAP_LABEL = {
     weight: 400,
     tracking: 0.02,
     size: { far: null, mid: null, near: 12 },
-    priority: 6,
+    priority: 7,
   },
 } as const satisfies Record<string, MapLabelStyle>;

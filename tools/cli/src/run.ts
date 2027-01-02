@@ -12,14 +12,9 @@ import {
   type WorldSummary,
   yearHash,
 } from '@ws/sim';
-import {
-  createGridWorld,
-  generateWorld,
-  validateParams,
-  type WorldParams,
-  type WorldStatic,
-} from '@ws/worldgen';
+import { createGridWorld, generateWorld, type WorldParams, type WorldStatic } from '@ws/worldgen';
 import { type Latency, latency, stats, worstCaseIndices } from './bench/measure';
+import { describeWorld, readWorldArgs, worldFrom } from './world-args';
 
 /** Mundo de la corrida: el generado por el worldgen (por defecto) o una grilla de prueba. */
 export type RunWorld =
@@ -59,14 +54,8 @@ export function parseRunArgs(args: readonly string[]): RunOptions {
   } else {
     world = {
       kind: 'generated',
-      params: {
-        seed,
-        size: value('--size') ?? 'medium',
-        mapType: value('--map') ?? 'continents',
-        landFraction: Number(value('--land') ?? 0.3),
-      },
+      params: worldFrom(seed, readWorldArgs(value)),
     };
-    validateParams(world.params);
   }
   const years = value('--years');
   const wsim = value('--wsim');
@@ -147,7 +136,7 @@ function buildWorld(spec: RunWorld): { world: WorldStatic; description: string }
   const p = spec.params;
   return {
     world: generateWorld(p),
-    description: `${p.size} · ${p.mapType} · tierra ${p.landFraction} · seed ${p.seed}`,
+    description: describeWorld(p),
   };
 }
 

@@ -2,18 +2,29 @@
 // el renderer (con la caché de shaders fría, el init de WebGPU puede tardar segundos); después arma
 // la `MapView`. React solo muestra el estado (textos por i18n).
 import { NO_LEVEL, type VisualFrame } from '@ws/history';
-import type { WorldgenStage, WorldStatic } from '@ws/worldgen';
+import { SIM_DEFAULTS } from '@ws/sim';
+import {
+  seaLevelAt,
+  type WorldgenStage,
+  type WorldProblem,
+  WorldRejected,
+  type WorldStatic,
+} from '@ws/worldgen';
 import {
   createWorldgenClient,
   type WorldgenClient,
   type WorldgenResult,
 } from '../worker/worldgen-client';
-import { type ColorMode, provinceColors } from './colors';
+import { type ColorMode, isSubmerged, markSubmerged, provinceColors } from './colors';
+import type { Point } from '../labels/geometry';
+import { LabelLayer } from '../labels/label-layer';
+import { follow, type LabelNames } from '../labels/layout';
 import { buildMapData } from './map-data';
 import { createRenderer, type Backend, type MapPick, MapView } from './map-view';
 import type { BattleMarker, SettlementMarker } from './markers';
 import type { MapParams } from './params';
 import { createReport, type MapReport } from './report';
+import { RiverCourses } from './rivers';
 
 /** Batalla reciente a la fecha mostrada (`recentBattles`). */
 export interface RecentBattle {
@@ -35,8 +46,11 @@ export interface MapSessionCallbacks {
   /** El mundo existe (generado o dado), antes de que el mapa esté listo: la simulación puede arrancar. */
   onWorld(world: WorldStatic): void;
   onReady(ready: MapReady): void;
-  /** Falló el mundo o el mapa (si `onWorld` ya llegó, lo que falló es el mapa). */
-  onError(message: string): void;
+  /**
+   * Falló el mundo o el mapa (si `onWorld` ya llegó, lo que falló es el mapa). Con `problem`, no es
+   * una falla: el motor rechazó el planeta.
+   */
+  onError(message: string, problem?: WorldProblem): void;
   onHover(pick: MapPick | null, clientX: number, clientY: number): void;
   onSelect(province: number): void;
 }
@@ -44,8 +58,15 @@ export interface MapSessionCallbacks {
 /** Asa de las capturas de la galería (`window.__mapDebug`): proyecta puntos del mundo a la pantalla. */
 export interface MapDebug {
   project(x: number, z: number): readonly [number, number] | null;
-  /** Centroide de una provincia (celdas). */
-  centroid(province: number): readonly [number, number];
+  /** Asiento de una provincia (celdas). */
+  seat(province: number): readonly [number, number];
+  /** Los rótulos puestos: qué nombran (`polity:3`), el texto, el cuerpo y dónde están (px). */
+  labels(): readonly {
+    readonly id: string;
+    readonly text: string;
+    readonly size: number;
+    readonly path: readonly Point[];
+  }[];
 }
 
 declare global {
@@ -57,6 +78,8 @@ declare global {
 export class MapSession {
   readonly report: MapReport = createReport();
   private view: MapView | null = null;
+  private labels: LabelLayer | null = null;
+  private names: LabelNames | null = null;
   private world: WorldStatic | null = null;
   private colorMode: ColorMode;
   private markers: boolean;
@@ -65,6 +88,10 @@ export class MapSession {
   /** Último marco pedido (se dibuja cuando el mapa termina de prepararse). */
   private lastFrame: VisualFrame | null = null;
   private battles: readonly RecentBattle[] = [];
+  /** Año mostrado: hasta el primer marco, el del inicio de la historia. */
+  private year: number = SIM_DEFAULTS.startYear;
+  /** Provincias bajo el mar en la última tabla de colores (count; −1 = sin tabla todavía). */
+  private submerged = -1;
   private visible = true;
   private disposed = false;
   private readonly cleanups: (() => void)[] = [];
@@ -83,7 +110,9 @@ export class MapSession {
     void this.run(container, params, callbacks, world).catch((error: unknown) => {
       const message = error instanceof Error ? error.message : String(error);
       this.report.error = message;
-      if (!this.disposed) callbacks.onError(message);
+      if (!this.disposed) {
+        callbacks.onError(message, error instanceof WorldRejected ? error.problem : undefined);
+      }
       // Fallo manejado: la UI lo muestra y la simulación sigue (P1.6). Aviso, no error de consola.
       console.warn('[map]', error);
     });
@@ -127,8 +156,9 @@ export class MapSession {
       void handleResult.value.renderer.dispose();
     }
     if (this.disposed) return;
-    if (handleResult.status === 'rejected') throw handleResult.reason;
+    // Primero el mundo: sin él no hay nada que mostrar, aunque también haya fallado el mapa.
     if (worldResult.status === 'rejected') throw worldResult.reason;
+    if (handleResult.status === 'rejected') throw handleResult.reason;
     const handle = handleResult.value;
     const generated = worldResult.value;
     const world = generated.world;
@@ -156,8 +186,30 @@ export class MapSession {
     this.view = view;
     window.__mapDebug = {
       project: (x, z) => view.project(x, z),
-      centroid: (p) => [world.provinces.centroidX[p] ?? 0, world.provinces.centroidY[p] ?? 0],
+      seat: (p) => [world.provinces.seatX[p] ?? 0, world.provinces.seatY[p] ?? 0],
+      labels: () => {
+        const ground = view.ground();
+        return (this.labels?.labels ?? []).flatMap((label) => {
+          const now = follow(label, ground);
+          return now ? [{ id: label.id, text: now.text, size: now.size, path: now.path }] : [];
+        });
+      },
     };
+    if (params.markers) {
+      const layer = new LabelLayer(
+        container,
+        { world, courses: new RiverCourses(world) },
+        report.canvas?.dpr ?? handle.renderer.getPixelRatio(),
+      );
+      layer.setNames(this.names);
+      this.labels = layer;
+      view.onFrame = (time) => {
+        layer.frame(time, view);
+      };
+      this.cleanups.push(() => {
+        layer.dispose();
+      });
+    }
     this.cleanups.push(() => {
       delete window.__mapDebug;
     });
@@ -169,9 +221,11 @@ export class MapSession {
     };
     report.load.mapDataMs = t1 - t0;
     report.load.gpuBuildMs = performance.now() - t1;
+    view.setMode(this.colorMode);
+    this.applyYear(view, world);
     await view.start();
     if (this.isDisposed()) return;
-    if (this.lastFrame) this.showFrame(this.lastFrame, this.political, this.battles);
+    if (this.lastFrame) this.showFrame(this.lastFrame, this.year, this.political, this.battles);
     view.setPaused(!this.visible);
     cb.onReady({
       backend: handle.backend,
@@ -185,11 +239,40 @@ export class MapSession {
     }
   }
 
+  /** Nombres para los rótulos, en el idioma de la página. */
+  setNames(names: LabelNames | null): void {
+    this.names = names;
+    this.labels?.setNames(names);
+  }
+
   setColorMode(mode: ColorMode): void {
     this.colorMode = mode;
+    this.view?.setMode(mode);
     if (this.view && this.world) {
-      this.view.setProvinceColors(provinceColors(mode, this.world.provinces, this.political));
+      this.paint(this.view, this.world);
+      this.applyYear(this.view, this.world);
     }
+    if (this.lastFrame) this.showFrame(this.lastFrame, this.year, this.political, this.battles);
+  }
+
+  private paint(view: MapView, world: WorldStatic): void {
+    const colors = provinceColors(this.colorMode, world.provinces.count, this.political);
+    view.setProvinceColors(markSubmerged(colors, world.provinces.floodYear, this.year));
+  }
+
+  /** Mar, hielo y colores del año mostrado. Los que no son políticos cambian solo si algo se inundó. */
+  private applyYear(view: MapView, world: WorldStatic): void {
+    view.setYear(this.year);
+    const { count, floodYear } = world.provinces;
+    let submerged = 0;
+    for (let p = 1; p <= count; p++) if (isSubmerged(floodYear, p, this.year)) submerged++;
+    if (this.colorMode === 'political' || submerged !== this.submerged) this.paint(view, world);
+    this.submerged = submerged;
+    this.labels?.show({
+      political: this.colorMode === 'political',
+      seaLevel: seaLevelAt(this.year),
+      frame: this.lastFrame,
+    });
   }
 
   /** El mapa se ve o está tapado por una página (resumen, ficha): tapado no dibuja. */
@@ -202,49 +285,48 @@ export class MapSession {
   focus(province: number): void {
     const world = this.world;
     if (!world || province === 0) return;
-    this.view?.focus(
-      world.provinces.centroidX[province] ?? 0,
-      world.provinces.centroidY[province] ?? 0,
-    );
+    this.view?.focus(world.provinces.seatX[province] ?? 0, world.provinces.seatY[province] ?? 0);
   }
 
   /**
-   * Muestra un año de la historia: relleno político (el slot de cada provincia a esa fecha, de
+   * Muestra un año de la historia: el mar y el hielo de entonces, relleno político (el slot de cada provincia a esa fecha, de
    * `PoliticalTrack.slotsAt`), asentamientos con las capitales y batallas recientes.
    */
   showFrame(
     frame: VisualFrame,
-    political?: Uint8Array,
+    year: number,
+    slots?: Uint8Array,
     battles: readonly RecentBattle[] = [],
   ): void {
     this.lastFrame = frame;
+    this.year = year;
     this.battles = battles;
-    this.political = political;
+    this.political = slots;
     const view = this.view;
     const world = this.world;
     if (!view || !world) return;
-    if (this.colorMode === 'political') {
-      view.setProvinceColors(provinceColors('political', world.provinces, political));
-    }
+    this.applyYear(view, world);
     if (!this.markers) return;
-    const { centroidX, centroidY } = world.provinces;
-    const capitals = new Set(frame.capitals.values());
+    const { seatX, seatY } = world.provinces;
+    // En los modos físicos las ciudades solo ubican: ni capitales ni batallas.
+    const political = this.colorMode === 'political';
+    const capitals = new Set(political ? frame.capitals.values() : []);
     const settlements: SettlementMarker[] = [];
     for (let p = 1; p < frame.level.length; p++) {
       const level = frame.level[p] ?? NO_LEVEL;
       if (level === NO_LEVEL) continue;
       settlements.push({
-        x: centroidX[p] ?? 0,
-        y: centroidY[p] ?? 0,
+        x: seatX[p] ?? 0,
+        y: seatY[p] ?? 0,
         level,
         capital: capitals.has(p),
       });
     }
     view.setSettlements(settlements);
     view.setBattles(
-      battles.map((b): BattleMarker => ({
-        x: centroidX[b.province] ?? 0,
-        y: centroidY[b.province] ?? 0,
+      (political ? battles : []).map((b): BattleMarker => ({
+        x: seatX[b.province] ?? 0,
+        y: seatY[b.province] ?? 0,
         recency: b.recency,
       })),
     );

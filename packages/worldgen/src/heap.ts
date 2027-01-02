@@ -16,21 +16,6 @@ export class MinHeap {
     return this.length;
   }
 
-  private less(a: number, b: number): boolean {
-    const ka = this.keys[a] ?? 0;
-    const kb = this.keys[b] ?? 0;
-    return ka < kb || (ka === kb && (this.items[a] ?? 0) < (this.items[b] ?? 0));
-  }
-
-  private swap(a: number, b: number): void {
-    const k = this.keys[a] ?? 0;
-    const it = this.items[a] ?? 0;
-    this.keys[a] = this.keys[b] ?? 0;
-    this.items[a] = this.items[b] ?? 0;
-    this.keys[b] = k;
-    this.items[b] = it;
-  }
-
   push(item: number, key: number): void {
     if (this.length === this.keys.length) {
       // Crecer en una sentencia aparte y recién después escribir (L-007).
@@ -41,15 +26,20 @@ export class MinHeap {
       this.keys = keys;
       this.items = items;
     }
+    // El hueco sube hasta su lugar y recién ahí se escribe.
+    const { keys: k, items: it } = this;
     let i = this.length++;
-    this.keys[i] = key;
-    this.items[i] = item;
     while (i > 0) {
       const parent = (i - 1) >> 1;
-      if (!this.less(i, parent)) break;
-      this.swap(i, parent);
+      const pk = k[parent] ?? 0;
+      const pi = it[parent] ?? 0;
+      if (pk < key || (pk === key && pi <= item)) break;
+      k[i] = pk;
+      it[i] = pi;
       i = parent;
     }
+    k[i] = key;
+    it[i] = item;
   }
 
   /** Clave del mínimo (antes de `pop`). */
@@ -60,23 +50,35 @@ export class MinHeap {
   /** Saca el ítem de menor clave. Falla si está vacío. */
   pop(): number {
     if (this.length === 0) throw new Error('MinHeap vacío');
-    const top = this.items[0] ?? 0;
-    this.length--;
-    if (this.length > 0) {
-      this.keys[0] = this.keys[this.length] ?? 0;
-      this.items[0] = this.items[this.length] ?? 0;
-      let i = 0;
-      for (;;) {
-        const l = 2 * i + 1;
-        const r = l + 1;
-        let m = i;
-        if (l < this.length && this.less(l, m)) m = l;
-        if (r < this.length && this.less(r, m)) m = r;
-        if (m === i) break;
-        this.swap(i, m);
-        i = m;
+    const { keys, items } = this;
+    const top = items[0] ?? 0;
+    const n = --this.length;
+    if (n === 0) return top;
+    // El último ocupa el hueco que baja por el hijo menor.
+    const key = keys[n] ?? 0;
+    const item = items[n] ?? 0;
+    let i = 0;
+    for (;;) {
+      let child = 2 * i + 1;
+      if (child >= n) break;
+      let ck = keys[child] ?? 0;
+      let ci = items[child] ?? 0;
+      if (child + 1 < n) {
+        const rk = keys[child + 1] ?? 0;
+        const ri = items[child + 1] ?? 0;
+        if (rk < ck || (rk === ck && ri < ci)) {
+          child++;
+          ck = rk;
+          ci = ri;
+        }
       }
+      if (key < ck || (key === ck && item <= ci)) break;
+      keys[i] = ck;
+      items[i] = ci;
+      i = child;
     }
+    keys[i] = key;
+    items[i] = item;
     return top;
   }
 }

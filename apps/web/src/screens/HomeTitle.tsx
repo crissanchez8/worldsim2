@@ -12,13 +12,13 @@ export function HomeTitle({
   readonly params: WorldParams;
   readonly heading?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <div className={css['titleRow']}>
       <a href="/" className={css['home']} title={t('ui.world.create')}>
         {t('app.name')}
       </a>
-      <WorldTitle heading={heading} {...worldTitle(t, params)} />
+      <WorldTitle heading={heading} {...worldTitle(t, i18n, params)} />
     </div>
   );
 }

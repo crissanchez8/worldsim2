@@ -1,10 +1,17 @@
-import { D8_DX, D8_DY, generateWorld, NO_DIR, Water } from '@ws/worldgen';
+import { D8_DX, D8_DY, generateWorld, NO_DIR, Water, worldParams } from '@ws/worldgen';
 import { describe, expect, it } from 'vitest';
-import { buildRiverGeometry, flowT, smoothRiver, traceRivers } from './rivers';
+import {
+  buildRiverGeometry,
+  carriedFlow,
+  flowT,
+  RiverCourses,
+  smoothRiver,
+  traceRivers,
+} from './rivers';
 import { wrap } from './wrap';
 
 /** Los tests que generan un mundo real tardan segundos; con `pnpm check` en paralelo, más (ms). */
-const REAL_WORLD_TIMEOUT_MS = 30_000;
+const REAL_WORLD_TIMEOUT_MS = 120_000;
 
 /** Direcciones D8 por nombre (orden de `D8_DX`/`D8_DY`). */
 const E = 0;
@@ -36,6 +43,56 @@ function points(line: { x: Float32Array; z: Float32Array }): [number, number][] 
   return [...line.x].map((x, k) => [x, line.z[k] ?? NaN]);
 }
 
+describe('carriedFlow', () => {
+  it('un río que pierde agua aguas abajo sigue hasta el mar; los chicos no cambian', () => {
+    const r = blank(6, 2);
+    [100, 20, 5].forEach((flow, x) => {
+      set(r, x, 0, flow, E);
+    });
+    set(r, 3, 0, 1, E, Water.ocean);
+    set(r, 0, 1, 5, E);
+    const flow = carriedFlow(r, 50);
+    expect([...flow.slice(0, 4)]).toEqual([100, 50, 50, 1]);
+    expect(flow[6]).toBe(5);
+    expect(r.flow[1]).toBe(20);
+    expect(traceRivers(r, 50).map((l) => l.x.length)).toEqual([2]);
+    expect(traceRivers({ ...r, flow }, 50).map((l) => l.x.length)).toEqual([4]);
+  });
+});
+
+describe('RiverCourses', () => {
+  // Va al este por la fila 1 y cruza la costura: 5, 6, 7, 0, 1 y el mar en 2. Un afluente entra en 7.
+  const r = blank(8, 3);
+  [5, 6, 7, 0, 1].forEach((x, k) => {
+    set(r, x, 1, 100 + k * 10, E);
+  });
+  set(r, 2, 1, 0, NO_DIR, Water.ocean);
+  set(r, 7, 0, 60, S);
+  const world = {
+    raster: r,
+    places: { x: Float32Array.from([0, 0]), y: Float32Array.from([0, 1]) },
+  } as unknown as ConstructorParameters<typeof RiverCourses>[0];
+
+  it('sigue el brazo de más caudal río arriba y llega hasta el mar, con X continua', () => {
+    const course = new RiverCourses(world).of(1, 50, 90);
+    const xs = course.map(([x]) => x);
+    expect(xs[0]).toBe(5);
+    expect(xs.at(-1)).toBe(10);
+    xs.slice(1).forEach((x, i) => {
+      expect(x - (xs[i] ?? 0)).toBeGreaterThan(0);
+      expect(x - (xs[i] ?? 0)).toBeLessThan(1.5);
+    });
+    expect(course.every(([, z]) => z === 1)).toBe(true);
+  });
+
+  it('se corta donde el caudal baja del mínimo y a la distancia pedida', () => {
+    const courses = new RiverCourses(world);
+    expect(courses.of(1, 115, 90)[0]?.[0]).toBe(7);
+    expect(new RiverCourses(world).of(1, 50, 1).map(([x]) => x)[0]).toBe(7);
+    expect(courses.of(1, 50, 90)).toBe(courses.of(1, 50, 90));
+  });
+});
+
 describe('traceRivers', () => {
   it('confluencia: dos afluentes y el tramo de abajo son tres líneas; el umbral corta los chicos', () => {
     // Afluentes desde (1,1) y (3,1) bajan a (2,2); de ahí al sur hasta el mar en (2,5).
@@ -66,6 +123,19 @@ describe('traceRivers', () => {
     ]);
     // En la desembocadura el caudal sigue al último tramo de tierra.
     expect([...(lines[2]?.flow ?? [])]).toEqual([130, 140, 150, 150]);
+  });
+
+  it('sigue por la plataforma que estuvo en seco hasta la costa de entonces', () => {
+    const r = blank(4, 5);
+    set(r, 1, 0, 60, S);
+    set(r, 1, 1, 70, S);
+    set(r, 1, 2, 80, S, Water.ocean);
+    set(r, 1, 3, 90, S, Water.ocean);
+    set(r, 1, 4, 0, NO_DIR, Water.ocean);
+    const lines = traceRivers(r, 50);
+    expect(lines).toHaveLength(1);
+    expect(lines.map(points)[0]).toHaveLength(5);
+    expect([...(lines[0]?.flow ?? [])]).toEqual([60, 70, 80, 90, 90]);
   });
 
   it('cada tramo de río está en exactamente una línea (con lagos y su salida)', () => {
@@ -111,12 +181,9 @@ describe('traceRivers', () => {
   it(
     'en un mundo real: cada celda de río aparece como un único tramo y sigue su flowDir',
     () => {
-      const world = generateWorld({
-        seed: 7,
-        size: 'small',
-        mapType: 'continents',
-        landFraction: 0.3,
-      });
+      const world = generateWorld(
+        worldParams({ seed: 7, size: 'small', mapType: 'continents', landFraction: 0.3 }),
+      );
       const r = world.raster;
       const minFlow = 50;
       const lines = traceRivers(r, minFlow);

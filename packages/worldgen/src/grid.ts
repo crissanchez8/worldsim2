@@ -1,8 +1,9 @@
 // Mundo de grilla: un `WorldStatic` chico y determinista para tests de la simulación. No es un
 // planeta: cada provincia es una celda de 100 × 100 km, con wrap E-O y habitabilidad en ondas;
 // sin agua ni zonas marítimas.
-import { Biomes } from '@ws/content';
+import { Biomes, Soils } from '@ws/content';
 import { math, rng } from '@ws/core';
+import { worldParams } from './params';
 import { NO_DIR } from './raster';
 import {
   hashWorldStatic,
@@ -17,6 +18,8 @@ export interface GridOptions {
   /** Provincias por fila (count; con wrap E-O) y filas (count). */
   readonly width: number;
   readonly height: number;
+  /** Provincias que cubre el mar: [id, año]. */
+  readonly floods?: readonly (readonly [number, number])[];
 }
 
 /** Lado de cada provincia-celda (km). */
@@ -30,8 +33,11 @@ export function createGridWorld(options: GridOptions): WorldStatic {
   const n = w * h;
   const cells = n;
   const grassland = Biomes.indexOf('grassland');
+  const brownEarth = Soils.indexOf('brownEarth');
 
   const habitability = new Float32Array(n + 1);
+  const floodYear = new Int32Array(n + 1);
+  for (const [id, year] of options.floods ?? []) floodYear[id] = year;
   const coastal = new Uint8Array(n + 1);
   const province = new Uint16Array(cells);
   const centroidX = new Float32Array(n + 1);
@@ -88,7 +94,7 @@ export function createGridWorld(options: GridOptions): WorldStatic {
   };
 
   const data: WorldStaticData = {
-    params: { seed, size: 'small', mapType: 'continents', landFraction: 1 },
+    params: worldParams({ seed, size: 'small', landFraction: 1 }),
     raster: {
       width: w,
       height: h,
@@ -96,15 +102,26 @@ export function createGridWorld(options: GridOptions): WorldStatic {
       elevation: new Float32Array(cells).fill(100),
       water: new Uint8Array(cells),
       temperature: new Float32Array(cells).fill(15),
+      tempAmplitude: new Float32Array(cells).fill(10),
       precipitation: new Float32Array(cells).fill(800),
+      precipSeasonality: new Float32Array(cells),
       biome: new Uint8Array(cells).fill(grassland),
+      vegetation: new Uint8Array(cells).fill(150),
+      soil: new Uint8Array(cells).fill(brownEarth),
+      fertility: new Uint8Array(cells).fill(165),
       flow: new Float32Array(cells),
       flowDir: new Uint8Array(cells).fill(NO_DIR),
+      riverOrder: new Uint8Array(cells),
+      floodplain: new Uint8Array(cells),
+      volcanism: new Uint8Array(cells),
+      seismicity: new Uint8Array(cells),
+      ice: new Uint8Array(cells),
       province,
       seaZone: new Uint16Array(cells),
     },
     provinces: {
       count: n,
+      floodYear,
       area: new Float64Array(n + 1).fill(GRID_CELL_KM * GRID_CELL_KM),
       habitability,
       coastal,
@@ -114,20 +131,53 @@ export function createGridWorld(options: GridOptions): WorldStatic {
       meanTemperature: new Float32Array(n + 1).fill(15),
       meanPrecipitation: new Float32Array(n + 1).fill(800),
       dominantBiome: new Uint8Array(n + 1).fill(grassland),
+      soil: new Uint8Array(n + 1).fill(brownEarth),
+      fertility: new Float32Array(n + 1).fill(0.65),
+      stone: new Float32Array(n + 1).fill(0.2),
+      clay: new Float32Array(n + 1).fill(0.5),
+      woodland: new Float32Array(n + 1).fill(0.2),
+      wildSpecies: new Uint32Array(n + 1),
       maxRiverFlow: new Float32Array(n + 1),
       navigableRiver: new Uint8Array(n + 1),
+      name: Array.from({ length: n + 1 }, (_, id) => (id === 0 ? '' : `P${id}`)),
+      river: new Uint16Array(n + 1),
       centroidX,
       centroidY,
+      seatX: centroidX.slice(),
+      seatY: centroidY.slice(),
       centroidLat,
       centroidLon,
     },
+    deposits: {
+      count: 0,
+      start: new Uint32Array(n + 2).fill(1),
+      province: new Uint16Array(1),
+      cell: new Uint32Array(1),
+      resource: new Uint8Array(1),
+      quantity: new Float64Array(1),
+      accessibility: new Float32Array(1),
+    },
     graph,
-    seaZones: { count: 0, area: new Float64Array(1), coastal: new Uint8Array(1) },
+    seaZones: {
+      count: 0,
+      area: new Float64Array(1),
+      coastal: new Uint8Array(1),
+      strait: new Uint8Array(1),
+      sea: new Uint16Array(1),
+    },
     seaGraph: {
       provinceZonesStart: new Uint32Array(n + 2),
       provinceZones: new Uint16Array(0),
       zoneNeighborsStart: new Uint32Array(2),
       zoneNeighbors: new Uint16Array(0),
+    },
+    places: {
+      count: 0,
+      name: [''],
+      kind: new Uint8Array(1),
+      x: new Float32Array(1),
+      y: new Float32Array(1),
+      size: new Float32Array(1),
     },
   };
   validateWorldStatic(data);

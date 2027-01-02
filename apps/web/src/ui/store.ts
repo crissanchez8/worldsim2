@@ -1,10 +1,11 @@
 // Estado de UI (P1.6, zustand, D54): el mundo abierto, sus sesiones (mapa y simulación), el estado
 // de la reproducción para React y la selección del inspector con sus migas. No es estado del motor.
-import type { WorldgenStage, WorldStatic } from '@ws/worldgen';
+import type { WorldgenStage, WorldProblem, WorldStatic } from '@ws/worldgen';
 import { create } from 'zustand';
 import type { LiveSession, LiveStatus } from '../live/live-session';
 import type { ColorMode } from '../map/colors';
 import type { MapSession } from '../map/map-session';
+import type { SavedWorld } from '../storage/world-store';
 import type { EntityRef } from '../worker/sim-protocol';
 
 export type Boot =
@@ -16,6 +17,10 @@ export type Boot =
     }
   | { readonly kind: 'map' }
   | { readonly kind: 'ready' }
+  /** El motor rechazó el planeta (P3.11). */
+  | { readonly kind: 'rejected'; readonly problem: WorldProblem }
+  /** El mundo guardado es de otra versión del motor: no se puede abrir (D82). */
+  | { readonly kind: 'outdated'; readonly saved: SavedWorld }
   | { readonly kind: 'error'; readonly message: string };
 
 /** Lo que se le avisa a la persona (se traduce al mostrarlo). */

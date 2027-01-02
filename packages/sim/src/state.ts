@@ -19,11 +19,12 @@ export const worldSchema = store.defineSchema('world', 1, {
 });
 
 /** Provincias de tierra: misma id que `ProvinceStatic` (1..count). */
-export const provinceSchema = store.defineSchema('province', 2, {
+export const provinceSchema = store.defineSchema('province', 3, {
   owner: { type: 'ref', unit: 'id', ref: 'polity', doc: 'ledger (M1); 0 = sin dueño' },
   cropShare: { type: 'f32', unit: 'fraction', doc: 'production: parte cultivada de lo cultivable' },
   foodSecurity: { type: 'f32', unit: 'fraction', doc: 'demography: alimento / necesidad (≤ 1)' },
   knownInnovations: { type: 'u32', unit: 'bits', doc: 'knowledge: bit i = Innovations[i]' },
+  submerged: { type: 'u8', unit: 'flag', doc: 'environment: 1 = bajo el mar, para siempre' },
 });
 
 /** Pop = provincia × cultura × religión × estrato (clave única por provincia, I5). Dueño: ledger. */
@@ -120,7 +121,7 @@ export const frontSchema = store.defineSchema('front', 1, {
 });
 
 /** Motivos de fin de una polity (`Polity.endReason`). */
-export const POLITY_END_REASONS = ['active', 'absorbed', 'conquered'] as const;
+export const POLITY_END_REASONS = ['active', 'absorbed', 'conquered', 'flooded'] as const;
 /** Causas de muerte de una persona (`Person.deathCause`). */
 export const DEATH_CAUSES = ['alive', 'natural'] as const;
 /** Resultados de una guerra (`War.outcome`). */

@@ -82,6 +82,8 @@ export const REGISTRY_KINDS = [
 
 /** Espejo del registro en el hilo principal. */
 export class Registry {
+  /** Nombre de cada provincia (índice = id): vienen con el mundo y no cambian (D80). */
+  readonly provinceNames: readonly string[];
   readonly polities = new Map<number, PolityRecord>();
   readonly settlements = new Map<number, SettlementRecord>();
   readonly cultures = new Map<number, CultureRecord>();
@@ -91,6 +93,10 @@ export class Registry {
   readonly titles = new Map<number, TitleRecord>();
   /** Sube con cada cambio (para que React vuelva a leer). */
   version = 0;
+
+  constructor(provinceNames: readonly string[] = []) {
+    this.provinceNames = provinceNames;
+  }
 
   apply(delta: RegistryDelta): void {
     for (const [id, r] of delta.polities) this.polities.set(id, r);

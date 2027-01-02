@@ -1,7 +1,15 @@
 // Ríos (funciones puras): trazado siguiendo `flowDir` (D8) desde las celdas con caudal ≥ umbral,
 // suavizado y armado de cintas por columna de chunks (para reposicionarlas con el wrap E-O igual
 // que el terreno).
-import { D8_DX, D8_DY, NO_DIR, Water, type WorldRaster } from '@ws/worldgen';
+import {
+  D8_DX,
+  D8_DY,
+  isLake,
+  NO_DIR,
+  Water,
+  type WorldRaster,
+  type WorldStatic,
+} from '@ws/worldgen';
 import { wrap } from './wrap';
 
 export interface RiverLine {
@@ -26,7 +34,24 @@ function downstream(r: RiverRaster, i: number): number {
 }
 
 /**
- * Tramos de río: cada celda de tierra con caudal ≥ `minFlow` desagua en su vecina D8, y cada lago
+ * Caudal con el que se dibuja (m3_per_s): un río que ya llegó a `minFlow` no desaparece aguas abajo
+ * aunque pierda agua en un desierto.
+ */
+export function carriedFlow(r: RiverRaster, minFlow: number): Float32Array {
+  const flow = Float32Array.from(r.flow);
+  const seen = new Uint8Array(flow.length);
+  for (let start = 0; start < flow.length; start++) {
+    if ((r.flow[start] ?? 0) < minFlow) continue;
+    for (let i = start; i >= 0 && !seen[i] && r.water[i] !== Water.ocean; i = downstream(r, i)) {
+      seen[i] = 1;
+      flow[i] = Math.max(flow[i] ?? 0, minFlow);
+    }
+  }
+  return flow;
+}
+
+/**
+ * Tramos de río: cada celda de tierra (o de la plataforma que estuvo en seco) con caudal ≥ `minFlow` desagua en su vecina D8, y cada lago
  * desagua por su celda de salida si la vecina de tierra es río. Los tramos se encadenan en líneas
  * que empiezan en las nacientes, las confluencias y las salidas de lagos, y terminan en el mar, en
  * un lago o en la próxima confluencia. Cada tramo está en exactamente una línea.
@@ -36,12 +61,11 @@ export function traceRivers(r: RiverRaster, minFlow: number): RiverLine[] {
   const down = new Int32Array(cells).fill(-1);
   const inDegree = new Uint8Array(cells);
   for (let i = 0; i < cells; i++) {
-    const w = r.water[i];
-    if (w === Water.ocean) continue;
     const d = downstream(r, i);
     if (d < 0) continue;
-    const isRiver = w === Water.land && (r.flow[i] ?? 0) >= minFlow;
-    const isOutlet = w === Water.lake && r.water[d] === Water.land && (r.flow[d] ?? 0) >= minFlow;
+    const isRiver = !isLake(r.water[i]) && (r.flow[i] ?? 0) >= minFlow;
+    const isOutlet =
+      r.water[i] === Water.lake && r.water[d] === Water.land && (r.flow[d] ?? 0) >= minFlow;
     if (!isRiver && !isOutlet) continue;
     down[i] = d;
     if (inDegree[d] !== 255) inDegree[d] = (inDegree[d] ?? 0) + 1;
@@ -68,7 +92,8 @@ export function traceRivers(r: RiverRaster, minFlow: number): RiverLine[] {
       xs.push(x);
       zs.push((d - dx) / r.width);
       // En la desembocadura (mar o lago) el ancho sigue el del último tramo de tierra.
-      flows.push(r.water[d] === Water.land ? (r.flow[d] ?? 0) : (r.flow[cur] ?? 0));
+      const mouth = isLake(r.water[d]) || r.flowDir[d] === NO_DIR;
+      flows.push((mouth ? r.flow[cur] : r.flow[d]) ?? 0);
       if (down[d] === -1 || inDegree[d] !== 1) break;
       cur = d;
     }
@@ -79,6 +104,78 @@ export function traceRivers(r: RiverRaster, minFlow: number): RiverLine[] {
     });
   }
   return lines;
+}
+
+/** Pasadas que promedian cada punto con sus vecinos, sobre el suavizado de Chaikin (count). */
+const COURSE_AVERAGES = 3;
+
+/** Cursos de los ríos con nombre, para escribir sobre ellos. Cada uno se calcula una vez. */
+export class RiverCourses {
+  private readonly world: Pick<WorldStatic, 'raster' | 'places'>;
+  private readonly found = new Map<string, readonly (readonly [x: number, z: number])[]>();
+
+  constructor(world: Pick<WorldStatic, 'raster' | 'places'>) {
+    this.world = world;
+  }
+
+  /** Hasta `reach` celdas a cada lado de su punto medio; río arriba, mientras lleve `least` m3_per_s. */
+  of(place: number, least: number, reach: number): readonly (readonly [x: number, z: number])[] {
+    const key = `${place}:${least}`;
+    const known = this.found.get(key);
+    if (known) return known;
+    const { raster: r, places } = this.world;
+    const middle = (places.y[place] ?? 0) * r.width + (places.x[place] ?? 0);
+    const walk = (next: (i: number) => number) => {
+      const cells: number[] = [];
+      for (let i = next(middle); i >= 0 && cells.length < reach; i = next(i)) cells.push(i);
+      return cells;
+    };
+    const cells = [
+      ...walk((i) => upstream(r, i, least)).reverse(),
+      middle,
+      ...walk((i) => (r.water[i] === Water.ocean ? -1 : downstream(r, i))),
+    ];
+    const xs: number[] = [];
+    for (const i of cells) {
+      const x = i % r.width;
+      const last = xs.at(-1) ?? x;
+      // X continua: el curso puede cruzar la costura.
+      xs.push(x + Math.round((last - x) / r.width) * r.width);
+    }
+    const line = smoothRiver(
+      {
+        x: Float32Array.from(xs),
+        z: Float32Array.from(cells, (i) => Math.floor(i / r.width)),
+        flow: new Float32Array(cells.length),
+      },
+      1,
+    );
+    let points = Array.from(line.x, (x, i) => [x, line.z[i] ?? 0] as const);
+    for (let pass = 0; pass < COURSE_AVERAGES; pass++) {
+      points = points.map((p, i) => {
+        const a = points[i - 1];
+        const b = points[i + 1];
+        return a && b ? [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4] : p;
+      });
+    }
+    this.found.set(key, points);
+    return points;
+  }
+}
+
+/** El afluente con más caudal de una celda, si llega a `least` m3_per_s; si no, −1. */
+function upstream(r: RiverRaster, i: number, least: number): number {
+  const x = i % r.width;
+  const y = (i - x) / r.width;
+  let best = -1;
+  for (let k = 0; k < D8_DX.length; k++) {
+    const ny = y + (D8_DY[k] ?? 0);
+    if (ny < 0 || ny >= r.height) continue;
+    const j = ny * r.width + wrap(x + (D8_DX[k] ?? 0), r.width);
+    if (isLake(r.water[j]) || (r.flow[j] ?? 0) < least || downstream(r, j) !== i) continue;
+    if (best < 0 || (r.flow[j] ?? 0) > (r.flow[best] ?? 0)) best = j;
+  }
+  return best;
 }
 
 /** Suavizado de Chaikin (cada iteración duplica los tramos); conserva los extremos. */

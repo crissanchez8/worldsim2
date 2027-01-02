@@ -167,7 +167,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: ws health (10 seeds)
-        run: pnpm ws health --seeds 10 --compare docs/phases/P01/health-baseline.json --out out/health
+        run: pnpm ws health --seeds 10 --compare docs/phases/P03/health-baseline.json --out out/health
 
       - uses: actions/upload-artifact@v7
         if: always()

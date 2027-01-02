@@ -56,7 +56,7 @@ export function runBench(options: BenchOptions): {
   metrics.push(...syntheticScenario(options.years));
   sample();
   const worldgen = worldgenScenario();
-  metrics.push(worldgen.metric);
+  metrics.push(...worldgen.metrics);
   sample();
   if (!options.quick) {
     metrics.push(...worldScenario(worldgen.world));
@@ -66,7 +66,7 @@ export function runBench(options: BenchOptions): {
     calibrationMs,
     metrics,
     Math.round(peak / 1048576),
-    worldgen.metric.value,
+    worldgen.metrics[0]?.value ?? null,
   );
   if (options.out) writeFileSync(options.out, `${JSON.stringify(report, null, 2)}\n`);
 

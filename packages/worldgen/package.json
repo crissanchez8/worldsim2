@@ -14,7 +14,8 @@
   },
   "dependencies": {
     "@ws/content": "workspace:*",
-    "@ws/core": "workspace:*"
+    "@ws/core": "workspace:*",
+    "@ws/lang": "workspace:*"
   },
   "devDependencies": {
     "vitest": "catalog:"

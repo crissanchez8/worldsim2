@@ -4,7 +4,7 @@
 // El color político (P2.4, D63) es una vista derivada del espejo: avanza con cada lote.
 import type { events } from '@ws/core';
 import { History, PlaybackClock, type VisualFrame } from '@ws/history';
-import type { WorldStatic } from '@ws/worldgen';
+import { simWorld, type WorldStatic } from '@ws/worldgen';
 import { PoliticalTrack } from '../map/political';
 import {
   createSimClient,
@@ -82,7 +82,7 @@ export class LiveSession {
   readonly world: WorldStatic;
   readonly markers = new MarkerIndex();
   /** Registros permanentes de las entidades (a la cabeza de la simulación: filtrar por fecha). */
-  readonly registry = new Registry();
+  readonly registry: Registry;
   /** Gobernante de cada polity a la fecha (eventos de sucesión). */
   readonly rulers = new RulerIndex();
   private readonly eventsById = new Map<number, events.GameEvent>();
@@ -109,6 +109,7 @@ export class LiveSession {
 
   constructor(world: WorldStatic, callbacks: LiveCallbacks, options: LiveOptions = {}) {
     this.world = world;
+    this.registry = new Registry(world.provinces.name);
     this.callbacks = callbacks;
     this.loop = options.loop ?? browserLoop;
     this.wantsFastForward = options.fastForward ?? false;
@@ -124,7 +125,7 @@ export class LiveSession {
       },
     };
     this.client = (options.createClient ?? createSimClient)(events);
-    this.client.init(world, options.file);
+    this.client.init(simWorld(world), options.file);
   }
 
   get history(): History | null {

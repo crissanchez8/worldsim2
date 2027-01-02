@@ -3,7 +3,9 @@ import {
   hashWorldStatic,
   transferables,
   WORLDGEN_STAGES,
+  WorldRejected,
   type WorldParams,
+  worldParams,
 } from '@ws/worldgen';
 import { describe, expect, it, vi } from 'vitest';
 import { WorldgenClient, type WorkerLike } from './worldgen-client';
@@ -14,9 +16,14 @@ import {
 } from './worldgen-protocol';
 
 /** Genera un mundo chico real: segundos, más con `pnpm check` en paralelo (ms). */
-const REAL_WORLD_TIMEOUT_MS = 30_000;
+const REAL_WORLD_TIMEOUT_MS = 120_000;
 
-const SMALL: WorldParams = { seed: 3, size: 'small', mapType: 'continents', landFraction: 0.3 };
+const SMALL: WorldParams = worldParams({
+  seed: 3,
+  size: 'small',
+  mapType: 'continents',
+  landFraction: 0.3,
+});
 
 /** Worker falso: guarda los pedidos y deja responder a mano. */
 class FakeWorker implements WorkerLike {
@@ -69,7 +76,11 @@ describe('handleWorldgenRequest (lado Worker)', () => {
       posted.push(m);
     });
     expect(posted).toHaveLength(1);
-    expect(posted[0]).toMatchObject({ type: 'error', id: 1 });
+    expect(posted[0]).toMatchObject({
+      type: 'error',
+      id: 1,
+      problem: { code: 'param', param: 'landFraction', value: '2' },
+    });
   });
 });
 
@@ -93,6 +104,30 @@ describe('WorldgenClient (lado página)', () => {
     expect(ra.generateMs).toBe(9);
     expect(ra.world).toBe(world);
     expect(progressA).toHaveBeenCalledWith('relief', 1, 10);
+  });
+
+  it('pide la génesis solo si alguien la mira, y entrega sus cuadros', () => {
+    const fake = new FakeWorker();
+    const client = new WorldgenClient(fake);
+    const onGenesis = vi.fn();
+    void client.generate(SMALL);
+    void client.generate(SMALL, undefined, onGenesis);
+    expect(fake.requests.map((r) => r.genesis)).toEqual([undefined, true]);
+    const message = { act: 'names', seas: [], sea: { width: 2, data: new Uint8Array(2) } } as const;
+    fake.reply({ type: 'genesis', id: 1, message });
+    expect(onGenesis).not.toHaveBeenCalled();
+    fake.reply({ type: 'genesis', id: 2, message });
+    expect(onGenesis).toHaveBeenCalledWith(message);
+  });
+
+  it('un planeta rechazado llega con su motivo, no como una falla', async () => {
+    const fake = new FakeWorker();
+    const client = new WorldgenClient(fake);
+    const problem = { code: 'uninhabitable', habitable: 3, minimum: 20 } as const;
+    const rejected = client.generate(SMALL);
+    fake.reply({ type: 'error', id: 1, message: 'x', problem });
+    await expect(rejected).rejects.toBeInstanceOf(WorldRejected);
+    await expect(rejected).rejects.toMatchObject({ problem });
   });
 
   it('rechaza con el error del Worker; dispose termina el Worker y rechaza lo pendiente', async () => {

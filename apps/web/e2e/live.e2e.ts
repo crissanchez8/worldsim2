@@ -142,7 +142,7 @@ test('UI v1: crear → vivo → inspector → resumen → ficha; es/en sin regen
   expect(await seriousViolations(page)).toEqual([]);
   await fitsAt200(page);
   await page.getByLabel('Semilla').fill('7');
-  await page.getByLabel('Chico').check();
+  await page.getByRole('radio', { name: /^Chico/ }).check();
   await page.getByRole('button', { name: 'Generar mundo' }).click();
   await page.waitForURL(/\/mundo\?/);
   await live(page);
@@ -174,6 +174,24 @@ test('UI v1: crear → vivo → inspector → resumen → ficha; es/en sin regen
   await page.getByRole('table', { name: 'Estados' }).getByRole('link').first().click();
   await page.waitForURL(/\/mundo\/resumen\/polity\//);
   await expect(page.getByRole('heading', { name: 'Historia' })).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+  await fitsAt200(page);
+
+  // La ficha de una provincia muestra su tierra (D82).
+  await page.locator('a[href*="/resumen/province/"]').first().click();
+  await page.waitForURL(/\/mundo\/resumen\/province\//);
+  // Con nombre propio (D80), no "provincia 128".
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^\p{Lu}\p{L}+$/u);
+  for (const label of [
+    'Paisaje',
+    'Río principal',
+    'Suelo',
+    'Materiales',
+    'Yacimientos',
+    'Especies silvestres',
+  ])
+    await expect(page.getByRole('term').filter({ hasText: label })).toBeVisible();
+  await expect(page.getByText(/fertilidad .+ cultivable/)).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
   await fitsAt200(page);
 

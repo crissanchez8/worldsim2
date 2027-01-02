@@ -5,6 +5,8 @@ import { Icon, type IconName, MapSymbol, SETTLEMENT_SYMBOLS } from '@ws/ui/icons
 const SIZE_PX = 14;
 
 const ICON: Readonly<Record<string, IconName>> = {
+  'sea.flooded': 'flood',
+  'sea.isolated': 'flood',
   'territory.changed': 'layers',
   'subsistence.shifted': 'innovation',
   'famine.started': 'famine',
@@ -21,7 +23,8 @@ const ICON: Readonly<Record<string, IconName>> = {
 
 export function EventSymbol({ event }: { readonly event: events.GameEvent }) {
   if (event.type === 'battle.fought') return <MapSymbol name="battle" size={SIZE_PX} />;
-  if (event.type === 'polity.collapsed') return <MapSymbol name="ruin" size={SIZE_PX} />;
+  if (event.type === 'polity.collapsed' || event.type === 'settlement.abandoned')
+    return <MapSymbol name="ruin" size={SIZE_PX} />;
   if (event.type.startsWith('settlement.')) {
     const level = Number((event.data as Readonly<Record<string, unknown>>)['to'] ?? 0);
     return <MapSymbol name={SETTLEMENT_SYMBOLS[level] ?? 'village'} size={SIZE_PX} />;

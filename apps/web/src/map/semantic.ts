@@ -18,6 +18,8 @@ export interface SemanticState {
   readonly politicalBorderPx: number;
   /** Nivel mínimo de los asentamientos que se dibujan (0–4). */
   readonly settlementMinLevel: number;
+  /** Lo mismo en los modos físicos, donde las ciudades solo ubican. */
+  readonly physicalMinLevel: number;
   /** Caudal relativo mínimo de los ríos visibles (0–1). */
   readonly riverMinT: number;
 }
@@ -56,6 +58,8 @@ export function semanticState(
       smoothstep(z.provinceBordersHidden * s, z.provinceBordersFull * s, distance),
     politicalBorderPx: borderPx.near + (borderPx.far - borderPx.near) * far,
     settlementMinLevel: z.settlementMinLevel.find(([from]) => distance >= from * s)?.[1] ?? 0,
+    physicalMinLevel:
+      distance >= z.physicalSettlements.from * s ? Infinity : z.physicalSettlements.level,
     riverMinT: RIVERS.nearMinFlowT + (RIVERS.farMinFlowT - RIVERS.nearMinFlowT) * far,
   };
 }

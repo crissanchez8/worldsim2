@@ -13,9 +13,11 @@ import { recentBattles } from '../live/battles';
 import { liveDebug } from '../live/debug';
 import { LiveSession } from '../live/live-session';
 import { MapSession } from '../map/map-session';
+import { mapNames, placeName } from '../map/place-name';
 import type { MapPick } from '../map/map-view';
 import { readMapParams } from '../map/params';
-import { createWorldStore } from '../storage/world-store';
+import { createWorldStore, isOutdated } from '../storage/world-store';
+import { OutdatedWorld, RejectedWorld } from './UnplayableWorld';
 import { useUi } from '../ui/store';
 import { useShortcuts } from '../ui/use-shortcuts';
 import { worldKey } from '../ui/world-url';
@@ -46,7 +48,13 @@ export function WorldLayout() {
   const store = useMemo(() => createWorldStore(), []);
   const boot = useUi((s) => s.boot);
   const world = useUi((s) => s.world);
+  const session = useUi((s) => s.session);
   const [hover, setHover] = useState<Hover | null>(null);
+
+  // Los nombres del mapa cambian con el idioma; el mundo no se vuelve a generar.
+  useEffect(() => {
+    map?.setNames(world && mapNames(t, world, session));
+  }, [map, world, session, t]);
 
   // Mapa + simulación del mundo de la URL (o del que dejó generado "Crear").
   useEffect(() => {
@@ -71,6 +79,7 @@ export function WorldLayout() {
       colorMode: p.colors,
     });
     const run = { cancelled: false };
+    const saved = p.load === null ? null : store.load(p.load).catch(() => null);
     let live: LiveSession | null = null;
     const map = new MapSession(
       container,
@@ -86,7 +95,7 @@ export function WorldLayout() {
           void (async () => {
             let file: Uint8Array | undefined;
             if (p.load !== null) {
-              const found = await store.load(p.load);
+              const found = await saved;
               if (!found) {
                 useUi.getState().patch({ problem: { key: 'live.saves.notFound', id: p.load } });
                 return;
@@ -99,7 +108,7 @@ export function WorldLayout() {
               {
                 onFrame: (frame, k, political) => {
                   const log = live?.history?.data.events ?? [];
-                  map.showFrame(frame, political, recentBattles(log, k));
+                  map.showFrame(frame, live?.yearAt(k) ?? 0, political, recentBattles(log, k));
                 },
                 onStatus: (status) => {
                   useUi.getState().patch({ status });
@@ -118,7 +127,11 @@ export function WorldLayout() {
         onReady: () => {
           useUi.getState().patch({ mapReady: true });
         },
-        onError: (message) => {
+        onError: (message, rejected) => {
+          if (rejected) {
+            useUi.getState().patch({ boot: { kind: 'rejected', problem: rejected } });
+            return;
+          }
           // Con el mundo ya generado, lo que falló es el mapa: la simulación y la UI siguen.
           if (useUi.getState().world) useUi.getState().patch({ mapError: message });
           else useUi.getState().patch({ boot: { kind: 'error', message } });
@@ -133,6 +146,13 @@ export function WorldLayout() {
       pending,
     );
     useUi.getState().patch({ map });
+    // Un mundo de otra versión no se genera: saldría otro planeta, no el de esa historia.
+    void saved?.then((found) => {
+      if (run.cancelled || !found || !isOutdated(found.meta)) return;
+      run.cancelled = true;
+      map.dispose();
+      useUi.getState().patch({ map: null, boot: { kind: 'outdated', saved: found.meta } });
+    });
     return () => {
       run.cancelled = true;
       live?.dispose();
@@ -158,7 +178,11 @@ export function WorldLayout() {
       {hover && world && mapVisible && <HoverLabel hover={hover} world={world} />}
       {!world && (
         <div className={css['boot']}>
-          {boot.kind === 'error' ? (
+          {boot.kind === 'rejected' ? (
+            <RejectedWorld problem={boot.problem} />
+          ) : boot.kind === 'outdated' ? (
+            <OutdatedWorld saved={boot.saved} store={store} />
+          ) : boot.kind === 'error' ? (
             <EmptyState
               tone="error"
               title={t('ui.world.error')}
@@ -216,12 +240,14 @@ function HoverLabel({ hover, world }: { readonly hover: Hover; readonly world: W
       }}
     >
       {pick.water === Water.ocean ? (
-        t('map.hover.ocean')
+        placeName(t, world, world.seaZones.sea[pick.seaZone] ?? 0)
       ) : pick.water === Water.lake ? (
         t('map.hover.lake')
+      ) : pick.water === Water.salt ? (
+        t('map.hover.saltLake')
       ) : (
         <>
-          <strong>{t('map.hover.province', { id: pick.province })}</strong>
+          <strong>{world.provinces.name[pick.province]}</strong>
           <span>
             {t(`content.biome.${Biomes.at(pick.biome).key}` as 'content.biome.grassland')}
           </span>

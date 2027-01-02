@@ -2,11 +2,12 @@
 
 | | |
 |---|---|
-| **Versión** | 1.1 (P1.10) |
-| **Fecha** | 2026-10-17 |
-| **Estado** | ✅ v1.0 aprobada el 2026-10-15 con M1–M8 (D42); v1.1 recoge los cambios aprobados en P1 (D51, D53, D55) y lo implementado |
+| **Versión** | 1.2 (P3.14) |
+| **Fecha** | 2027-01-01 |
+| **Estado** | ✅ v1.0 aprobada el 2026-10-15 con M1–M8 (D42); v1.1 recoge los cambios aprobados en P1 (D51, D53, D55) y lo implementado; v1.2, el planeta de P3 (D75–D105) |
 | **Implementado en P0** | Solo las primitivas de `packages/core` (rng, math, store, serialize; luego events, modifiers, time) |
 | **Implementado en P1** | `WorldStatic` v1 (§4); `World`, `Province`, `Pop`, `Settlement`, `Culture`, `Language`, `Name`, `Polity`, `Title`, `Person`, `War` y `Front` con los campos marcados P1; 11 sistemas (production, demography, knowledge, characters, succession, statecraft, diplomacy, military, settlements, ledger, derive); 17 tipos de evento; historia (§14) |
+| **Implementado en P3** | `WorldStatic` v2 (§4): relieve por placas y erosión, clima con estaciones, 14 biomas, suelos, yacimientos, especies silvestres, provincias y mares con nombre; el sistema `environment` v1 con `Province.submerged`; los eventos `sea.flooded`, `sea.isolated` y `settlement.abandoned` |
 | **Fuentes** | DEVELOPMENT_PLAN §8, §10, §11 y §16 (P1–P11); LEARNINGS (herencia H-01…H-14) |
 
 > Este documento es la **fuente de verdad del estado del motor**: qué entidades existen, qué
@@ -149,34 +150,42 @@ la acuñación, los precios son de trueque expresados en la misma unidad de cuen
 | Campo | Tipo | Unidad | Notas |
 |---|---|---|---|
 | seed | u32 | id | `seedFromString` si viene de texto |
-| mapType | enum<MapType> | enum | continentes, pangea, archipiélago, continentes chicos, mar interior, fractal |
-| landFraction | f64 | fraction | objetivo de tierra (nivel del mar por percentil) |
-| worldAge | f64 | score | [0, 1] intensidad de erosión |
-| temperature, rainfall | f64 | score | [−1, 1] desvío global |
+| mapType | enum<MapType> | enum | continentes, pangea, archipiélago, continentes chicos, mar interior, fractal. Cada tipo dice cuántas placas y continentes hay, cómo se reparten (sueltos, juntos o en anillo alrededor de un mar) y cuánto se recorta la costa (D97) |
+| landFraction | f64 | fraction | [0,1, 0,8] objetivo de tierra (nivel del mar por percentil); si no se pide, la que sugiere el tipo de mapa (D98) |
+| worldAge | f64 | score | [0, 1]; 0,5 = como la Tierra. Más viejo: menos tierra alta, ríos que cavaron más, montañas que suben menos y suelos tropicales más lavados (D99) |
+| temperature | f64 | score | [−1, 1] = ±5 °C en todo el planeta (`CLIMATE_SWING`). El frío también trae menos lluvia y más hielo |
+| rainfall | f64 | score | [−1, 1] = ±40 % sobre la lluvia que da ese clima (`CLIMATE_SWING`) |
 | size | enum<WorldSize> | enum | resolución del ráster y cantidad de provincias |
 | provinceTarget | u16 | count | ≈1.500 por defecto (D21) |
 | startYear, endYear | i32 | year | ≈ −12000 / 1900 |
+
+Los siete primeros identifican al mundo y entran en su hash. Un parámetro fuera de rango, o un
+planeta con menos de 1 provincia buena (habitabilidad ≥ 0,3) cada 20, se rechaza con `WorldRejected`:
+lleva un código y datos, y la interfaz lo traduce (D98).
 
 ### 4.2 `WorldRaster` (W, por celda; mundo mediano 2048×1024, wrap E-O)
 
 | Campo | Tipo | Unidad | Fase |
 |---|---|---|---|
 | elevation | f32 | m | P1 |
-| plate | u8 | id | P1 |
+| plate | u8 | id | ⏳ no se guarda: la tectónica la expone a quien mire la generación (`WorldgenSnapshot`, etapa `plates`) |
 | temperature | f32 | celsius | P1 (media anual) |
-| tempAmplitude | f32 | celsius | P3 (estacionalidad) |
+| tempAmplitude | f32 | celsius | P3: semiamplitud anual; estación cálida = media + amplitud |
 | precipitation | f32 | mm_per_year | P1 |
-| precipSeasonality | f32 | fraction | P3 |
-| biome | u8 | enum<Biome> | P1 (8–10 clases) / P3 (≈14) |
-| vegetation | f32 | fraction | P3 |
-| soil | u8 | enum<Soil> | P3 |
-| fertility | f32 | fraction | P3 |
+| precipSeasonality | f32 | ratio [−1, 1] | P3: (verano − invierno) / (verano + invierno); > 0 monzón, < 0 mediterráneo |
+| biome | u8 | enum<Biome> | P1 (10 clases) / P3 (14, D77); primera fila de la tabla que cumple; 255 = agua. La plataforma que estuvo en seco tiene el de entonces (P3.9), igual que vegetation, soil y fertility |
+| vegetation | u8 | score [0, 255] | P3: crece con la aridez inversa y el calor del verano |
+| soil | u8 | enum<Soil> | P3 (14 clases; primera fila de la tabla que cumple; 255 = agua) |
+| fertility | u8 | score [0, 255] | P3: fertilidad del suelo donde se puede cultivar |
 | flow | f32 | m3_per_s | P1 |
+| water | u8 | enum | P1: tierra, océano, lago; P3 suma lago salado (sin salida: ahí terminan sus ríos) |
+| flowDir | u8 | enum | P1 (D8 0–7; 255 = sin desagüe) |
 | riverOrder | u8 | count | P3 (Strahler) |
+| floodplain | u8 | score [0, 255] | P3 (parte de la celda que inundan las crecidas; la usan los suelos) |
 | volcanism, seismicity | u8 | score [0, 255] | P3 (los usa P10) |
-| floodYear | i16 | year | P3 (deglaciación; 0 = nunca) |
-| province | u16 | id | P1 (0 = mar) |
-| seaZone | u16 | id | P1 |
+| ice | u8 | score [0, 255] | P3.9: hielo continental al empezar; una celda sigue tapada mientras `meltedShare(año)` × 255 < ice. Solo se dibuja (D75) |
+| province | u16 | id | P1 (0 = mar). La plataforma tiene la de cuando estaba en seco: qué celdas son tierra un año dado sale de `elevation` y `seaLevelAt(año)`, no de este campo |
+| seaZone | u16 | id | P1 (con el mar de hoy) |
 
 ### 4.3 `ProvinceStatic` (W) · una fila por provincia
 
@@ -184,24 +193,39 @@ la acuñación, los precios son de trueque expresados en la misma unidad de cuen
 |---|---|---|---|
 | area | f64 | km2 | |
 | landArea | f64 | km2 | descuenta lagos |
-| arableFraction | f32 | fraction | |
+| arableFraction | f32 | fraction | bioma × suelo × pendiente. Con la misma tabla, la Tierra da ≈ 27 % de tierra cultivable, como estima la FAO (D105) |
 | ruggedness | f32 | score | [0, 1] |
 | meanElevation | f32 | m | |
-| centroidLat, centroidLon | f32 | degrees | |
+| centroidLat, centroidLon | f32 | degrees | puede caer en el agua: hay provincias de varias islas |
+| seatX, seatY | f32 | — | en celdas del ráster. P3.10: asiento, la celda de tierra habitable cerca del centro; ahí se dibujan ciudades y batallas y va la cámara |
 | coastal | bool | flag | |
 | maxRiverFlow | f32 | m3_per_s | |
 | navigableRiver | bool | flag | |
 | meanTemperature | f32 | celsius | |
 | meanPrecipitation | f32 | mm_per_year | |
 | dominantBiome | u8 | enum<Biome> | la mezcla completa se deriva del ráster |
-| soil | u8 | enum<Soil> | dominante |
-| fertility | f32 | fraction | |
+| soil | u8 | enum<Soil> | el que ocupa más celdas |
+| fertility | f32 | fraction | media pesada por lo cultivable: cuenta el valle, no el desierto que lo rodea |
+| stone, clay, woodland | f32 | fraction | P3.7: parte de la provincia con piedra a mano, arcilla o árboles (D88) |
 | habitability | f32 | score | [0, 1]; densidad de semillas y atracción |
 | volcanicRisk, seismicRisk | f32 | fraction | P3/P10 |
-| floodYear | i32 | year | año en que el mar la cubre (deglaciación); 0 = nunca |
-| wildSpecies | bits | bits | sobre el catálogo `WildSpecies` (C) |
-| deposits | refs<Deposit> | id | |
-| placeholderName | str | text | P3; P4 lo reemplaza con idiomas |
+| floodYear | i32 | year | año en que el mar la cubre (deglaciación); 0 = nunca. Las inundables llevan los ids más altos; su área y sus datos son los de cuando estaban en seco |
+| wildSpecies | u32 | bits | un bit por fila de `WildSpecies` (C), en el orden de la tabla: hasta 32 |
+| deposits | refs<Deposit> | id | rango en `WorldStatic.deposits.start` (CSR) |
+| name | str | text | P3.10, provisorio (D80): propio, único y de hasta 10 letras, inventado en el idioma de su región; P4 lo reemplaza |
+| river | u16 | ref<Place> | P3.10: su río principal con nombre; 0 = ninguno |
+
+**Cómo se reparten (P3.10, D91).** Semillas sin huecos, hasta 4 veces más densas donde la tierra
+admite más gente. Crecen por costo: pasar una cresta o un río grande cuesta como un rodeo largo, así
+que las fronteras tienden a quedar ahí. Las islas de menos de un décimo de la provincia media se
+suman a la costa que tengan a ≤ 100 km o forman archipiélagos (≤ 400 km entre sí).
+
+**Las que se inundan (P3.9, D75, D94–D96).** El mar arranca en −80 m y llega al nivel de hoy en el
+500 a.C. (`DEGLACIATION.seaLevel`). La plataforma que estaba en seco se reparte así: los 50 km pegados
+a la costa de hoy se dibujan como parte de la provincia de al lado y no cuentan en sus datos; más
+afuera, lo que mide al menos un cuarto de provincia y llega a 150 km de la costa es una **provincia
+inundable**. Un pedazo más chico también lo es si une tierras que hoy separa el mar (un puente). Se
+pierde el año en que el mar cubre la mitad de su tierra. No tienen yacimientos.
 
 ### 4.4 Grafo de movimiento (W, formato CSR)
 
@@ -216,12 +240,14 @@ la acuñación, los precios son de trueque expresados en la misma unidad de cuen
 
 | Entidad | Almacén | Campos (tipo · unidad) | Fase |
 |---|---|---|---|
-| `SeaZone` | W | kind (costera/oceánica · enum), strait (flag), area (km2), currentStrength (score [0, 1]) | P1/P3 |
-| `Deposit` | W | province (ref), resource (enum<Resource>), quantity (tons), accessibility (score [0, 1]; la tecnología requerida está en contenido) | P3 |
+| `SeaZone` | W | coastal (flag: a menos de 200 km de tierra; si no, océano abierto), strait (flag: la cruza un estrecho entre provincias), area (km2), sea (ref<Place>: su océano o mar). ⏳ currentStrength (score [0, 1]) llega con la navegación (D92) | P1/P3 |
+| `Place` | W | name (texto), kind (océano, mar, cordillera, río · enum), x, y (celda más interior: ahí va el rótulo), size (km2; en ríos, km de largo) | P3.10 |
+| `Deposit` | W | province (ref), cell (id), resource (enum<Resource>), quantity (tons), accessibility (score [0, 1]; la tecnología requerida está en contenido). Solo los siete recursos que se agotan: cobre, estaño, hierro, oro, plata, carbón y sal; piedra, arcilla y madera son fracciones de la provincia (D88) | P3 |
 | `WildSpecies` | C | kind (cereal, tubérculo, legumbre, animal grande, ave…), climate envelope (celsius, mm_per_year), domesticationDifficulty (score [0, 1]), yield (tons_per_year por km2), uses (alimento, tracción, fibra, montura) | P3 |
 
-> **Dinámico físico** (estado, no W): `World.seaLevel` y `Province.submerged` (P3, dueño
-> `environment`); anomalías climáticas (§5.11, P10).
+> **Dinámico físico** (estado, no W): `Province.submerged` (P3, dueño `environment`); anomalías
+> climáticas (§5.11, P10). El nivel del mar y el deshielo son funciones del año (`seaLevelAt`,
+> `meltedShare` en `worldgen`): no son estado (D94).
 
 ---
 
@@ -232,7 +258,6 @@ la acuñación, los precios son de trueque expresados en la misma unidad de cuen
 | Campo | Tipo | Unidad | Dueño | Fase |
 |---|---|---|---|---|
 | year | i32 | year | scheduler (`core/time`) | P0/P1 |
-| seaLevel | f64 | m | environment | P3 |
 | nextEventId | u32 | id | bus de eventos (infraestructura del scheduler, `core/events`) | P1 |
 | globalTempAnomaly | f32 | celsius | environment | P10 |
 
@@ -250,7 +275,7 @@ varios sistemas pueden nombrar entidades o crear modificadores sin violar el esc
 | occupier | ref<Polity> | id | military | P9 | ocupación en guerra; 0 = ninguna |
 | title | ref<Title> | id | statecraft | P7 | título de menor nivel que la contiene |
 | control | f32 | fraction | statecraft | P7 | eficacia administrativa sobre la provincia |
-| submerged | bool | flag | environment | P3 | deglaciación; sin dueño ni pops (I4) |
+| submerged | bool | flag | environment | P3 | deglaciación; pasa a 1 en su `floodYear` y no vuelve. Sin dueño, pops, cultivo ni saber (I4) |
 | cropShare | f32 | fraction | production | P1 | parte cultivada de lo cultivable; el resto se forrajea (D55: reemplaza a `landUse` ×5 en P1) |
 | landUse | f32 × 5 | fraction | production | ⏳ P4 | forrajeo, pastoreo, horticultura, cultivo intensivo, sin uso; suman 1. Reemplaza a `cropShare` si P4 lo necesita |
 | roads | u8 | score [0, 5] | settlements | ⏳ P6 | infraestructura que baja el costo del grafo (no entró en P1) |
@@ -478,8 +503,8 @@ Cada transición emite el evento indicado (catálogo §11). Los estados viven en
 
 | Entidad | Estados y transiciones | Eventos | Dueño | Fase |
 |---|---|---|---|---|
-| Settlement (`level`, `ruined`) | campamento → aldea → pueblo → ciudad → gran ciudad → metrópoli (umbrales de población urbana con **histéresis** ±15% para no oscilar); cualquiera → ruina; ruina → refundación (nueva fila no: misma fila, `ruined = 0`, evento de refundación) | `settlement.founded`, `.grew`, `.declined`, `.ruined`, `.refounded` | settlements | P1/P4 |
-| Polity | jefatura → estado → (imperio) es **etiqueta derivada**; los estados reales: activa → terminada (`ended`, `endReason`: fragmentación, absorción, colapso, conquista) | `polity.formed`, `.absorbed`, `.fragmented`, `.collapsed` | statecraft | P1/P7 |
+| Settlement (`level`, `ruined`) | campamento → aldea → pueblo → ciudad → gran ciudad → metrópoli (umbrales de población urbana con **histéresis** ±15% para no oscilar); cualquiera → ruina; ruina → refundación (nueva fila no: misma fila, `ruined = 0`, evento de refundación) | `settlement.founded`, `.grew`, `.declined`, `.ruined`, `.refounded`; bajo el mar, `.abandoned` y la fila se borra (P3.9) | settlements | P1/P4 |
+| Polity | jefatura → estado → (imperio) es **etiqueta derivada**; los estados reales: activa → terminada (`ended`, `endReason`: fragmentación, absorción, colapso, conquista, inundación) | `polity.formed`, `.absorbed`, `.fragmented`, `.collapsed` | statecraft | P1/P7 |
 | Régimen | estructura (authority, powerBalance, landTenure) cambia solo por transiciones: reforma, usurpación, revolución, imposición por conquista, toma religiosa, colapso | `regime.changed` (con tipo y causas) | regime | P7 |
 | Person | liviano ⇄ completo (promoción/degradación por relevancia) → muerto (permanente) | `person.died` (notables), `person.promoted` (sin evento público) | characters | P1/P7 |
 | Religion (`stage`) | culto local → organizada → institucionalizada/de estado; ramas: cisma, herejía (fila nueva con `parent`); → extinta | `religion.founded`, `.organized`, `.schism`, `.extinct` | faith | P8 |
@@ -559,11 +584,20 @@ Formato: **fase · cadencia · se implementa en** · RNG (stream) · Lee · Escr
 phase}`) y el guard lo verifica.
 
 #### `environment` · 1 · anual · P3 (nivel del mar) / P10
-- **RNG:** `environment`
-- **Lee:** World.year, WorldStatic (floodYear, volcanism, clima base), Province.harvestLastYear, contenido de clima
-- **Escribe:** World.{seaLevel, globalTempAnomaly}, Province.{submerged, tempAnomaly, precipAnomaly, forestCover, soilDepletion}, ClimateShock
+- **RNG:** `environment` (P10; la v1 no sortea nada)
+- **Lee:** World.year, WorldStatic (floodYear, grafo, volcanism, clima base), Pop, Province.harvestLastYear, contenido de clima
+- **Escribe:** World.globalTempAnomaly, Province.{submerged, tempAnomaly, precipAnomaly, forestCover, soilDepletion}, ClimateShock
 - **Buffers:** → popDeltas (migración forzada), → territoryRequests (sumersión)
-- **Emite:** `sea.flooded`, `climate.shockStarted`, `climate.shockEnded`, `volcano.erupted`
+- **Emite:** `sea.flooded`, `sea.isolated`, `climate.shockStarted`, `climate.shockEnded`, `volcano.erupted`
+
+**Cuando una provincia se inunda (P3.9), todo en el mismo tick:**
+- la gente se reparte entre las vecinas secas según su área × habitabilidad, con su cultura; si no le
+  queda ninguna, va a la tierra seca más cercana, y solo si no hay ninguna muere (causa `flood`).
+  `demography` y `production` la saltean: ese año ahí no nace, muere ni cultiva nadie;
+- `knowledge` lleva a los refugios lo que sabía;
+- `settlements` borra su asentamiento y emite `settlement.abandoned`;
+- `statecraft` muda la capital a la provincia en seco más poblada del estado; si no le queda ninguna,
+  el estado termina con razón `flooded`.
 
 #### `production` · 2 · anual · P1 (subsistencia) / P4 / P6
 - **RNG:** `production`
@@ -773,7 +807,8 @@ Clave estable `dominio.verbo` (también es la clave de la plantilla i18n
 
 | Clave | Emisor | Actores · lugar | Causas típicas | Significancia | Fase |
 |---|---|---|---|---|---|
-| `sea.flooded` | environment | provincias · zona | curva de deglaciación | 0,2–0,6 | P3 |
+| `sea.flooded` | environment | — · provincia | curva de deglaciación | 0,2–0,6 según la gente que se muda | P3 |
+| `sea.isolated` | environment | — · provincia que cortó el paso | `sea.flooded` | 0,4–0,8 según la gente aislada; sin gente no se emite | P3 |
 | `climate.shockStarted` / `.shockEnded` | environment | provincias | volcán, ciclo climático | 0,3–0,8 | P10 |
 | `volcano.erupted` | environment | provincia | zona volcánica | 0,3–0,9 | P10 |
 | `famine.started` / `.ended` | demography | provincias, polity | anomalía climática, guerra, precio | 0,2–0,8 | P1/P4 |
@@ -785,6 +820,7 @@ Clave estable `dominio.verbo` (también es la clave de la plantilla i18n
 | `innovation.invented` | knowledge | innovación, inventor? · provincia | prerrequisitos, necesidad | 0,2–1 | P1/P5 |
 | `innovation.lost` | knowledge | innovación · provincias | colapso, aislamiento | 0,3–0,8 | P5 |
 | `settlement.founded` / `.grew` / `.declined` / `.ruined` / `.refounded` | settlements | asentamiento · provincia | población, mercado, saqueo | 0,05–0,7 | P1/P4 |
+| `settlement.abandoned` | settlements | asentamiento · provincia | hecho: `Province.submerged` | 0,2–0,9 según el nivel | P3 |
 | `building.completed` | settlements | edificio · asentamiento | tesoro, innovación | 0,05–0,4 | P6 |
 | `landmark.built` | settlements | hito, constructor | prestigio, riqueza | 0,4–0,8 | P11 |
 | `market.formed` | markets | mercado · hub | conectividad | 0,1–0,4 | P6 |
@@ -837,7 +873,7 @@ Se verifican en tests (propiedades y suite de determinismo) y, en dev, al final 
 | I1 | Los ids nunca se reutilizan (por tipo de entidad) | `IdAllocator` monótono; test de propiedades (P0.6) |
 | I2 | **Conservación de población:** Σ size(t+1) = Σ size(t) + nacimientos − muertes (toda causa); migración y asimilación conservan | ledger con contabilidad por causa; tolerancia relativa 1e-9 |
 | I3 | `Pop.size` ≥ 1 persona; los menores se fusionan (sin perder gente) | ledger |
-| I4 | Toda provincia de tierra tiene exactamente un dueño vivo o ninguno; una provincia sumergida no tiene dueño ni pops | fin de tick |
+| I4 | Toda provincia de tierra tiene exactamente un dueño vivo o ninguno; una provincia sumergida no tiene dueño, pops, cultivo ni saber | fin de tick |
 | I5 | La clave (provincia, cultura, religión, estrato) es única por provincia | índice del ledger |
 | I6 | **Integridad referencial:** toda `ref` apunta a una entidad existente; las refs "vivas" (dueño, holder, ubicación) a entidades vivas, las "históricas" (fundador, causa) pueden apuntar a registros terminados | chequeo por tipo de campo |
 | I7 | Dinero: `moneySupply`, `treasury`, `debt` ≥ 0 | fin de tick |
@@ -937,6 +973,8 @@ solo con el mismo contenido).
 | Moneda de cuenta `coins` = plata estándar | Comparar precios entre eras y monedas | M8 |
 | P1: `Settlement.name`, `Title` mínimo (gobernante y heredero), `Person` sin rasgos ni casa; el ledger aplica transferencias sin productor hasta P4 | Lo mínimo para nombrar y gobernar en la rebanada | D53 |
 | P1: `Province.cropShare` en lugar de `landUse` ×5; `Title.heir` (characters); guerra = `War` + `Front` en lugar de `WarSide`; batallas, tratados e invenciones solo como eventos; efectos de innovaciones como datos sobre el bitset; invención ∝ área × √densidad; difusión por días | Cambios de la simulación v1 (P1.3) | D55 |
+| P3: `ProvinceStatic` suma `stone`, `clay` y `woodland`; `Deposit` queda para los siete recursos que se agotan | Piedra, arcilla y madera hay casi en todos lados: importa cuánta, no dónde | D88 |
+| P3: el nivel del mar no es estado: `World.seaLevel` y `WorldRaster.floodYear` no existen; suman `WorldRaster.ice`, `sea.isolated` y `settlement.abandoned` | El nivel depende solo del año; guardarlo repetiría un dato que ya está en `World.year` | D94 |
 | P1: sin reclamos (`Claim`, `claimRequests`) | Sin productores hasta P7 | D51 |
 | P1: el grabador de la historia corre fuera del pipeline; `chronicle` como sistema pasa a P11 | Re-simular para el estado completo no debe volver a grabar | ADR-008, §14 |
 
@@ -1011,3 +1049,4 @@ ley y tipo de cambio. Sin esto, comparar riqueza entre siglos o entre monedas es
 | 1.0-rc | 2026-10-15 | Primera versión completa para el gate de P0 |
 | 1.0 | 2026-10-15 | Aprobada por Cristian con M1–M8 tal como se recomendaron (D42) |
 | 1.1 | 2026-10-17 | Cierre de P1: cambios aprobados D51, D53 y D55 (cropShare, Title mínimo con heir, Person sin rasgos, War + Front, eventos en lugar de registros, efectos de innovación como datos, sin reclamos), campos nuevos de P1 (`Polity.succession`, `Polity.warCooldownUntil`), lo que no entró en P1 marcado ⏳, y la historia como quedó (§14) |
+| 1.2 | 2027-01-01 | Cierre de P3: parámetros `worldAge`, `temperature` y `rainfall` con límites y rechazo (D97–D99); campos nuevos del ráster y de las provincias; yacimientos, especies y lugares con nombre (D80, D88, D89, D93); zonas costeras y oceánicas (D92); deglaciación con provincias inundables, sin guardar el nivel del mar en el estado (D94–D96); tierra cultivable calibrada contra la Tierra (D105) |

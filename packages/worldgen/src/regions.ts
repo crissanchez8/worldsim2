@@ -1,98 +1,111 @@
-// Regiones del ráster (provincias y zonas marítimas, P1.1; DEVELOPMENT_PLAN §12.10): semillas por
-// "dart throwing" con radio variable (Poisson ponderado) y crecimiento por costo mínimo
-// (Dijkstra multi-fuente). Las masas sin semilla (islas) reciben la suya: toda celda transitable
-// queda asignada y cada región es conexa.
-import type { rng } from '@ws/core';
-import { PROVINCES } from './config';
+// Regiones del ráster (provincias y zonas marítimas): semillas espaciadas sin dejar huecos, con
+// separación variable (P3.10), y crecimiento por costo mínimo (Dijkstra multi-fuente). Las masas
+// sin semilla (islas) reciben la suya: toda celda transitable queda asignada y cada región es conexa.
+import { rng } from '@ws/core';
 import { MinHeap } from './heap';
-import { D8_DX, D8_DY, type Grid, wrapDx } from './raster';
+import { D8_DX, D8_DY, type Grid } from './raster';
 
 export interface SeedOptions {
   /** Regiones objetivo (count). */
   readonly target: number;
   /** Celdas elegibles. */
   readonly candidates: Int32Array;
-  /** Peso por celda en [0, 1]: probabilidad de aceptar y densidad (más peso, regiones más chicas). */
-  readonly weight?: Float32Array;
-  /** Stream (con su sub ya elegido: `sub` reemplaza, no anida). Se usa `at(intento, 0)`. */
-  readonly stream: rng.Stream;
+  /** Superficie de la región de cada celda, relativa a las demás (ratio). Sin ella, todas iguales. */
+  readonly size?: (cell: number) => number;
+  /** Preferencia por celda en [0, 1]: las mejores se ofrecen antes como semilla. */
+  readonly quality?: Float32Array;
+  /**
+   * Mantiene la separación de una región redonda aunque salgan más semillas que `target`: en una
+   * franja angosta las regiones quedan más chicas en vez de alargadas.
+   */
+  readonly keepSpacing?: boolean;
+  /** Coordenadas del RNG: seed del mundo y sub-stream de `worldgenProvinces`. */
+  readonly seed: number;
+  readonly sub: number;
 }
 
-/** Peso mínimo de aceptación (fraction): las tierras pobres también reciben semillas. */
-const MIN_ACCEPT = 0.05;
-/** Escala mínima del radio antes de rendirse (fraction). */
-const MIN_SCALE = 0.25;
+const TWO_32 = 0x1_0000_0000;
+/** Correcciones de la cantidad de semillas (count) y desvío que se acepta (fraction). */
+const MAX_CORRECTIONS = 3;
+const COUNT_TOLERANCE = 0.05;
 
-/** Semillas bien espaciadas (celdas, en orden creciente). */
+/**
+ * Superficie media de una región sobre el cuadrado de la separación mínima entre semillas (ratio):
+ * discos que no se tocan y ya no dejan lugar para otro cubren el 54,7 % del plano.
+ */
+const AREA_PER_SPACING = Math.PI / (4 * 0.547);
+
+/**
+ * Semillas separadas según el tamaño de cada región y sin huecos: se ofrecen todas las celdas, en
+ * orden al azar, y entra cada una que no esté demasiado cerca de otra. Devuelve las celdas en
+ * orden creciente.
+ */
 export function placeSeeds(g: Grid, opts: SeedOptions): Int32Array {
-  const { width, height } = g;
-  const { candidates, weight, target, stream } = opts;
+  const { candidates, target } = opts;
   if (candidates.length === 0 || target <= 0) return new Int32Array(0);
-  const r0 = Math.sqrt(candidates.length / target / Math.PI);
-  const gain = weight ? PROVINCES.seedDensityGain : 0;
-  const radius = (c: number) => r0 * (1 + gain * (0.5 - (weight?.[c] ?? 0.5)));
-  let scale = PROVINCES.seedRadiusStart;
-  const maxR = r0 * (1 + 0.5 * gain) * scale;
-  // Cubetas de lado ≥ maxR (división exacta del ancho, por el wrap).
-  const bw = Math.max(1, Math.floor(width / maxR));
-  const bh = Math.max(1, Math.floor(height / maxR));
-  const bucketOf = (c: number) => {
-    const x = c % width;
-    const y = (c - x) / width;
-    return [
-      Math.min(bw - 1, Math.floor((x * bw) / width)),
-      Math.min(bh - 1, Math.floor((y * bh) / height)),
-    ] as const;
-  };
-  const buckets: number[][] = Array.from({ length: bw * bh }, () => []);
-  const seeds: number[] = [];
-  let failures = 0;
-  const maxAttempts = target * 400;
-  for (let attempt = 0; attempt < maxAttempts && seeds.length < target; attempt++) {
-    if (failures > PROVINCES.seedPatience) {
-      scale *= PROVINCES.seedRadiusShrink;
-      failures = 0;
-      if (scale < MIN_SCALE) break;
-    }
-    const d = stream.at(attempt, 0);
-    const c = candidates[d.int(candidates.length)] ?? 0;
-    if (weight && d.uniform() > Math.max(MIN_ACCEPT, weight[c] ?? 0)) {
-      failures++;
-      continue;
-    }
-    const cx = c % width;
-    const cy = (c - cx) / width;
-    const rc = radius(c);
-    const [bx, by] = bucketOf(c);
-    let ok = true;
-    const columns = bw >= 3 ? [bx - 1, bx, bx + 1] : Array.from({ length: bw }, (_, k) => k);
-    for (let dy = -1; dy <= 1 && ok; dy++) {
-      const yy = by + dy;
-      if (yy < 0 || yy >= bh) continue;
-      for (const col of columns) {
-        const xx = ((col % bw) + bw) % bw;
-        for (const s of buckets[yy * bw + xx] ?? []) {
-          const sx = s % width;
-          const sy = (s - sx) / width;
-          const dx = wrapDx(width, sx, cx);
-          const sep = (scale * (rc + radius(s))) / 2;
-          if (dx * dx + (cy - sy) * (cy - sy) < sep * sep) {
-            ok = false;
-            break;
-          }
-        }
-        if (!ok) break;
-      }
-    }
-    if (!ok) {
-      failures++;
-      continue;
-    }
-    failures = 0;
-    seeds.push(c);
-    buckets[by * bw + bx]?.push(c);
+  const order = shuffled(candidates, opts);
+  // Superficie base para que la suma de 1/superficie dé la cantidad pedida.
+  let density = 0;
+  for (const c of candidates) density += 1 / (opts.size?.(c) ?? 1);
+  let base = density / target;
+  let seeds = coverWithSeeds(g, order, base, opts.size);
+  if (opts.keepSpacing) return Int32Array.from(seeds).sort((a, b) => a - b);
+  // Las costas cortan los discos y entran más semillas: se corrige con lo que salió.
+  for (let round = 0; round < MAX_CORRECTIONS; round++) {
+    const excess = seeds.length / target;
+    if (Math.abs(excess - 1) <= COUNT_TOLERANCE) break;
+    base *= excess;
+    seeds = coverWithSeeds(g, order, base, opts.size);
   }
   return Int32Array.from(seeds).sort((a, b) => a - b);
+}
+
+/** Las celdas al azar; primero, un sorteo que favorece a las de mejor calidad. */
+function shuffled(candidates: Int32Array, { seed, sub, quality }: SeedOptions): Int32Array {
+  const stream = rng.Streams.worldgenProvinces;
+  const order = Int32Array.from(candidates);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor((rng.rngUint32(seed, stream, sub, i, 0, 0) / TWO_32) * (i + 1));
+    const c = order[i] ?? 0;
+    order[i] = order[j] ?? 0;
+    order[j] = c;
+  }
+  if (!quality) return order;
+  const out = new Int32Array(order.length);
+  const later = new Int32Array(order.length);
+  let [a, b] = [0, 0];
+  for (const c of order) {
+    if (rng.rngUint32(seed, stream, sub, c, 0, 1) / TWO_32 < (quality[c] ?? 0)) out[a++] = c;
+    else later[b++] = c;
+  }
+  out.set(later.subarray(0, b), a);
+  return out;
+}
+
+/** Una pasada: cada semilla aceptada tapa el círculo que le corresponde y nadie más entra ahí. */
+function coverWithSeeds(
+  g: Grid,
+  order: Int32Array,
+  baseArea: number,
+  size: ((cell: number) => number) | undefined,
+): number[] {
+  const { width, height } = g;
+  const covered = new Uint8Array(width * height);
+  const seeds: number[] = [];
+  for (const c of order) {
+    if (covered[c]) continue;
+    seeds.push(c);
+    const x = c % width;
+    const y = (c - x) / width;
+    const square = (baseArea * (size?.(c) ?? 1)) / AREA_PER_SPACING;
+    const reach = Math.floor(Math.sqrt(square));
+    for (let dy = -Math.min(reach, y); dy <= Math.min(reach, height - 1 - y); dy++) {
+      const half = Math.min(Math.floor(Math.sqrt(square - dy * dy)), width >> 1);
+      const row = (y + dy) * width;
+      for (let dx = -half; dx <= half; dx++) covered[row + ((x + dx + width) % width)] = 1;
+    }
+  }
+  return seeds;
 }
 
 /**
@@ -224,23 +237,72 @@ export function growRegions(
   }
 }
 
+/** Pasos en recto y en diagonal del crecimiento parejo (÷5 = celdas) y baldes para ordenarlos. */
+const EVEN_STRAIGHT = 5;
+const EVEN_DIAGONAL = 7;
+const EVEN_BUCKETS = 8;
+
+/** Como `growRegions` con el mismo costo en todos lados: por baldes, sin montículo. */
+function growEvenly(
+  g: Grid,
+  seeds: Int32Array,
+  firstId: number,
+  owner: Uint16Array,
+  passable: Uint8Array,
+  dist: Float64Array,
+): void {
+  const { width, height } = g;
+  const buckets: number[][] = Array.from({ length: EVEN_BUCKETS }, () => []);
+  seeds.forEach((c, k) => {
+    dist[c] = 0;
+    owner[c] = firstId + k;
+    buckets[0]?.push(c);
+  });
+  let pending = seeds.length;
+  for (let d = 0; pending > 0; d++) {
+    const bucket = buckets[d % EVEN_BUCKETS] ?? [];
+    pending -= bucket.length;
+    for (const c of bucket) {
+      if (dist[c] !== d) continue; // ya se alcanzó por un camino más corto
+      const x = c % width;
+      const y = (c - x) / width;
+      for (let k = 0; k < 8; k++) {
+        const ny = y + (D8_DY[k] ?? 0);
+        if (ny < 0 || ny >= height) continue;
+        const j = ny * width + ((x + (D8_DX[k] ?? 0) + width) % width);
+        const nd = d + (k % 2 === 0 ? EVEN_STRAIGHT : EVEN_DIAGONAL);
+        if (!passable[j] || nd >= (dist[j] ?? 0)) continue;
+        dist[j] = nd;
+        owner[j] = owner[c] ?? 0;
+        buckets[nd % EVEN_BUCKETS]?.push(j);
+        pending++;
+      }
+    }
+    bucket.length = 0;
+  }
+}
+
 /**
  * Asigna regiones a todo lo transitable: crece desde las semillas y después da una semilla a
  * cada componente que quedó sin región (la celda de más peso; a igual peso, la de índice menor).
- * Devuelve la cantidad de regiones (ids 1..count).
+ * Sin `cost`, todas las celdas cuestan lo mismo. Devuelve la cantidad de regiones (ids 1..count).
  */
 export function assignRegions(
   g: Grid,
   seeds: Int32Array,
   owner: Uint16Array,
   passable: Uint8Array,
-  cost: StepCost,
+  cost?: StepCost,
   weight?: Float32Array,
 ): number {
   const { width, height } = g;
   const n = width * height;
   const dist = new Float64Array(n).fill(Infinity);
-  growRegions(g, seeds, 1, owner, passable, cost, dist);
+  const grow = (from: Int32Array, firstId: number) => {
+    if (cost) growRegions(g, from, firstId, owner, passable, cost, dist);
+    else growEvenly(g, from, firstId, owner, passable, dist);
+  };
+  grow(seeds, 1);
   let count = seeds.length;
   const stack: number[] = [];
   const seen = new Uint8Array(n);
@@ -270,7 +332,7 @@ export function assignRegions(
       }
     }
     if (count >= 0xffff) throw new Error('worldgen: más de 65.535 regiones');
-    growRegions(g, Int32Array.of(best), count + 1, owner, passable, cost, dist);
+    grow(Int32Array.of(best), count + 1);
     count++;
   }
   return count;

@@ -1,4 +1,4 @@
-import { CONTENT_TABLES } from '@ws/content';
+import { CONTENT_TABLES, Planets } from '@ws/content';
 import { describe, expect, it } from 'vitest';
 import { createI18n, LANGUAGES, resources } from './index';
 
@@ -27,7 +27,7 @@ describe('@ws/i18n', () => {
   it('toda fila de contenido tiene nombre en es y en (content.<tabla>.<clave>)', () => {
     for (const lng of LANGUAGES) {
       const keys = new Set(keyPaths(resources[lng].common));
-      for (const table of CONTENT_TABLES) {
+      for (const table of [...CONTENT_TABLES, Planets]) {
         for (const row of table.rows) {
           expect(
             keys.has(`content.${table.name}.${row.key}`),

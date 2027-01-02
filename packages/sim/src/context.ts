@@ -1,7 +1,7 @@
 // Lo que reciben los sistemas en cada tick: estado (snapshot + hash), mundo estático, buffers,
 // tipos de evento y vistas derivadas. Solo `state` es estado; lo demás se reconstruye.
 import type { scheduler } from '@ws/core';
-import type { WorldStatic } from '@ws/worldgen';
+import type { SimWorld } from '@ws/worldgen';
 import type { SimBuffers } from './buffers';
 import type { Derived } from './derive';
 import type { SimEventTypes } from './events';
@@ -23,7 +23,7 @@ export interface LedgerTally {
 }
 
 export interface SimContext {
-  readonly world: WorldStatic;
+  readonly world: SimWorld;
   readonly state: SimState;
   readonly buffers: SimBuffers;
   readonly types: SimEventTypes;

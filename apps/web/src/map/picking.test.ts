@@ -7,41 +7,64 @@ function stripes(width: number, height: number) {
   const province = new Uint16Array(n);
   const water = new Uint8Array(n);
   const biome = new Uint8Array(n);
+  const seaZone = new Uint16Array(n);
+  const elevation = new Float32Array(n).fill(100);
   for (let i = 0; i < n; i++) {
     const x = i % width;
     const y = Math.floor(i / width);
     if (y === 0) {
       water[i] = 1;
       biome[i] = 255;
+      seaZone[i] = 3;
+      elevation[i] = -50;
     } else {
       province[i] = x + 1;
       biome[i] = x % 9;
     }
   }
-  return { width, height, province, water, biome };
+  return { width, height, elevation, province, water, biome, seaZone };
 }
 
 describe('pickCell (provincia por coordenada de mundo, con wrap)', () => {
   const r = stripes(64, 8);
 
   it('devuelve la provincia de la celda que contiene el punto', () => {
-    expect(pickCell(r, 10, 3)).toMatchObject({ cellX: 10, cellY: 3, province: 11, water: 0 });
-    expect(pickCell(r, 10.49, 3.2)?.province).toBe(11);
-    expect(pickCell(r, 10.51, 3.2)?.province).toBe(12);
+    expect(pickCell(r, 10, 3, 0)).toMatchObject({ cellX: 10, cellY: 3, province: 11, water: 0 });
+    expect(pickCell(r, 10.49, 3.2, 0)?.province).toBe(11);
+    expect(pickCell(r, 10.51, 3.2, 0)?.province).toBe(12);
   });
 
   it('del otro lado de la costura y en otras copias del mundo es la misma provincia', () => {
-    expect(pickCell(r, -0.6, 3)?.province).toBe(64);
-    expect(pickCell(r, -0.4, 3)?.province).toBe(1);
-    expect(pickCell(r, 63.6, 3)?.province).toBe(1);
-    expect(pickCell(r, 64 * 3 + 5, 3)?.province).toBe(6);
-    expect(pickCell(r, -64 * 2 + 5, 3)?.province).toBe(6);
+    expect(pickCell(r, -0.6, 3, 0)?.province).toBe(64);
+    expect(pickCell(r, -0.4, 3, 0)?.province).toBe(1);
+    expect(pickCell(r, 63.6, 3, 0)?.province).toBe(1);
+    expect(pickCell(r, 64 * 3 + 5, 3, 0)?.province).toBe(6);
+    expect(pickCell(r, -64 * 2 + 5, 3, 0)?.province).toBe(6);
   });
 
   it('agua = provincia 0; fuera de los polos no hay celda', () => {
-    expect(pickCell(r, 10, 0)).toMatchObject({ province: 0, water: 1, biome: 255 });
-    expect(pickCell(r, 10, -1)).toBeNull();
-    expect(pickCell(r, 10, 8)).toBeNull();
+    expect(pickCell(r, 10, 0, 0)).toMatchObject({ province: 0, water: 1, biome: 255, seaZone: 3 });
+    expect(pickCell(r, 10, -1, 0)).toBeNull();
+    expect(pickCell(r, 10, 8, 0)).toBeNull();
+  });
+
+  it('con el mar más bajo, la plataforma en seco es tierra de su provincia', () => {
+    const shelf = stripes(64, 8);
+    shelf.province[10] = 11;
+    shelf.biome[10] = 4;
+    expect(pickCell(shelf, 10, 0, -80)).toMatchObject({
+      province: 11,
+      water: 0,
+      biome: 4,
+      seaZone: 0,
+    });
+    // Ya cubierta: mar, sin provincia, aunque el ráster recuerde de quién era.
+    expect(pickCell(shelf, 10, 0, -40)).toMatchObject({
+      province: 0,
+      water: 1,
+      biome: 255,
+      seaZone: 3,
+    });
   });
 });
 
@@ -79,6 +102,6 @@ describe('raycastSurface', () => {
     // Cámara en x = 2 mirando al oeste: cruza la costura y cae en x = −3,2 → columna 61.
     const hit = raycastSurface(ray([2, 6, 4], [-3.2, 0, 4]), () => 0, 0, 100);
     expect(hit).not.toBeNull();
-    expect(pickCell(r, hit?.x ?? 0, hit?.z ?? 0)?.province).toBe(62);
+    expect(pickCell(r, hit?.x ?? 0, hit?.z ?? 0, 0)?.province).toBe(62);
   });
 });

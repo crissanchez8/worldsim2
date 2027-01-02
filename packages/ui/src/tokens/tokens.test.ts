@@ -98,7 +98,8 @@ describe('rampas de modos de mapa', () => {
     for (const m of mirrored) expect(m.deltaE).toBeGreaterThan(20);
   });
 
-  it('biomas: los 9 se distinguen entre sí en las 4 visiones', () => {
+  it('biomas: los 14 se distinguen entre sí en las 4 visiones', () => {
+    expect(Object.keys(BIOME_COLOR)).toHaveLength(14);
     const closest = Math.min(...pairDistances(Object.values(BIOME_COLOR)).map((d) => d.deltaE));
     expect(closest).toBeGreaterThan(MIN_STEP);
   });

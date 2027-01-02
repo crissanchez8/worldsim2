@@ -1,6 +1,6 @@
 import type { events } from '@ws/core';
 import { Sim } from '@ws/sim';
-import { generateWorld, type WorldStatic } from '@ws/worldgen';
+import { generateWorld, worldParams, type WorldStatic } from '@ws/worldgen';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   captureFrame,
@@ -52,7 +52,9 @@ const truth = new Map<number, { frame: VisualFrame; hash: string; population: Fl
 const allEvents: events.GameEvent[] = [];
 
 beforeAll(() => {
-  world = generateWorld({ seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 });
+  world = generateWorld(
+    worldParams({ seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 }),
+  );
   sim = Sim.create(world);
   history = History.start(sim);
   mirror = History.fromData(world, copyData(history.viewData()));

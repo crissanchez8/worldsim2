@@ -10,11 +10,11 @@ import {
   smoothRiver,
   traceRivers,
 } from './rivers';
-import { colorTableTexels, heightTexels, provinceIdTexels } from './textures';
+import { colorTableTexels, provinceIdTexels, reliefTexels } from './textures';
 
 export interface MapData {
   readonly texels: {
-    readonly height: Uint16Array;
+    readonly relief: Uint16Array;
     readonly ids: Uint8Array;
     readonly colors: Uint8Array;
   };
@@ -26,14 +26,15 @@ export interface MapData {
 
 export function buildMapData(world: WorldStatic, colorMode: ColorMode): MapData {
   const r = world.raster;
+  const { count } = world.provinces;
   let maxElevation = 0;
   for (const e of r.elevation) if (e > maxElevation) maxElevation = e;
   const lines = traceRivers(r, RIVERS.minFlow).map((l) => smoothRiver(l, RIVERS.smoothing));
   return {
     texels: {
-      height: heightTexels(r.elevation, r.water),
+      relief: reliefTexels(r.elevation, r.water, r.ice),
       ids: provinceIdTexels(r.province, r.width, r.height),
-      colors: colorTableTexels(provinceColors(colorMode, world.provinces), world.provinces.count),
+      colors: colorTableTexels(provinceColors(colorMode, count), count),
     },
     rivers: buildRiverGeometry(lines, r.width, CHUNK_SIZE, (f) =>
       flowT(f, RIVERS.minFlow, RIVERS.maxFlow),

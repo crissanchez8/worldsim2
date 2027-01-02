@@ -2,7 +2,7 @@
 // pasados a los números que necesita el shader. Acá no se inventa ningún color.
 //
 // Colores en sRGB 0–255. Distancias de dibujo en px de pantalla; elevaciones en m.
-import { MAP } from '@ws/ui/tokens';
+import { BIOME_COLOR, MAP, RAMP } from '@ws/ui/tokens';
 import { hexToRgb } from './colors';
 
 export const MAP_STYLE = {
@@ -16,9 +16,14 @@ export const MAP_STYLE = {
   },
   /** Tintes hipsométricos: color por elevación (m), interpolado entre paradas crecientes. */
   land: MAP.land.map(([m, hex]) => [m, hexToRgb(hex)] as const),
+  /** Hielo de la glaciación: el mismo color que el bioma. */
+  ice: hexToRgb(BIOME_COLOR.ice),
   /** Hacia dónde tiende la ladera en sombra. */
   reliefShadow: hexToRgb(MAP.reliefShadow),
   coast: { ...MAP.coast, color: hexToRgb(MAP.coast.color) },
+  shelf: { ...MAP.shelf, color: hexToRgb(MAP.shelf.color) },
+  /** Fertilidad del suelo, de nada a mucha. */
+  fertility: RAMP.value.map(hexToRgb),
   /** Meridianos y paralelos cada `degrees` (el mundo mide 360° × 180°). */
   graticule: { ...MAP.graticule, color: hexToRgb(MAP.graticule.color) },
   political: {

@@ -2,6 +2,7 @@
 // fracción urbana va hacia un objetivo que dan el cultivo, las innovaciones y la densidad; el
 // nivel sigue a la población urbana con histéresis ±15 %. Nombre en el idioma de la cultura
 // mayoritaria de la provincia.
+// Si el mar cubre la provincia, el asentamiento desaparece.
 // No hace: ruinas, edificios, puertos, caminos, varios asentamientos por provincia (P4/P6).
 import { SettlementLevels } from '@ws/content';
 import { math } from '@ws/core';
@@ -34,6 +35,7 @@ export const settlements: SimSystem = {
     reads: [
       'province.cropShare',
       'province.knownInnovations',
+      'province.submerged',
       'pop.province',
       'pop.culture',
       'pop.size',
@@ -41,13 +43,15 @@ export const settlements: SimSystem = {
       'language.phonologySeed',
     ],
     writes: ['settlement.*', 'name.own'],
-    emits: ['settlement.founded', 'settlement.grew', 'settlement.declined'],
+    emits: ['settlement.founded', 'settlement.grew', 'settlement.declined', 'settlement.abandoned'],
   },
   run(w, tick) {
     const { settlement, province, culture } = w.state;
     const { count, area } = w.world.provinces;
     const crop = province.column('cropShare');
     const bits = province.column('knownInnovations');
+    const submerged = province.column('submerged');
+    let drowned = 0;
     const byProvince = new Int32Array(count + 1).fill(-1);
     let worldMax = -1;
     for (const row of settlement.rows()) {
@@ -58,6 +62,27 @@ export const settlements: SimSystem = {
     let foundedThisTick = false;
 
     for (let p = 1; p <= count; p++) {
+      if (submerged[p - 1] !== 0) {
+        const row = byProvince[p] ?? -1;
+        if (row < 0) continue;
+        const id = settlement.idAt(row);
+        tick.events.emit(w.types.settlementAbandoned, {
+          actors: [{ kind: 'settlement', id }],
+          place: { kind: 'province', id: p },
+          causes: [
+            {
+              kind: 'fact',
+              entity: { kind: 'province', id: p },
+              field: 'submerged',
+              year: tick.year,
+            },
+          ],
+          data: { level: settlement.column('level')[row] ?? 0 },
+        });
+        settlement.remove(id);
+        drowned++;
+        continue;
+      }
       const population = w.derived.provincePopulation[p] ?? 0;
       if (population <= 0) continue;
       const target = urbanTarget(crop[p - 1] ?? 0, bits[p - 1] ?? 0, population / (area[p] ?? 1));
@@ -126,5 +151,6 @@ export const settlements: SimSystem = {
         });
       }
     }
+    if (drowned > 0) settlement.compact();
   },
 };

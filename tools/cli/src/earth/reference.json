@@ -1,0 +1,254 @@
+{
+  "source": "GPCP Combined Precipitation Data Set, medias mensuales de largo plazo (mm/día), del archivo precip.mon.ltm.nc. Datos provistos por NOAA PSL, Boulder, Colorado, USA, https://psl.noaa.gov/data/gridded/data.gpcp.html",
+  "note": "Promedios de tierra por caja, hechos para este proyecto; el archivo original no está en el repo (D78). mm: mm_per_year. seasonality: (verano - invierno) / (verano + invierno).",
+  "reliefSource": "ETOPO 2022, NOAA National Centers for Environmental Information, https://doi.org/10.25921/fd45-gt74, un punto por grado (relief-1deg.i16.gz: 360x180 int16 en m, norte primero, desde 0° E)",
+  "regions": [
+    {
+      "key": "sahara",
+      "lat": [17, 30],
+      "lon": [-10, 30],
+      "mm": 39,
+      "seasonality": 0.29
+    },
+    {
+      "key": "sahel",
+      "lat": [11, 15],
+      "lon": [-10, 30],
+      "mm": 719,
+      "seasonality": 0.99
+    },
+    {
+      "key": "congo",
+      "lat": [-5, 5],
+      "lon": [12, 28],
+      "mm": 1741,
+      "seasonality": -0.05
+    },
+    {
+      "key": "kalahari",
+      "lat": [-28, -18],
+      "lon": [15, 25],
+      "mm": 387,
+      "seasonality": 0.97
+    },
+    {
+      "key": "arabia",
+      "lat": [17, 30],
+      "lon": [40, 55],
+      "mm": 99,
+      "seasonality": -0.68
+    },
+    {
+      "key": "india",
+      "lat": [15, 26],
+      "lon": [74, 84],
+      "mm": 1153,
+      "seasonality": 0.93
+    },
+    {
+      "key": "tibet",
+      "lat": [30, 37],
+      "lon": [80, 95],
+      "mm": 313,
+      "seasonality": 0.8
+    },
+    {
+      "key": "gobi",
+      "lat": [38, 46],
+      "lon": [85, 110],
+      "mm": 125,
+      "seasonality": 0.82
+    },
+    {
+      "key": "southeastChina",
+      "lat": [23, 30],
+      "lon": [108, 119],
+      "mm": 1638,
+      "seasonality": 0.56
+    },
+    {
+      "key": "indochina",
+      "lat": [12, 22],
+      "lon": [98, 108],
+      "mm": 1756,
+      "seasonality": 0.89
+    },
+    {
+      "key": "siberia",
+      "lat": [58, 68],
+      "lon": [90, 130],
+      "mm": 456,
+      "seasonality": 0.45
+    },
+    {
+      "key": "westernRussia",
+      "lat": [50, 60],
+      "lon": [30, 50],
+      "mm": 802,
+      "seasonality": -0.03
+    },
+    {
+      "key": "westernEurope",
+      "lat": [44, 55],
+      "lon": [-2, 14],
+      "mm": 1001,
+      "seasonality": -0.01
+    },
+    {
+      "key": "iberiaMaghreb",
+      "lat": [33, 42],
+      "lon": [-8, 8],
+      "mm": 484,
+      "seasonality": -0.54
+    },
+    {
+      "key": "easternUS",
+      "lat": [32, 44],
+      "lon": [-92, -76],
+      "mm": 1225,
+      "seasonality": 0.06
+    },
+    {
+      "key": "dryWesternUS",
+      "lat": [32, 42],
+      "lon": [-118, -106],
+      "mm": 319,
+      "seasonality": -0.05
+    },
+    {
+      "key": "prairie",
+      "lat": [45, 55],
+      "lon": [-112, -100],
+      "mm": 457,
+      "seasonality": 0.58
+    },
+    {
+      "key": "northwestCoast",
+      "lat": [50, 60],
+      "lon": [-135, -122],
+      "mm": 1164,
+      "seasonality": -0.19
+    },
+    {
+      "key": "amazon",
+      "lat": [-8, 3],
+      "lon": [-70, -52],
+      "mm": 2503,
+      "seasonality": 0.25
+    },
+    {
+      "key": "northeastBrazil",
+      "lat": [-12, -5],
+      "lon": [-42, -36],
+      "mm": 751,
+      "seasonality": 0.34
+    },
+    {
+      "key": "chacoPampa",
+      "lat": [-36, -26],
+      "lon": [-64, -56],
+      "mm": 1207,
+      "seasonality": 0.53
+    },
+    {
+      "key": "atacama",
+      "lat": [-28, -18],
+      "lon": [-71, -68],
+      "mm": 140,
+      "seasonality": 0.64
+    },
+    {
+      "key": "patagonia",
+      "lat": [-50, -40],
+      "lon": [-70, -66],
+      "mm": 372,
+      "seasonality": -0.34
+    },
+    {
+      "key": "centralAustralia",
+      "lat": [-30, -20],
+      "lon": [118, 140],
+      "mm": 299,
+      "seasonality": 0.65
+    },
+    {
+      "key": "northernAustralia",
+      "lat": [-17, -12],
+      "lon": [128, 142],
+      "mm": 1076,
+      "seasonality": 0.98
+    },
+    {
+      "key": "easternAustralia",
+      "lat": [-35, -25],
+      "lon": [148, 153],
+      "mm": 660,
+      "seasonality": 0.38
+    },
+    {
+      "key": "indonesia",
+      "lat": [-5, 5],
+      "lon": [100, 118],
+      "mm": 3226,
+      "seasonality": -0.23
+    }
+  ],
+  "bands": [
+    {
+      "lat": [-60, -50],
+      "mm": 1143
+    },
+    {
+      "lat": [-50, -40],
+      "mm": 903
+    },
+    {
+      "lat": [-40, -30],
+      "mm": 662
+    },
+    {
+      "lat": [-30, -20],
+      "mm": 643
+    },
+    {
+      "lat": [-20, -10],
+      "mm": 1172
+    },
+    {
+      "lat": [-10, 0],
+      "mm": 1987
+    },
+    {
+      "lat": [0, 10],
+      "mm": 1732
+    },
+    {
+      "lat": [10, 20],
+      "mm": 792
+    },
+    {
+      "lat": [20, 30],
+      "mm": 569
+    },
+    {
+      "lat": [30, 40],
+      "mm": 577
+    },
+    {
+      "lat": [40, 50],
+      "mm": 619
+    },
+    {
+      "lat": [50, 60],
+      "mm": 688
+    },
+    {
+      "lat": [60, 70],
+      "mm": 548
+    },
+    {
+      "lat": [70, 80],
+      "mm": 292
+    }
+  ]
+}

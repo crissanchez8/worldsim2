@@ -59,7 +59,9 @@ export const Innovations = defineTable(
       key: 'agriculture',
       prerequisites: [],
       requires: { arable: 0.2 },
-      inventionChance: 6.7e-7,
+      // Espera media de ≈ 2.000 años en el mundo entero (12 mundos medianos). Con ≈ 2.700, 1 de cada 12
+      // no salía nunca de la prehistoria.
+      inventionChance: 8.8e-7,
       effects: [], // habilita el cultivo (production)
     },
     {

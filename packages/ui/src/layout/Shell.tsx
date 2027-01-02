@@ -13,7 +13,7 @@ export function TopBar({
   readonly actions?: ReactNode;
 }) {
   return (
-    <header className={css['topBar']}>
+    <header className={css['topBar']} data-covers-map="">
       <div className={css['title']}>{title}</div>
       {center && <div className={css['center']}>{center}</div>}
       <div className={css['actions']}>{actions}</div>

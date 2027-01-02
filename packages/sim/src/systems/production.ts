@@ -42,7 +42,13 @@ export const production: SimSystem = {
     name: 'production',
     phase: 'production',
     cadence: { kind: 'annual' },
-    reads: ['province.knownInnovations', 'province.cropShare', 'pop.province', 'pop.size'],
+    reads: [
+      'province.knownInnovations',
+      'province.cropShare',
+      'province.submerged',
+      'pop.province',
+      'pop.size',
+    ],
     writes: ['province.cropShare'],
     emits: ['subsistence.shifted'],
     produces: ['productionOutput'],
@@ -52,11 +58,16 @@ export const production: SimSystem = {
     const { count, area, arableFraction, habitability } = w.world.provinces;
     const crop = province.column('cropShare');
     const bits = province.column('knownInnovations');
+    const submerged = province.column('submerged');
     const out = w.buffers.productionOutput;
     out.reserve(count);
     const outProvince = out.column('province');
     const outFood = out.column('food');
     for (let p = 1; p <= count; p++) {
+      if (submerged[p - 1] !== 0) {
+        crop[p - 1] = 0;
+        continue;
+      }
       const b = bits[p - 1] ?? 0;
       const area_ = area[p] ?? 0;
       const arable = arableFraction[p] ?? 0;

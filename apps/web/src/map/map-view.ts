@@ -5,8 +5,16 @@
 // API para el resto de la app: `setProvinceColors` (≈1.500 colores RGBA: el relleno político lo
 // pasa P1.3/P1.6), `setSettlements`, `setBattles`, `setVerticalExaggeration`, `onHover`,
 // `onSelect`. Todo texto lo pone la UI (i18n); esta clase no tiene strings visibles.
-import { Color, Fog, PerspectiveCamera, Scene, Vector3, WebGPURenderer } from 'three/webgpu';
-import type { WorldStatic } from '@ws/worldgen';
+import {
+  Color,
+  Fog,
+  Matrix4,
+  PerspectiveCamera,
+  Scene,
+  Vector3,
+  WebGPURenderer,
+} from 'three/webgpu';
+import { meltedShare, seaLevelAt, type WorldStatic } from '@ws/worldgen';
 import { createGpuQueueProbe, type GpuQueueProbe, waitGpuIdle } from './bench/gpu-queue';
 import { FrameRecorder, percentile } from './bench/metrics';
 import { tourPose } from './bench/tour';
@@ -21,10 +29,14 @@ import {
 } from './camera';
 import { CAMERA, LOD_BASE_DISTANCE, MAX_LAND_M, MEASURE, scaleForWidth } from './config';
 import { RiverLayer, MarkerLayer } from './layers';
+import { type Detail, DETAIL_FROM } from '../labels/config';
+import { biomeColors, type ColorMode } from './colors';
+import { Ground } from './ground';
 import type { MapData } from './map-data';
 import {
   createMapTextures,
   createMapUniforms,
+  MODE_INDEX,
   type MapTextures,
   type MapUniforms,
   riverMaterial,
@@ -41,7 +53,7 @@ import type { MapReport } from './report';
 import { semanticState } from './semantic';
 import { MAP_STYLE } from './style';
 import { Terrain } from './terrain';
-import { colorTableTexels } from './textures';
+import { colorTableTexels, groundTexels, shoreLevel } from './textures';
 import { sampleBilinear } from './wrap';
 
 export type Backend = 'webgpu' | 'webgl2';
@@ -98,12 +110,25 @@ const FOG_NEAR_MAX_OF_FAR = 0.7;
 /** Relación de píxeles máxima por defecto (ratio). */
 const DEFAULT_MAX_DPR = 2;
 
-/** Provincia del encuadre inicial: la más habitable (en el primer id si empatan). */
+/**
+ * Dónde se abre el mapa: la provincia con más tierra habitable alrededor (ella y sus vecinas). Mirar
+ * solo la mejor provincia podía abrir en una isla perdida en el océano.
+ */
 function startProvince(world: WorldStatic): number {
-  const { count, habitability } = world.provinces;
+  const { count, habitability, area } = world.provinces;
+  const { offsets, neighbors } = world.graph;
+  const people = (id: number) => (habitability[id] ?? 0) * (area[id] ?? 0);
   let best = 1;
-  for (let id = 2; id <= count; id++) {
-    if ((habitability[id] ?? 0) > (habitability[best] ?? 0)) best = id;
+  let most = -1;
+  for (let id = 1; id <= count; id++) {
+    let around = people(id);
+    for (let e = offsets[id] ?? 0; e < (offsets[id + 1] ?? 0); e++) {
+      around += people(neighbors[e] ?? 0);
+    }
+    if (around > most) {
+      most = around;
+      best = id;
+    }
   }
   return best;
 }
@@ -115,6 +140,10 @@ function nextFrame(): Promise<number> {
 export class MapView {
   onHover: ((pick: MapPick | null, clientX: number, clientY: number) => void) | null = null;
   onSelect: ((province: number) => void) | null = null;
+  /** Después de dibujar cada cuadro. */
+  onFrame: ((time: number) => void) | null = null;
+  /** Cambia cada vez que el suelo se ve distinto (cámara, tamaño o relieve). */
+  stamp = 0;
 
   private readonly renderer: WebGPURenderer;
   private readonly world: WorldStatic;
@@ -137,6 +166,10 @@ export class MapView {
   private readonly maxElevation: number;
   private readonly lodDistance: number;
   private exaggeration: number;
+  private mode: ColorMode = 'political';
+  private groundReady = false;
+  /** Lo que define cómo se ve el suelo, en el último cuadro. */
+  private look: readonly number[] = [];
   private readonly abort = new AbortController();
 
   private pointer: { x: number; y: number } | null = null;
@@ -193,6 +226,7 @@ export class MapView {
     );
 
     this.uniforms = createMapUniforms();
+    this.uniforms.dpr.value = dpr;
     this.textures = createMapTextures(width, height, data.texels);
     const maxHeight = this.maxHeightCells();
     this.terrain = new Terrain(
@@ -216,8 +250,8 @@ export class MapView {
 
     const start = startProvince(world);
     this.pose = {
-      x: options.x ?? world.provinces.centroidX[start] ?? width / 2,
-      z: options.z ?? world.provinces.centroidY[start] ?? height / 2,
+      x: options.x ?? world.provinces.seatX[start] ?? width / 2,
+      z: options.z ?? world.provinces.seatY[start] ?? height / 2,
       distance: options.distance ?? CAMERA.startDistance * scaleForWidth(width),
       pitch: 0,
       yaw: 0,
@@ -254,7 +288,7 @@ export class MapView {
     report.memory = {
       threeTexturesBytes: NaN,
       threeBuffersBytes: NaN,
-      mapTexturesBytes: width * height * (4 + 4 + 2) + tableBytes,
+      mapTexturesBytes: width * height * (8 + 2 + 4) + tableBytes,
       terrainGeometryBytes: this.terrain.geometry.bytes,
       riverBytes: this.rivers.bytes,
     };
@@ -325,6 +359,25 @@ export class MapView {
     this.textures.colors.needsUpdate = true;
   }
 
+  /** Qué pinta el mapa. El suelo se prepara la primera vez que un modo lo necesita. */
+  setMode(mode: ColorMode): void {
+    this.uniforms.mode.value = MODE_INDEX[mode];
+    this.mode = mode;
+    if (this.groundReady || mode === 'political' || mode === 'relief') return;
+    this.groundReady = true;
+    const { biome, fertility, width, height } = this.world.raster;
+    const image = this.textures.ground.image as { data: Uint8Array };
+    image.data.set(groundTexels(biome, fertility, width, height, biomeColors()));
+    this.textures.ground.needsUpdate = true;
+  }
+
+  /** El mar y el hielo de ese año. */
+  setYear(year: number): void {
+    this.uniforms.seaLevel.value = seaLevelAt(year);
+    this.uniforms.shoreLevel.value = shoreLevel(seaLevelAt(year));
+    this.uniforms.melted.value = meltedShare(year);
+  }
+
   setSettlements(markers: readonly SettlementMarker[]): void {
     this.settlements.set(settlementInstances(markers));
     if (this.report.scene) this.report.scene.settlements = markers.length;
@@ -360,16 +413,9 @@ export class MapView {
    * si queda detrás de la cámara. Lo usan las maquetas de P2.2 para ubicar rótulos y símbolos.
    */
   project(x: number, z: number): readonly [number, number] | null {
-    const { raster } = this.world;
-    const W = raster.width;
-    const nearX = x + Math.round((this.camera.position.x - x) / W) * W;
-    const y =
-      Math.max(sampleBilinear(raster.elevation, W, raster.height, x, z), 0) *
-      this.uniforms.heightScale.value;
-    const v = new Vector3(nearX, y, z).project(this.camera);
-    if (v.z > 1) return null;
-    const el = this.renderer.domElement;
-    return [((v.x + 1) / 2) * el.clientWidth, ((1 - v.y) / 2) * el.clientHeight];
+    const ground = this.ground();
+    const at = ground.toScreen({ x, z, m: ground.elevation(x, z) });
+    return at && [at.x, at.y];
   }
 
   /** Celda y provincia bajo un punto de la pantalla (coordenadas de cliente). */
@@ -394,7 +440,7 @@ export class MapView {
       this.limits.far,
     );
     if (!hit) return null;
-    const cell = pickCell(raster, hit.x, hit.z);
+    const cell = pickCell(raster, hit.x, hit.z, this.uniforms.seaLevel.value);
     return cell ? { ...cell, worldX: hit.x, worldZ: hit.z } : null;
   }
 
@@ -412,9 +458,8 @@ export class MapView {
       const m = (o as { material?: { dispose(): void } }).material;
       m?.dispose();
     });
-    for (const t of [this.textures.height, this.textures.ids, this.textures.colors]) {
-      t.dispose();
-    }
+    const { relief, ids, ground, colors } = this.textures;
+    for (const t of [relief, ids, ground, colors]) t.dispose();
     void this.renderer.dispose();
     this.renderer.domElement.remove();
   }
@@ -453,17 +498,52 @@ export class MapView {
     u.shadeScale.value = s.shadeScale;
     u.fillOpacity.value = s.fillOpacity;
     u.politicalBorderPx.value = s.politicalBorderPx;
-    u.settlementMinLevel.value = s.settlementMinLevel;
+    u.settlementMinLevel.value =
+      this.mode === 'political' ? s.settlementMinLevel : s.physicalMinLevel;
     u.provinceBorderAlpha.value = s.provinceBorderAlpha;
     u.riverMinT.value = s.riverMinT;
     u.cameraX.value = cx;
-    const viewHeightPx = Math.max(1, this.renderer.domElement.clientHeight);
+    const el = this.renderer.domElement;
+    const viewHeightPx = Math.max(1, el.clientHeight);
+    const look = [p.x, p.z, p.distance, p.yaw, s.heightScale, el.clientWidth, viewHeightPx];
+    if (look.some((v, i) => v !== this.look[i])) {
+      this.look = look;
+      this.stamp++;
+    }
     u.pxScale.value = (2 * Math.tan(CAMERA_FOV_RAD / 2)) / viewHeightPx;
 
     this.fog.far = this.limits.far * FOG_FAR_OF_CAMERA_FAR;
     this.fog.near = Math.min(p.distance * FOG_NEAR_OF_DISTANCE, this.fog.far * FOG_NEAR_MAX_OF_FAR);
     this.terrain.update(this.camera.position, this.lodDistance, this.options.forcedLod);
     this.rivers.update(cx);
+  }
+
+  /** Una foto de la cámara, para pasar de px a suelo y de vuelta. */
+  ground(): Ground {
+    const el = this.renderer.domElement;
+    const { projectionMatrix, matrixWorldInverse, position } = this.camera;
+    const toClip = new Matrix4().multiplyMatrices(projectionMatrix, matrixWorldInverse);
+    return new Ground({
+      toClip: toClip.elements,
+      fromClip: toClip.clone().invert().elements,
+      eye: [position.x, position.y, position.z],
+      heightScale: this.uniforms.heightScale.value,
+      width: Math.max(1, el.clientWidth),
+      height: Math.max(1, el.clientHeight),
+      reach: this.fog.far,
+      raster: this.world.raster,
+    });
+  }
+
+  /** Cuántos nombres lleva el mapa a esta distancia. */
+  get detail(): Detail {
+    const distance = this.pose.distance / scaleForWidth(this.world.raster.width);
+    return distance >= DETAIL_FROM.far ? 'far' : distance >= DETAIL_FROM.mid ? 'mid' : 'near';
+  }
+
+  /** Nivel desde el que se dibujan los asentamientos. */
+  get symbolsFrom(): number {
+    return this.uniforms.settlementMinLevel.value;
   }
 
   private paused = false;
@@ -500,6 +580,7 @@ export class MapView {
     this.updateCamera(dt);
     for (let i = 0; i < this.options.repeat; i++) this.renderer.render(this.scene, this.camera);
     this.gpuQueue?.mark();
+    this.onFrame?.(time);
     const cpuMs = performance.now() - c0;
     const inFlight = this.gpuQueue ? this.gpuQueue.inFlight : null;
 

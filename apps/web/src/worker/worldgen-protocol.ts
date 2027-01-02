@@ -5,13 +5,18 @@ import {
   transferables,
   type WorldgenStage,
   type WorldParams,
+  type WorldProblem,
+  WorldRejected,
   type WorldStatic,
 } from '@ws/worldgen';
+import { frameBuffers, type GenesisMessage, recordGenesis } from '../genesis/frames';
 
 export interface WorldgenRequest {
   /** Identifica la respuesta (un cliente puede tener varios pedidos en vuelo). */
   readonly id: number;
   readonly params: WorldParams;
+  /** Mandar también lo que va dejando cada etapa, para dibujar la génesis. */
+  readonly genesis?: boolean;
 }
 
 export type WorldgenResponse =
@@ -22,6 +27,7 @@ export type WorldgenResponse =
       readonly index: number;
       readonly total: number;
     }
+  | { readonly type: 'genesis'; readonly id: number; readonly message: GenesisMessage }
   | {
       readonly type: 'done';
       readonly id: number;
@@ -31,7 +37,13 @@ export type WorldgenResponse =
       /** Reloj absoluto al enviar (ms, `timeOrigin + now`): el cliente mide la transferencia. */
       readonly postedAt: number;
     }
-  | { readonly type: 'error'; readonly id: number; readonly message: string };
+  | {
+      readonly type: 'error';
+      readonly id: number;
+      readonly message: string;
+      /** Presente si el planeta se rechazó a propósito: la pantalla explica por qué. */
+      readonly problem?: WorldProblem;
+    };
 
 export type Post = (message: WorldgenResponse, transfer?: Transferable[]) => void;
 
@@ -48,12 +60,29 @@ export function handleWorldgenRequest(request: WorldgenRequest, post: Post): voi
   const { id, params } = request;
   try {
     const t0 = performance.now();
-    const world = generateWorld(params, (stage, index, total) => {
-      post({ type: 'progress', id, stage, index, total });
-    });
+    const inspect = request.genesis
+      ? recordGenesis(
+          (message) => {
+            post({ type: 'genesis', id, message }, frameBuffers(message));
+          },
+          () => performance.now(),
+        )
+      : undefined;
+    const world = generateWorld(
+      params,
+      (stage, index, total) => {
+        post({ type: 'progress', id, stage, index, total });
+      },
+      inspect,
+    );
     const generateMs = performance.now() - t0;
     post({ type: 'done', id, world, generateMs, postedAt: absoluteNow() }, transferables(world));
   } catch (error) {
-    post({ type: 'error', id, message: error instanceof Error ? error.message : String(error) });
+    post({
+      type: 'error',
+      id,
+      message: error instanceof Error ? error.message : String(error),
+      ...(error instanceof WorldRejected && { problem: error.problem }),
+    });
   }
 }

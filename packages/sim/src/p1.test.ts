@@ -1,4 +1,4 @@
-import { generateWorld, type WorldStatic } from '@ws/worldgen';
+import { generateWorld, worldParams, type WorldStatic } from '@ws/worldgen';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { Sim, summarize, yearHash } from './index';
 import { mortality } from './systems/characters';
@@ -12,22 +12,28 @@ vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 let world: WorldStatic;
 let midRun: Uint8Array; // estado al −4000, con agricultura, pueblos, polities y guerras
+const kinds = new Set<string>(); // lo que pasó desde el comienzo hasta ahí
 beforeAll(() => {
-  world = generateWorld({ seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 });
+  world = generateWorld(
+    worldParams({ seed: 1, size: 'small', mapType: 'continents', landFraction: 0.3 }),
+  );
   const sim = Sim.create(world);
-  while (sim.year < -4000) sim.step();
+  while (sim.year < -4000) for (const e of sim.step().events) kinds.add(e.type);
   midRun = sim.snapshot();
 });
 
 describe('rebanada P1 · sistemas juntos', () => {
   it('60 años desde el −4000 con guard de contratos e invariantes en cada tick', () => {
     const sim = Sim.load(world, midRun, { checks: true });
-    const kinds = new Set<string>();
-    for (let i = 0; i < 60; i++) for (const e of sim.step().events) kinds.add(e.type);
+    for (let i = 0; i < 60; i++) sim.step();
     const s = summarize(sim.ctx, sim.year);
     expect(s.activePolities).toBeGreaterThan(5);
     expect(s.farmingProvinces).toBeGreaterThan(50);
-    // Lo que tiene que pasar en 300 años de este mundo (propiedad observable, L-004).
+  });
+
+  it('en ocho mil años mueren gobernantes, cambian fronteras y crecen ciudades', () => {
+    // Toda la historia y no una ventana: cuando la población llega a su techo casi no cambian
+    // fronteras, y el año en que pasa depende de la seed (L-038).
     for (const k of ['ruler.succeeded', 'person.died', 'territory.changed', 'settlement.grew']) {
       expect(kinds.has(k), k).toBe(true);
     }
@@ -47,7 +53,7 @@ describe('rebanada P1 · sistemas juntos', () => {
   });
 
   it('golden: estado al −4000 (si cambia a propósito, subir ENGINE_VERSION y actualizar)', () => {
-    expect(Sim.load(world, midRun).hash()).toBe('fdf064f9d346d36f');
+    expect(Sim.load(world, midRun).hash()).toBe('d822b323cef0908d');
   });
 
   it('la historia tiene forma: agricultura, pueblos y polities antes del −4000', () => {

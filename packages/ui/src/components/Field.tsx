@@ -1,6 +1,7 @@
 // Campos de formulario: rótulo siempre visible, ayuda debajo y el error al lado del campo. Son
 // controles nativos (D73): "Crear" los usa y no paga el peso de Base UI.
 import { type CSSProperties, type ReactNode, useId } from 'react';
+import { cx } from '../cx';
 import { Icon } from '../icons/Icon';
 import css from './Field.module.css';
 import type { Option } from './Segmented';
@@ -124,7 +125,7 @@ export function Slider({
 }
 
 export interface RadioOption<T extends string> extends Option<T> {
-  /** Aclaración corta al lado ("1.500 provincias"). */
+  /** Aclaración: un dato corto ("1.500 provincias") o una oración, según `notes`. */
   readonly note?: string;
 }
 
@@ -135,19 +136,22 @@ export function RadioList<T extends string>({
   value,
   onChange,
   disabled = false,
+  notes = 'beside',
 }: {
   readonly label: string;
   readonly options: readonly RadioOption<T>[];
   readonly value: T;
   readonly onChange: (value: T) => void;
   readonly disabled?: boolean;
+  /** Dónde va la aclaración: al lado si es un dato corto; debajo si es una oración. */
+  readonly notes?: 'beside' | 'below';
 }) {
   const name = useId();
   return (
     <fieldset className={css['field']} disabled={disabled}>
       <legend className={css['label']}>{label}</legend>
       {options.map((o) => (
-        <label key={o.value} className={css['radio']}>
+        <label key={o.value} className={cx(css['radio'], notes === 'below' && css['stacked'])}>
           <input
             type="radio"
             name={name}

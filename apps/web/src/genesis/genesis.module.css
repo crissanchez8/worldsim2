@@ -1,0 +1,52 @@
+/* La génesis: dónde va cada capa. Los colores los pone el pintor con los tokens del mapa. */
+.pictures > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.picture {
+  animation: appear var(--duration-map) linear;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Alto fijo: el texto y la leyenda cambian en cada etapa y no pueden mover lo de abajo. */
+.act {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-5);
+  min-height: 144px;
+}
+
+.act h2 {
+  font: var(--type-heading);
+  text-wrap: balance;
+}
+
+.act p {
+  margin-top: var(--space-2);
+  color: var(--color-ink-secondary);
+}
+
+/* Los 14 biomas necesitan todo el ancho. */
+.act[data-wide] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.act[data-wide] ul {
+  grid-template-columns: repeat(auto-fill, minmax(164px, 1fr));
+  gap: 0 var(--space-3);
+}
+
+@media (width < 1000px) {
+  .act {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

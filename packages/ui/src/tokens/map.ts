@@ -17,6 +17,8 @@ export const MAP = {
   /** Sombra del relieve: violácea, como en Imhof. */
   reliefShadow: '#6c6f8c',
   coast: { color: '#4f7ea3', opacity: 0.65, px: 1 },
+  /** Mar más claro junto a la costa: cuánto en la orilla y hasta dónde llega (px). */
+  shelf: { color: '#ffffff', opacity: 0.22, px: 9 },
   graticule: { color: '#5e8fb8', opacity: 0.16, px: 0.8, degrees: 10 },
   political: {
     /** Opacidad del relleno de cerca (deja ver el relieve) y de lejos (atlas). */
@@ -35,17 +37,25 @@ export const MAP = {
   label: { ink: '#2e2e2e', water: '#2f5f86', halo: '#ffffff', haloPx: 2 },
 } as const;
 
-/** Categórica de los biomas, por clave de contenido (`Biomes`). */
+/**
+ * Categórica de los biomas, por clave de contenido (`Biomes`, D77): cada uno cerca de su color
+ * natural y a ΔE00 ≥ 10 de los otros 13 en las cuatro visiones.
+ */
 export const BIOME_COLOR = {
-  ice: '#e6f3fa',
-  alpine: '#aaa6a4',
-  tundra: '#d5d7c9',
-  taiga: '#648e74',
-  desert: '#f6e7b4',
-  grassland: '#c5c676',
-  temperateForest: '#829a49',
-  savanna: '#dcb13c',
-  tropicalForest: '#327243',
+  ice: '#e5f6fe',
+  alpine: '#a39ea6',
+  tundra: '#c3cbc8',
+  taiga: '#627b6f',
+  temperateForest: '#819125',
+  grassland: '#d2df7e',
+  steppe: '#c6a665',
+  mediterranean: '#9c7754',
+  coldDesert: '#d4c1a7',
+  hotDesert: '#ffefca',
+  savanna: '#e8a90c',
+  monsoonForest: '#789e81',
+  tropicalForest: '#336542',
+  wetland: '#3c8589',
 } as const;
 
 /**

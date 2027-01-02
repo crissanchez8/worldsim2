@@ -30,6 +30,11 @@ describe('zoom semántico v0', () => {
     expect(levels).toEqual([3, 2, 1, 0]);
   });
 
+  it('en los modos físicos, de lejos ninguna; de cerca, solo ciudades', () => {
+    const levels = [600, 300, 60].map((d) => semanticState(d, W, M_PER_CELL, 30).physicalMinLevel);
+    expect(levels).toEqual([Infinity, 2, 2]);
+  });
+
   it('el relieve baja de forma monótona con la distancia', () => {
     let previous = Infinity;
     for (let d = 25; d <= 600; d += 5) {

@@ -41,6 +41,18 @@ export function createEventTypes() {
       threshold: 0.05,
       significance: (d) => TERRITORY_SIGNIFICANCE[d.data.cause],
     }),
+    seaFlooded: registry.define<{ readonly displaced: number }>({
+      key: 'sea.flooded',
+      threshold: 0.2,
+      significance: (d) => 0.2 + 0.4 * logScale(d.data.displaced, 10_000),
+    }),
+    /** El agua cortó el paso: `provinces` quedaron separadas del resto. */
+    seaIsolated: registry.define<{ readonly provinces: number; readonly population: number }>({
+      key: 'sea.isolated',
+      threshold: 0.4,
+      significance: (d) =>
+        d.data.population > 0 ? 0.4 + 0.4 * logScale(d.data.population, 10_000) : 0,
+    }),
     subsistenceShifted: registry.define<{
       readonly cropShare: number;
       readonly population: number;
@@ -90,6 +102,11 @@ export function createEventTypes() {
       key: 'settlement.declined',
       threshold: 0.1,
       significance: (d) => Math.min(1, 0.05 + 0.12 * d.data.from),
+    }),
+    settlementAbandoned: registry.define<{ readonly level: number }>({
+      key: 'settlement.abandoned',
+      threshold: 0.2,
+      significance: (d) => Math.min(1, 0.2 + 0.12 * d.data.level),
     }),
     polityFormed: registry.define<{ readonly capital: number; readonly population: number }>({
       key: 'polity.formed',

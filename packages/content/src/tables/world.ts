@@ -21,9 +21,9 @@ export const WorldSizes = defineTable(
   }),
   [
     // Para tests y desarrollo: 4 veces menos celdas (de ~39 km), provincias más grandes.
-    { key: 'small', width: 1024, height: 512, provinceTarget: 400, seaZoneTarget: 80 },
+    { key: 'small', width: 1024, height: 512, provinceTarget: 400, seaZoneTarget: 110 },
     // Por defecto (D21; spike A: 2048×1024 a 60 fps). Celdas de ~19,6 km.
-    { key: 'medium', width: 2048, height: 1024, provinceTarget: 1500, seaZoneTarget: 250 },
+    { key: 'medium', width: 2048, height: 1024, provinceTarget: 1500, seaZoneTarget: 400 },
   ],
 );
 
@@ -33,39 +33,75 @@ export const MapTypes = defineTable(
     key: z.string(),
     /** Placas tectónicas (count). */
     plates: count,
-    /** Placas continentales (count, ≤ plates): donde se concentra la tierra. */
-    continentalPlates: count,
-    /** Si las continentales se eligen vecinas entre sí (un supercontinente). */
-    clustered: z.boolean(),
-    /** Peso del ruido frente a las placas (ratio): más alto = costas más recortadas e islas. */
-    noiseWeight: z.number().positive(),
+    /** Continentes (count, ≤ plates): cada uno viaja sobre una placa, sin tener su forma. */
+    continents: count,
+    /** Radio del continente más grande sobre el del más chico (ratio). */
+    sizeSpread: z.number().min(1),
+    /**
+     * Cómo se reparten: cada uno por su lado, juntos en un supercontinente o en anillo alrededor de
+     * una placa oceánica (un mar casi cerrado).
+     */
+    layout: z.enum(['spread', 'cluster', 'ring']),
+    /** Peso del ruido en la costa (ratio): más alto = costas recortadas, islas y mares interiores. */
+    coastNoise: z.number().positive(),
     /** Fracción de tierra sugerida (fraction) para la pantalla de crear mundo. */
     defaultLandFraction: fraction,
   }),
   [
     {
       key: 'continents',
-      plates: 16,
-      continentalPlates: 6,
-      clustered: false,
-      noiseWeight: 0.45,
+      plates: 15,
+      continents: 6,
+      sizeSpread: 2.2,
+      layout: 'spread',
+      coastNoise: 1.7,
       defaultLandFraction: 0.3,
     },
     {
       key: 'pangaea',
-      plates: 14,
-      continentalPlates: 5,
-      clustered: true,
-      noiseWeight: 0.4,
+      plates: 13,
+      continents: 5,
+      sizeSpread: 1.6,
+      layout: 'cluster',
+      coastNoise: 1.4,
       defaultLandFraction: 0.3,
     },
     {
       key: 'archipelago',
-      plates: 32,
-      continentalPlates: 10,
-      clustered: false,
-      noiseWeight: 0.8,
+      plates: 26,
+      continents: 18,
+      sizeSpread: 2.4,
+      layout: 'spread',
+      coastNoise: 2.6,
       defaultLandFraction: 0.2,
+    },
+    {
+      key: 'smallContinents',
+      plates: 22,
+      continents: 13,
+      sizeSpread: 1.4,
+      layout: 'spread',
+      coastNoise: 1.5,
+      defaultLandFraction: 0.27,
+    },
+    {
+      key: 'inlandSea',
+      plates: 15,
+      continents: 8,
+      sizeSpread: 1.7,
+      layout: 'ring',
+      coastNoise: 1.7,
+      defaultLandFraction: 0.35,
+    },
+    {
+      // Casi todo ruido: penínsulas, golfos e islas de todos los tamaños, sin continentes claros.
+      key: 'fractal',
+      plates: 18,
+      continents: 9,
+      sizeSpread: 2,
+      layout: 'spread',
+      coastNoise: 4,
+      defaultLandFraction: 0.3,
     },
   ],
 );

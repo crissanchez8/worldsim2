@@ -12,7 +12,7 @@ export const SPEEDS = [
 ] as const;
 
 /** Marcas cada 2.000 años, con la fecha final. */
-const TICKS = [1, 2001, 4001, 6001, 8001, 10001, 12001, END_K].map((k) => ({
+export const TICKS = [1, 2001, 4001, 6001, 8001, 10001, 12001, END_K].map((k) => ({
   k,
   label: yearOfK(k),
 }));

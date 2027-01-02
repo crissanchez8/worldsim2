@@ -1,6 +1,6 @@
 // Cliente tipado del Worker de simulación: eventos de la corrida (listo, lotes, errores) y una
 // promesa por pedido (estado completo, guardar).
-import type { WorldStatic } from '@ws/worldgen';
+import type { SimWorld } from '@ws/worldgen';
 import type { EntityRef, SimRequest, SimResponse } from './sim-protocol';
 
 /** Lo mínimo de un `Worker` que usa el cliente. */
@@ -68,8 +68,8 @@ export class SimClient {
     };
   }
 
-  /** El mundo va copiado (el mapa se queda con el suyo); el archivo, transferido. */
-  init(world: WorldStatic, file?: Uint8Array): void {
+  /** El mundo va copiado y sin ráster (el mapa se queda con el suyo); el archivo, transferido. */
+  init(world: SimWorld, file?: Uint8Array): void {
     this.worker.postMessage(
       { type: 'init', world, ...(file ? { file } : {}) },
       file ? [file.buffer as ArrayBuffer] : [],

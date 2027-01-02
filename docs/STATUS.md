@@ -5,12 +5,12 @@
 
 | | |
 |---|---|
-| **Última actualización** | 2026-12-29 |
-| **Fase actual** | P2 cerrada; la próxima es P3 — El planeta físico |
-| **Estado** | ✅ P2 cerrada el 2026-12-29 (OK de Cristian) · [REPORT](phases/P02/REPORT.md) · PR #3 listo para su revisión |
-| **Próximo paso** | Cristian revisa y mergea el PR #3 (conviene mirar antes el preview en Safari) → P3 en una sesión nueva con `docs/prompts/P03-planeta.md`, que empieza por el BRIEF |
-| **Bloqueos** | P3 espera el merge del PR #3 |
-| **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0 y P1 mergeadas (PR #1 y #2) · rama `phase/p02-diseno` · producción en https://worldsim2.pages.dev |
+| **Última actualización** | 2027-01-01 |
+| **Fase actual** | P3 — El planeta físico |
+| **Estado** | 🧪 P3 terminada, esperando el checkpoint 4 y el OK de cierre de Cristian (checkpoints 1, 2 y 3 aprobados: D84, D87 y D101–D103) · [REPORT](phases/P03/REPORT.md) · [checkpoint 4](phases/P03/checkpoint-4.md) · [BRIEF](phases/P03/BRIEF.md) · P2 mergeada a `main` (PR #3, ebd43e8) |
+| **Próximo paso** | Cristian revisa el checkpoint 4. Con su OK: subir la rama, abrir el PR, regenerar la base del bench del CI, medir Firefox y Safari en el preview y registrar el cierre en `decisions.md`. Después, P4 con `docs/prompts/P04-gente.md` |
+| **Bloqueos** | Ninguno |
+| **Repo** | https://github.com/crissanchez8/worldsim2 · `main` con P0, P1 y P2 mergeadas (PR #1, #2 y #3) · rama `phase/p03-planeta` (local) · producción en https://worldsim2.pages.dev |
 
 ## Fases
 
@@ -19,7 +19,7 @@
 | P0 Fundaciones de arquitectura | ✅ cerrada | [BRIEF](phases/P00/BRIEF.md) | [REPORT](phases/P00/REPORT.md) | 2026-10-16 |
 | P1 Rebanada vertical | ✅ cerrada | [BRIEF](phases/P01/BRIEF.md) | [REPORT](phases/P01/REPORT.md) | 2026-10-19 |
 | P2 Dirección de diseño y DS | ✅ cerrada | [BRIEF](phases/P02/BRIEF.md) | [REPORT](phases/P02/REPORT.md) | 2026-12-29 |
-| P3 El planeta físico | ⚪ | — | — | — |
+| P3 El planeta físico | 🧪 en QA | [BRIEF](phases/P03/BRIEF.md) | [REPORT](phases/P03/REPORT.md) | — |
 | P4 Gente y sustento | ⚪ | — | — | — |
 | P5 Conocimiento | ⚪ | — | — | — |
 | P6 Economía | ⚪ | — | — | — |
@@ -34,6 +34,127 @@
 Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA · ✅ cerrada
 
 ## Handoff de la última sesión
+- **2027-01-01 (sesión P3-1, P3.14 hecha; motor 0.9.0):**
+  - **la población volvió al nivel de P2** corrigiendo la tierra cultivable, que estaba casi a la mitad de la que tiene la Tierra (D105). `ws earth` ahora la mide y un test la vigila. El ajuste de alturas no cambia (D106);
+  - **30 planetas:** 28 en verde (se piden 27). **80 historias** (30 de continentes y 10 de cada otro mapa): 0 errores y 0 choques de color;
+  - **una historia falla:** la pangea 8 no tiene estados en el año 1, porque la agricultura es un sorteo y salió tarde. Lo resuelve P4.4;
+  - **tiempos:** mundo mediano en 9,4 s en Node y 8,3 s en Chrome; historia completa en 31 s, sin trabas. Bench dentro del presupuesto;
+  - E2E de la web 15 de 16 (la que falla abre Firefox, L-012), galería 28 de 28, determinismo idéntico en Node y Chromium;
+  - líneas base de P3 en `docs/phases/P03/`; la de `ws geo` del motor 0.1.3 pasó a `docs/phases/P02/`. `model.md` v1.2, REPORT, prompt de P4 y checkpoint 4 escritos;
+  - **sin medir:** Firefox y Safari (Cristian, o el preview cuando se suba la rama). **Al subirla,** el bench del CI va a marcar una regresión contra la base de P1: hay que regenerarla desde el artefacto `bench-ci`.
+
+- **2027-01-01 (sesión P3-1, P3.13 hecha):**
+  - **el mapa 3D ya se ve como la maqueta aprobada (D102):** cinco modos con su leyenda, costas y fronteras sin escalones, y nombres de estados, mares, capitales, cordilleras, ríos y ciudades. Los nombres siguen el terreno al mover la cámara, no quedan debajo de un panel y cambian con el idioma;
+  - **rendimiento en Chrome con GPU real, mundo mediano, doble densidad:** 60 fps y 0 tirones en el recorrido de 15 s. Arrastrando en el año 1000 con la historia corriendo a 2×, 1 cuadro perdido en 8 s, igual que sin nombres (D104). "Crear", 320 kB (tope 340);
+  - **WebGL2** se ve igual que WebGPU en las dos vistas comparadas;
+  - E2E nuevas del mapa 4 de 4 y galería 28 de 28. La E2E que falla acá abre Firefox, que no arranca en esta Mac (lo corre el CI). **Sin medir:** Firefox y Safari;
+  - las E2E de la galería usan ahora el puerto 4179: compartían el de la web y una suite probaba el sitio de la otra (L-053);
+  - **visto y no tocado:** los ríos tienen espinas cortas en diagonal, que vienen de la grilla del motor; a 640 px de ancho, las dos primeras fechas de la línea de tiempo se tocan;
+  - el motor no cambió: sigue en 0.8.0 con las mismas huellas.
+
+- **2027-01-01 (sesión P3-1, checkpoint 3 aprobado; P3.12 hecha):**
+  - Cristian aprobó las dos maquetas (D101, D102). **El mapa de la app es 3D y sigue siéndolo** (D103): las maquetas planas definen colores, modos y nombres; los modelos 3D de ciudades, bosques y vida llegan en P12;
+  - **"Crear" nueva:** seis planetas listos con su imagen, "Ajustar a mano" plegado y "A medida" cuando se toca un control;
+  - **la génesis se ve mientras el motor trabaja:** placas, montañas, erosión, lluvia, ríos, biomas, suelos y provincias, con los nombres de los mares al final. Son los datos reales de cada etapa; el mundo sale idéntico con génesis o sin ella. Nunca demora la generación: si dos etapas llegan juntas, se saltea una;
+  - **en Chrome con GPU real:** mundo mediano, 9,0 s desde el botón hasta que se abre; chico, 2,8 s; sin tareas largas en la página. "Crear", 317 kB de JS principal (tope 340);
+  - las imágenes de los planetas se regeneran con `node apps/web/scripts/planet-images.mjs` (20 s). Hay que correrlo si cambia el worldgen;
+  - E2E de "Crear" 5 de 5, galería 28 de 28, axe sin fallas a 1440, 640 y 375 px y en inglés. De 16 roturas a propósito se detectan 15; la otra solo quita un atajo de velocidad. **Sin medir:** Firefox;
+  - `labels/` (ubicar y dibujar nombres sobre una curva) está hecho para reutilizarse en P3.13.
+
+- **2027-01-01 (sesión P3-1, maquetas del checkpoint 3):**
+  - dos páginas nuevas en la galería, `#/crear` y `#/atlas`, con datos reales del motor 0.8.0. Qué
+    proponen y qué no prueban: [`phases/P03/checkpoint-3.md`](phases/P03/checkpoint-3.md);
+  - **se frena acá:** P3.12 y P3.13 no se cablean sin el OK de Cristian;
+  - determinismo del 0.8.0: Node y Chromium dan la misma huella en la corrida completa. En Chrome, el
+    mundo mediano llega a 1900 en unos 35 s desde que se abre el link (una sola corrida, sin ventana).
+
+- **2027-01-01 (sesión P3-1, P3.11 hecha):**
+  - **seis tipos de mapa (motor 0.8.0, D97):** se suman continentes chicos, mar interior y costas fractales. Cada uno cambia placas, continentes y costa, no es un filtro;
+  - **edad, temperatura y lluvia** en "Crear", en el link y en la CLI (`--age --temp --rain`), con palabras y unidades. Con los valores de siempre el planeta es idéntico al de 0.7.0 (4 de 4 mundos, 67 campos cada uno) y las 30 historias de continentes también; cambian solo las huellas (D99);
+  - **un planeta donde casi no se puede vivir se rechaza** y dice cuántas provincias buenas hay, cuántas hacen falta y qué probar (D98). La tierra va ahora de 10 % a 80 %;
+  - **mundos de otra versión:** no se abren ni se importan; se explican y se pueden exportar o borrar (D100);
+  - **30 planetas medianos, cinco de cada tipo:** 28 de 30 con todo en verde (objetivo 27). Fallan mar interior 5 (desierto, 66 % y pide 70) y pangea 14 (cordilleras). Ningún criterio se aflojó. La lista de mundos no es la misma que antes: no compara con la línea base vieja;
+  - **60 historias** (30 de continentes y 10 de cada tipo nuevo): 0 errores, 0 choques de color y 20 estados como mínimo en el 1 d.C. La población sigue fuera de la banda desde el 1500 (D83, D90). En los extremos de tierra, 2 de los mundos chicos probados no tenían estados en el 1 d.C.: la agricultura tarda por azar;
+  - **hallazgo para P3.14:** el ajuste de alturas está al tope en 12 de 15 mundos y no llega a la tierra alta que pide (D99). Viene de P3.1;
+  - **tiempo:** mundo mediano 9,55 s en Node (tope 12). "Crear", 300 kB (tope 340);
+  - los tests nuevos se probaron con 33 roturas a propósito: se detectan todas (al principio, cuatro no: L-050);
+  - E2E nuevo de "Crear" (3 de 3) y el de siempre, 5 de 6: la que falla abre Firefox, que no arranca acá (lo corre el CI). **Sin medir:** Firefox en 0.8.0, y Chrome con `measure-live`;
+  - al subir la rama sigue pendiente regenerar la línea base del bench del CI. LEARNINGS L-049 y L-050. Rama sin subir.
+
+- **2027-01-01 (sesión P3-1, P3.9 hecha):**
+  - **el mar sube (motor 0.7.0, D75, D94–D96):** de −80 m en el 12.000 a.C. al nivel de hoy en el 500 a.C. Según el mundo, entre 116 y 318 provincias (3 a 11 % de la tierra inicial) quedan bajo el agua en su año;
+  - **la gente se muda** a las provincias vecinas secas con su cultura y lo que sabe hacer. El asentamiento desaparece, la capital se muda y un estado sin tierra seca termina. En las corridas medidas nadie murió por la inundación;
+  - **pueblos aislados:** unas 10 veces por historia el agua corta un paso de tierra con gente del otro lado. P4 lo usa para culturas e idiomas;
+  - **se ve:** la costa y el hielo cambian con el año, también al rebobinar; los ríos llegan hasta la costa de entonces; hay eventos nuevos, con ícono, y la ficha dice "bajo el mar desde…". Revisado en Chrome en dos mundos y cuatro fechas;
+  - **el hielo solo se dibuja:** no afecta a la población hasta P4 (D75). La curva del mar es aproximada (D94);
+  - **30 mundos medianos:** 27 de 30 con todo en verde, igual que antes y con las mismas tres pangeas (5, 11 y 14);
+  - **30 historias:** 0 errores, 0 choques de color y 25 estados como mínimo en el 1 d.C. La población cambia 7 % en el 10.000 a.C. y nada desde el 5000 a.C. (mediana semilla a semilla). Sigue pendiente la recalibración de P3.14 (D83, D90);
+  - **tiempo:** mundo mediano **9,7 s** en Node (antes 11,3; tope 12). El ruido por filas y el montículo se reescribieron con los mismos bits. "Crear", 298 kB (tope 340);
+  - los tests nuevos se probaron con 46 roturas a propósito: se detectan todas (al principio, seis no);
+  - `pnpm check` en verde; determinismo Node = Chromium en la corrida completa; galería 25 de 25; E2E de la web 5 de 6 (la que falla abre Firefox, que no arranca acá: lo corre el CI). Una de las cinco se cortó por tiempo en la primera pasada, con la Mac en reposo, y pasó sola. **Sin medir:** tiempos en Chrome con GPU real en 0.7.0, y Firefox;
+  - al subir la rama sigue pendiente regenerar la línea base del bench del CI. LEARNINGS L-046 a L-048. Rama sin subir.
+
+- **2026-12-31 (sesión P3-1, P3.10 hecha):**
+  - **provincias nuevas (motor 0.6.0, D91):** más chicas donde la tierra admite más gente, con fronteras que tienden a ríos grandes y crestas. Las islas chicas se suman a la costa cercana o forman archipiélagos;
+  - **mares (D92):** aguas costeras y océano abierto por separado, y estrechos de hasta 100 km. La corriente por zona queda para cuando haya navegación;
+  - **nombres provisorios (D93)** para provincias, mares, cordilleras y ríos. Se ven en la ficha, los eventos y el rótulo al pasar el mouse; las cordilleras, recién con los rótulos de P3.13;
+  - ciudades, batallas y cámara usan el **asiento** de la provincia, siempre en tierra;
+  - **el Worker de simulación ya no recibe el ráster:** 80 MB → 0,3 MB por mundo mediano;
+  - **30 mundos medianos:** 27 de 30 con todo en verde (antes 18; objetivo 27). Provincias: 30 de 30 en sus dos criterios (antes 26 y 20). Fallan pangea 5 (bioma por fila), pangea 11 (desierto) y pangea 14 (cordilleras). Está justo en el objetivo: cualquier cambio del planeta obliga a repetirlo;
+  - **30 historias:** 0 errores, 0 choques de color y todas con estados en el 1 d.C. (25 el mínimo);
+  - **población:** igual que en 0.5.0 (12 semillas, 1 d.C.: +4 % en la mediana, 0 % semilla a semilla). Sigue pendiente la recalibración de P3.14 (D83, D90): en 1500 y 1900 ninguna de las 30 llega a la banda del Apéndice A;
+  - **tiempo:** mundo mediano 11,3 s en Node (dos corridas; antes 9,7; tope 12). **Queda poco margen:** si P3.9 o P3.11 suman trabajo al worldgen, hay que optimizar antes. "Crear", 299 kB (tope 340);
+  - determinismo Node = Chromium en la corrida completa; E2E de la web 5 de 6 (la que falla abre Firefox, que no arranca acá: lo corre el CI). **Sin medir:** Chrome con GPU real en 0.6.0 y Firefox;
+  - los tests nuevos se probaron con 40 roturas a propósito: 37 se detectan; una no cambia el resultado y las otras dos solo cambian el hash fijo;
+  - al subir la rama sigue pendiente regenerar la línea base del bench del CI. LEARNINGS L-044 y L-045. Rama sin subir.
+
+- **2026-12-30 (sesión P3-1, checkpoint 2 aprobado; P3.6, P3.7 y P3.8 hechas):**
+  - Cristian aprobó los dos límites de `ws geo` (D87);
+  - **suelos (motor 0.5.0):** 14 clases por material, clima y edad, con fertilidad, laboreo y tierra cultivable; loess a sotavento de desiertos y hielo, limo en las llanuras de inundación;
+  - **yacimientos:** cobre, estaño, hierro, oro, plata, carbón y sal según el origen de la roca, con toneladas y accesibilidad. Piedra, arcilla y madera, como parte de cada provincia (D88);
+  - **23 especies silvestres** con clima propio y continente de origen; siempre hay un continente pobre en grandes mamíferos si hay más de uno (D89);
+  - **se ven en la ficha de cada provincia** (D82): paisaje, suelo, materiales, yacimientos y especies. Todavía no afectan la historia, salvo la tierra cultivable;
+  - **30 mundos medianos:** 18 de 30 con todo en verde (objetivo 27). De los 12 que faltan, casi todo es provincias (P3.10): 26 y 20 de 30 en sus dos criterios;
+  - **la historia empeoró y queda pendiente (D90):** ≈ 14 % menos población en el 1 d.C. y ≈ 17 % menos en 1900, medido en 12 semillas nuevas contra el motor 0.4.0. En las semillas 1, 7 y 11 un continente queda además sin agricultura en el 1 d.C. Se recalibra en P3.14 (D83);
+  - **historia** en 24 semillas: 0 errores, 0 choques de color y todas con estados en el 1 d.C. (6–120);
+  - **tiempo:** mundo mediano 9,7 s en Node (tope 12); "Crear", 299 kB (tope 340);
+  - determinismo Node = Chromium en la corrida completa; E2E de la web 5 de 6 (la que falla abre Firefox, que no arranca acá: lo corre el CI). **Sin medir:** Chrome con GPU real en 0.5.0 y Firefox;
+  - los tests nuevos se probaron con 37 roturas a propósito: las 37 se detectan (al principio, 25);
+  - al subir la rama sigue pendiente regenerar la línea base del bench del CI. LEARNINGS L-041 a L-043. Rama sin subir.
+
+- **2026-12-30 (sesión P3-1, checkpoint 1 aprobado; P3.3 y P3.4 hechas; checkpoint 2 listo):**
+  - Cristian aprobó el relieve, los tres umbrales y más tierra cerca de los polos (D84): pasó de ≈ 8 a ≈ 16 % más allá de 60°;
+  - **clima nuevo (motor 0.4.0):** temperatura con interior de continente y corrientes; vientos en dos dimensiones; humedad en tres momentos del año, con sombra de lluvia, monzones y desiertos de costa oeste. **14 biomas** por aridez (D85), bordes irregulares y campo de vegetación;
+  - **`ws earth`** (D86) compara el clima con la lluvia real en 27 regiones: correlación 0,84, error típico ×1,57. Los parámetros se ajustaron contra esa misma lluvia: es un piso, no una validación independiente;
+  - **30 mundos medianos:** bioma por fila 61 → 52 % (cumplen 22 de 30, antes 1); 11 de 30 con todo en verde (antes 1). Las 10 pangeas fallan por desierto en el ecuador. Provincias: 26 y 20 de 30 (P3.10);
+  - **para decidir (checkpoint 2):** la Tierra misma da 55–59 % de bioma por fila, sobre el límite de 55; y las pangeas tienen el centro del ecuador seco, como la real en el Pérmico;
+  - **historia** en 12 semillas: 0 errores, 0 choques de color, todas con estados en el 1 d.C. (38–91). La semilla 1 inventa la agricultura en 5342 a.C. y no llega a tener ciudad: se ajusta con D83 al cerrar P3;
+  - **tiempo:** mundo mediano 8,4 s en Node (tope 12); el clima, 0,8 s. `pnpm check` en verde; determinismo Node = Chromium en la corrida completa; E2E de la web 5 de 6 (la que falla abre Firefox, que no arranca acá: lo corre el CI). **Sin medir:** Chrome con GPU real en 0.4.0 y Firefox;
+  - los tests nuevos se probaron con 25 roturas a propósito: las 25 se detectan (al principio, 15);
+  - **limitaciones conocidas:** Congo, este de EE. UU. y Chaco secos de más; nordeste de Brasil y Patagonia húmedos de más; Roma y Argel no salen mediterráneas;
+  - al subir la rama sigue pendiente regenerar la línea base del bench del CI. LEARNINGS L-039 y L-040. Rama sin subir.
+
+- **2026-12-30 (sesión P3-1, P3.0, P3.1, P3.2 y P3.5 hechas; checkpoint 1 listo):**
+  - **`ws geo`** mide N planetas contra los criterios de P3; línea base del motor 0.1.3 en `docs/phases/P02/geo-baseline.json`;
+  - **planeta nuevo (motor 0.3.0):** placas y continentes separados, cordilleras, fosas, arcos de islas y volcanes; erosión a dos resoluciones con sedimento y deltas; lagos dulces y salados según lluvia y evaporación; orden de los ríos, navegabilidad y llanuras de inundación;
+  - **30 semillas medianas** (antes → ahora): ríos rectos 27 → 5 %; tramo recto más largo 2.103 → 526 km; tierra sobre 2.000 m entre 5 y 20 % en 30 de 30 (antes 9); costa que copia un borde de placa 31 → 5 %. **Todavía 1 de 30 con todo en verde:** falta el bioma por fila (61 %, objetivo ≤ 55 %), que es P3.3 y P3.4. Provincias: 28 y 27 de 30 en sus dos criterios (P3.10);
+  - **tiempo del mundo mediano:** 7,3 s en Node (tope 12) y 6,9 s en Chrome (tope 20). ADR-009;
+  - **historia sobre los planetas nuevos** (12 semillas): 0 fallos, 0 choques de color, todos con agricultura después de ajustar su probabilidad (D83, provisoria);
+  - el mapa abre sobre la región más habitable (antes podía abrir en el océano);
+  - `pnpm check` en verde; determinismo Node = Chromium en la corrida completa; E2E de la web en Chromium 5 de 6 (la que falla abre Firefox). **Sin verificar:** Firefox, porque el de Playwright no arranca en esta máquina ("Could not find profile folder"); lo corre el CI al subir la rama;
+  - **al subir la rama:** la línea base del bench del CI es la de P1 y el worldgen ahora tarda 1,9 veces más, a propósito; el CI corta en 2. Hay que regenerarla con el artefacto `bench-ci`;
+  - **para decidir:** hay poca tierra cerca de los polos (3–14 % más allá de 60°), y eso deja poca tundra y hielo;
+  - LEARNINGS L-036 a L-038. Rama `phase/p03-planeta`, sin subir.
+
+- **2026-12-30 (sesión P3-1, apertura de P3):**
+  - leídos los docs de arranque, el worldgen entero y lo que lo consume (mapa, "Crear", simulación); rama `phase/p03-planeta` creada desde `main`;
+  - **`docs/phases/P03/BRIEF.md` escrito** (📋 en revisión), con el punto de partida medido en 18 mundos y 7 decisiones 🔶. BRIEF y STATUS quedan sin commitear hasta la aprobación;
+  - **hallazgos:** la altura es inestable entre semillas (2–60 % de la tierra sobre 2.000 m); la erosión en TypeScript entra en tiempo, pero no arregla sola cordilleras ni costas, así que la tectónica va primero; el Worker de simulación recibe una copia del ráster (48 MB) que no usa;
+  - **corrige al plan:** en el 12.000 a.C. el mar estaba cerca de −80 m, no de −120 (estimado desde dos fuentes); `troika-three-text` no dibuja bien con WebGPU según el foro de three.js;
+  - **sin verificar:** el valor publicado del nivel del mar para el 12.000 a.C. y la licencia de los datos de lluvia de GPCP;
+  - sin código en el repo: los scripts de medición eran descartables;
+  - **próximo:** la respuesta de Cristian.
+
 - **2026-12-29 (cierre de P2):** Cristian dio el OK de cierre, que confirma D74 (voz). CI en verde. El PR #3 salió de borrador y espera su revisión y merge. Sigue sin verificar Safari.
 - **2026-12-28 (sesión P2-1, P2.10 hecha y P2.12 lista para el OK):**
   - Cristian aprobó el 🎨 checkpoint 3;
@@ -387,4 +508,4 @@ Leyenda: ⚪ pendiente · 📋 BRIEF en revisión · 🟢 en curso · 🧪 en QA
   Plan aprobado como v1.0. No hay código todavía.
 
 ## Decisiones pendientes
-- Ninguna. BRIEF de P2 aprobado tal cual (D58–D67). La próxima decisión es la dirección y el nombre, en el checkpoint 🎨 1.
+- Ninguna. BRIEF de P3 aprobado tal cual (D75–D82).

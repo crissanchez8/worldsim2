@@ -414,6 +414,188 @@
 - **Cómo detectarlo antes:** `fitsAt200` en el E2E, que ahora corre en crear, vivo, resumen y ficha.
 - **Promovido a CLAUDE.md:** no (está en la checklist de `design-system.md` §10).
 
+### L-036 · Mirar la app, no solo las métricas del worldgen
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** observación propia (medición en Chrome para el ADR-009)
+- **Contexto:** `ws geo` daba bien en los 30 mundos y `ws health` no tenía fallos.
+- **Qué pasó:** la captura de la app mostraba el año 1500 d.C. en "Prehistoria": en ese mundo nadie inventó la agricultura. Además el mapa abría sobre el océano.
+- **Causa raíz:** `ws health` muestra medianas; un mundo sin historia se pierde entre 12. La espera media de la invención dependía de la tierra cultivable, que cambió con el relieve.
+- **Regla:** cada cambio del planeta se prueba también con la historia completa, y se miran los casos extremos ("nunca pasó"), no solo la mediana.
+- **Cómo detectarlo antes:** la columna "nunca" de los hitos en `ws health`.
+- **Promovido a CLAUDE.md:** no.
+
+### L-037 · Un test nuevo que pasa a la primera no prueba nada hasta romper el código
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** observación propia (tests de erosión e hidrología)
+- **Contexto:** 12 tests nuevos en verde al primer intento.
+- **Qué pasó:** de 10 errores puestos a propósito, 4 no los notaba nadie. El terreno de prueba era demasiado suave (nada para cavar bajo el lago) y con tanta lluvia que toda celda era río.
+- **Regla:** al agregar tests de una fórmula, romper cada línea importante y ver que alguno falle (amplía L-004). El terreno sintético tiene que tener el caso que se quiere probar: pendiente fuerte, meseta pareja, ladera junto al río.
+- **Cómo detectarlo antes:** el mismo control, como paso fijo.
+- **Promovido a CLAUDE.md:** no.
+
+### L-038 · Un test que espera un evento en una ventana corta mide la suerte de la semilla
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** observación propia (`p1.test.ts`)
+- **Contexto:** el test corría 60 años con el guard de contratos y pedía ver muertes, conquistas y ciudades que crecen.
+- **Qué pasó:** cada cambio del planeta lo rompía por un evento distinto, sin que hubiera ningún error. Alargar la ventana a 150 años no alcanzó y lo volvió lento.
+- **Regla:** separar lo caro (guard, pocos años) de lo estadístico (sin guard, mil años).
+- **Cómo detectarlo antes:** el test falla al cambiar la semilla.
+- **Promovido a CLAUDE.md:** no.
+
+### L-039 · Un ajuste automático tapa los errores del modelo
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** observación propia (ajuste del clima contra la lluvia de la Tierra)
+- **Contexto:** 40 parámetros del clima buscados por un programa que minimiza la diferencia con la lluvia medida.
+- **Qué pasó:** el cálculo de la humedad cortaba antes de terminar, y el ajuste lo compensaba con valores raros (mezcla enorme, aire del mar a mitad de humedad). El error bajaba y el modelo era peor.
+- **Causa raíz:** se ajustó sin comprobar antes que el resultado no dependiera de la cantidad de vueltas del cálculo.
+- **Regla:** antes de ajustar, duplicar las vueltas y ver que el resultado casi no cambie. Al ajustar, anclar cada parámetro a su valor físico y mirar los que terminan en el borde de su rango.
+- **Cómo detectarlo antes:** el mismo control de vueltas; un parámetro pegado a su límite.
+- **Promovido a CLAUDE.md:** no.
+
+### L-040 · Una regla corregida se prueba con casos que no se usaron para corregirla
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** observación propia (tabla de biomas)
+- **Contexto:** tres lugares conocidos daban el bioma equivocado (Berlín, Omaha, Astaná).
+- **Qué pasó:** los umbrales nuevos arreglaban los tres y rompían un cuarto que no estaba en la lista: Santiago de Chile pasaba a estepa.
+- **Regla:** al mover un umbral para arreglar unos casos, sumar en el mismo cambio casos nuevos a cada lado de la frontera.
+- **Cómo detectarlo antes:** la lista de lugares de `tables.test.ts`, ahora con 25.
+- **Promovido a CLAUDE.md:** no.
+
+### L-041 · Los centroides de provincia están en celdas, no en km
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** error propio (alcance de las especies)
+- **Contexto:** la expansión de cada especie desde su foco tiene un tope en km.
+- **Qué pasó:** se midió con `centroidX/Y` como si fueran km. El alcance quedó casi ilimitado y nada falló.
+- **Regla:** multiplicar por `cellKm` y dar la vuelta con `width`. Un tope de distancia lleva un test en el que algo queda del otro lado.
+- **Cómo detectarlo antes:** el test "desde un foco nadie llega más lejos que su alcance".
+- **Promovido a CLAUDE.md:** no.
+
+### L-042 · Dos versiones del motor se comparan en semillas nuevas, no en las de siempre
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** observación propia (salud histórica del motor 0.5.0)
+- **Contexto:** la población mediana en el 1 d.C. bajó 38 % en las 12 semillas habituales, con solo 5 % menos de tierra cultivable.
+- **Qué pasó:** en tres semillas se perdió un invento único y un continente quedó sin agricultura. En 12 semillas nuevas la baja fue de 14 %: real, pero menos de la mitad.
+- **Regla:** antes de sacar una conclusión, repetir las dos versiones en semillas que no se miraron, con una semilla de control que dé el mismo hash que el informe viejo.
+- **Cómo detectarlo antes:** mirar la tabla por semilla y no solo la mediana.
+- **Promovido a CLAUDE.md:** no.
+
+### L-043 · Romper el código a propósito no prueba nada si los tests ya fallaban
+- **Fecha / fase:** 2026-12-30 · P3
+- **Origen:** error propio (mutaciones de P3.7 y P3.8)
+- **Contexto:** 14 roturas a propósito, corridas de a tres, daban todas "detectada".
+- **Qué pasó:** tres tests pasaban los 5 s por la carga y fallaban siempre. Corridas bien, 12 de 37 roturas no las detectaba nadie. Repite L-017: a los archivos nuevos les faltaba el límite holgado.
+- **Regla:** cada tanda incluye una corrida sin romper nada, con la misma carga, y tiene que pasar.
+- **Cómo detectarlo antes:** el mismo test aparece en todas las roturas, también en las que no lo tocan.
+- **Promovido a CLAUDE.md:** no (L-017 ya está).
+
+### L-044 · Una regla geográfica se prueba también en el caso donde la respuesta es obvia
+- **Fecha / fase:** 2026-12-31 · P3
+- **Origen:** observación propia (P3.10, fronteras por ríos)
+- **Contexto:** en mundos reales los ríos grandes eran frontera en el 35 % de su curso, contra 15 % de base. Parecía suficiente.
+- **Qué pasó:** en una llanura dibujada a mano con un solo río, la frontera lo seguía apenas en el 42 %: el costo de cruzarlo era menor que medio radio de provincia. Con 400 km en vez de 150, pasó a ≈ 60 % en los mundos reales, sin empeorar los tamaños.
+- **Regla:** cada regla del worldgen lleva un caso dibujado a mano donde cualquiera sabe qué tiene que salir, además de la medida en mundos reales.
+- **Cómo detectarlo antes:** la medida se compara solo contra la base y nunca contra lo que se espera.
+- **Promovido a CLAUDE.md:** no.
+
+### L-045 · Antes de concluir que algo tarda, mirar qué más está corriendo
+- **Fecha / fase:** 2026-12-31 · P3
+- **Origen:** observación propia (tiempos de P3.10)
+- **Contexto:** el mismo mundo mediano tardaba entre 10,8 y 37 s en la misma corrida de `ws geo`.
+- **Qué pasó:** había procesos ajenos usando el procesador. Un bench salió fuera de presupuesto (12,2 s) por eso y casi lleva a optimizar lo que no hacía falta.
+- **Regla:** mirar `uptime` antes de medir; los tiempos de `ws geo` son orientativos y el que decide es `ws bench`, solo y con la máquina libre.
+- **Cómo detectarlo antes:** todas las etapas suben a la vez, también las que no cambiaron.
+- **Promovido a CLAUDE.md:** no (complementa L-034).
+
+### L-046 · Una medida que da bien no reemplaza mirar el mapa
+- **Fecha / fase:** 2026-12-31 · P3
+- **Origen:** observación propia (provincias inundables)
+- **Contexto:** la cantidad y el tamaño de las provincias inundables daban razonables en los cuatro mundos medidos.
+- **Qué pasó:** al dibujarlas eran tiras de cientos de km pegadas a cada costa. El área estaba bien; la forma, no, y ninguna medida la miraba.
+- **Regla:** todo reparto nuevo del territorio se dibuja y se mira en dos mundos antes de seguir, y lo que se ve mal se vuelve un test de forma.
+- **Cómo detectarlo antes:** comparar el largo de la frontera con el área.
+- **Promovido a CLAUDE.md:** no.
+
+### L-047 · Un test que acepta dos errores no prueba ninguno
+- **Fecha / fase:** 2026-12-31 · P3
+- **Origen:** error propio (invariante I17, visto con roturas a propósito)
+- **Contexto:** el test de "ningún asentamiento bajo el mar" aceptaba que fallara I17 **o** I3, porque el caso armado rompía las dos.
+- **Qué pasó:** con I17 apagada seguía pasando. Lo mostró una de las 37 roturas; otras cinco tampoco las detectaba nadie.
+- **Regla:** el caso de un invariante rompe solo ese invariante, y el test pide su nombre exacto.
+- **Cómo detectarlo antes:** un `|` en el mensaje esperado.
+- **Promovido a CLAUDE.md:** no.
+
+### L-048 · El reloj de pared también cuenta el reposo de la computadora
+- **Fecha / fase:** 2026-12-31 · P3
+- **Origen:** observación propia (tiempos de P3.9)
+- **Contexto:** un test de 7 s tardó 276 y falló por tiempo justo después de cambiar el ruido y el montículo. Parecía un lazo infinito.
+- **Qué pasó:** la Mac entraba en reposo en medio del comando. El código viejo y el nuevo, a la vez: 243 s de reloj y 5 de procesador los dos.
+- **Regla:** ante un tiempo absurdo, comparar reloj con tiempo de procesador (`process.cpuUsage`) y correr la versión anterior al lado antes de buscar el error en el cambio. Un bench cortado por un reposo se repite.
+- **Cómo detectarlo antes:** `pmset -g log | grep -E "Sleep|Wake"`.
+- **Promovido a CLAUDE.md:** no (complementa L-045).
+
+### L-049 · El reposo se evita comando por comando
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** observación propia (continúa L-048)
+- **Contexto:** con la Mac enchufada y sin nadie usándola, el reposo cortaba tests y mediciones cada pocos segundos.
+- **Qué pasó:** una medición que no terminaba en 120 s tardó 30 con `caffeinate -is` adelante. Solo evita el reposo mientras dura ese comando y no cambia ninguna configuración.
+- **Regla:** tests, benchs, `ws geo` y `ws health` se corren con `caffeinate -is` en la Mac.
+- **Cómo detectarlo antes:** el mismo comando tarda muy distinto en dos corridas seguidas.
+- **Promovido a CLAUDE.md:** no.
+
+### L-050 · Un parámetro con varios efectos necesita un test por efecto
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** observación propia (edad del mundo, vista con roturas a propósito)
+- **Contexto:** la edad baja la tierra alta, lo que suben las montañas y lo que cavan los ríos. El test pedía "un mundo viejo es más bajo".
+- **Qué pasó:** se podía apagar uno de los tres y el test seguía pasando, porque los otros dos empujan para el mismo lado. Al medirlos por separado apareció otra cosa: en los mundos con el tipo de mapa de siempre, el ajuste de alturas está al tope y ese efecto no cambia nada.
+- **Regla:** antes de escribir el test, medir el mundo sin cada efecto, y elegir el caso y el umbral donde la diferencia se ve.
+- **Cómo detectarlo antes:** varios modificadores con la misma fuente y un solo `expect`.
+- **Promovido a CLAUDE.md:** no.
+
+### L-051 · Una maqueta aprobada no dice cuánto cuesta dibujarla
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** observación propia (génesis, al cablearla)
+- **Contexto:** en la maqueta los cuadros de la génesis ya venían hechos.
+- **Qué pasó:** en la app, dos cuadros tardaban entre 0,6 y 1,1 s a doble densidad, y copiar los datos le sumaba casi medio segundo al motor. Se vio recién con todo cableado, y hubo que reescribir el pintor.
+- **Regla:** medir el dibujo a 2× y con el motor corriendo apenas se cablea la primera capa. Calcular solo lo que ese cuadro muestra.
+- **Cómo detectarlo antes:** una maqueta con datos o imágenes preparados de antemano.
+- **Promovido a CLAUDE.md:** no.
+
+### L-052 · Lo que tarda puede no ser el código que se escribió
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** observación propia (rótulos del mapa)
+- **Contexto:** con los rótulos puestos, el mapa daba 19 tirones en 15 s.
+- **Qué pasó:** el cálculo de dónde va cada nombre parecía el culpable, pero con cronómetro tardaba 0,1 ms. Lo caro era que la placa de video trazara las letras con halo, a doble densidad, en cada cuadro.
+- **Regla:** antes de optimizar, medir con y sin la capa nueva, y después cada parte. Texto en un canvas 2D a pantalla completa: trazarlo una vez como imagen y mover la imagen.
+- **Cómo detectarlo antes:** tirones con poco tiempo de CPU por cuadro.
+- **Promovido a CLAUDE.md:** no.
+
+### L-053 · Una verificación puede estar mirando otra cosa
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** observación propia (dos veces el mismo día)
+- **Contexto:** las roturas a propósito y las E2E de P3.13.
+- **Qué pasó:** las roturas daban todas "detectada" porque la base ya estaba en rojo; con la base en verde, cuatro se escapaban. Y la galería, corrida a la vez que la web, probó el sitio de la web: compartían el puerto 4178 y Playwright reutiliza el servidor que encuentra.
+- **Regla:** el guion de roturas exige la base en verde y que la rotura se haya aplicado. Cada suite con servidor lleva su propio puerto.
+- **Cómo detectarlo antes:** un resultado perfecto, o todo en rojo, a la primera.
+- **Promovido a CLAUDE.md:** no.
+
+### L-054 · Antes de mover una perilla, comparar el dato de entrada con la Tierra
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** observación propia (recalibración de la población)
+- **Contexto:** el relieve y los suelos nuevos bajaron la población a menos de la mitad. En D83 se compensó subiendo la probabilidad de inventar la agricultura.
+- **Qué pasó:** la causa era otra. La tabla de biomas le daba a la Tierra 15 % de tierra cultivable, cuando la FAO estima casi el doble. Con ese dato corregido, la población volvió sola al nivel de P2 y la perilla de D83 pudo bajar.
+- **Regla:** cuando un resultado se corre, primero se comparan con la Tierra los datos que lo alimentan, y recién después se tocan los parámetros.
+- **Cómo detectarlo antes:** `ws earth` informa la tierra cultivable y tiene un test.
+- **Promovido a CLAUDE.md:** no.
+
+### L-055 · `ws` no avisa si un parámetro no existe
+- **Fecha / fase:** 2027-01-01 · P3
+- **Origen:** fricción de proceso
+- **Contexto:** `pnpm ws health --help`, para ver las opciones.
+- **Qué pasó:** el comando ignoró `--help` y arrancó una corrida completa con los valores por defecto.
+- **Regla:** las opciones se ven con `pnpm ws`, sin nada más. Un parámetro mal escrito se ignora en silencio: revisar en el encabezado del reporte que la corrida sea la pedida.
+- **Cómo detectarlo antes:** el comando tarda cuando tendría que contestar al instante.
+- **Promovido a CLAUDE.md:** no.
+
 ---
 
 ## Herencia del proyecto anterior (`human-history-simulator`)

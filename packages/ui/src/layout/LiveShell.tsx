@@ -39,7 +39,12 @@ export function LiveShell({
       {map !== undefined && <main className={css['map']}>{map}</main>}
       {topBar}
       <div className={css['middle']}>
-        <aside className={css['rail']} aria-label={rail.label} data-open={rail.open}>
+        <aside
+          className={css['rail']}
+          data-covers-map=""
+          aria-label={rail.label}
+          data-open={rail.open}
+        >
           <div className={css['railHead']}>
             {rail.open && <h2>{rail.label}</h2>}
             <IconButton
@@ -51,14 +56,16 @@ export function LiveShell({
           </div>
           {rail.open && <div className={css['railBody']}>{rail.children}</div>}
         </aside>
-        <div className={css['banners']}>{banners}</div>
+        <div className={css['banners']} data-covers-map="items">
+          {banners}
+        </div>
         {inspector && (
-          <aside className={css['inspector']} aria-label={inspector.label}>
+          <aside className={css['inspector']} data-covers-map="" aria-label={inspector.label}>
             {inspector.children}
           </aside>
         )}
       </div>
-      <section className={css['bottom']} aria-label={bottomLabel}>
+      <section className={css['bottom']} data-covers-map="" aria-label={bottomLabel}>
         {bottom}
       </section>
     </div>

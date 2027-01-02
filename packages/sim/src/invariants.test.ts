@@ -42,6 +42,24 @@ describe('checkInvariants', () => {
     }).toThrow(/I4/);
   });
 
+  it('I4 e I17: gente o un asentamiento bajo el mar', () => {
+    const { ctx, before } = fresh();
+    const { pop, province, settlement } = ctx.state;
+    const p = pop.column('province')[0] ?? 0;
+    province.column('submerged')[p - 1] = 1;
+    expect(() => {
+      checkInvariants(ctx, before);
+    }).toThrow(/I4/);
+    // Vacía del todo, pero con un asentamiento.
+    pop.remove(pop.idAt(0));
+    pop.compact();
+    ctx.derived.provincePopulation[p] = 0;
+    settlement.add({ province: p, founded: -12000 });
+    expect(() => {
+      checkInvariants(ctx, totalPopulation(ctx.state));
+    }).toThrow(/I17/);
+  });
+
   it('I5: dos pops con la misma clave en una provincia', () => {
     const { ctx } = fresh();
     const { pop } = ctx.state;

@@ -9,15 +9,11 @@ import { InlineList } from '@ws/ui/components';
 import type { i18n as I18n, TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import type { LiveSession } from '../live/live-session';
+import { isSubmerged } from '../map/colors';
 import type { EntityKind, EntityRef } from '../worker/sim-protocol';
+import type { FactRow } from './fact-row';
 import { formatPercent, formatPersons } from './format';
-
-export interface FactRow {
-  /** Clave de `ui.inspector.*`: también es el rótulo. */
-  readonly key: string;
-  readonly value: ReactNode;
-  readonly note?: ReactNode;
-}
+import { landRows } from './land-facts';
 
 export interface EntityFacts {
   readonly rows: readonly FactRow[];
@@ -74,10 +70,16 @@ export function entityFacts(entity: EntityRef, input: FactsInput): EntityFacts |
   const none = t('ui.inspector.none');
   const frame = history.frameAtIndex(k);
   const linkOr = (ref: EntityRef, empty: string = none) => (ref.id === 0 ? empty : link(ref));
+  const { floodYear } = session.world.provinces;
+  const underwater = (province: number) => isSubmerged(floodYear, province, year);
+  const underwaterSince = (province: number) =>
+    t('ui.inspector.underwater', { year: y(floodYear[province] ?? 0) });
   const series = () => (k > 0 ? history.seriesAt(year) : null);
 
   switch (entity.kind) {
     case 'province': {
+      const land = landRows(t, i18n, session.world, id);
+      if (underwater(id)) return { status: underwaterSince(id), rows: land };
       const level = frame.level[id] ?? NO_LEVEL;
       const settlement = level === NO_LEVEL ? 0 : settlementOf(session, id, year);
       const bits = frame.innovations[id] ?? 0;
@@ -118,6 +120,7 @@ export function entityFacts(entity: EntityRef, input: FactsInput): EntityFacts |
                 </InlineList>
               ),
           },
+          ...land,
         ],
       };
     }
@@ -167,7 +170,9 @@ export function entityFacts(entity: EntityRef, input: FactsInput): EntityFacts |
       if (!rec || rec.founded > year) return null;
       const level = frame.level[rec.province] ?? NO_LEVEL;
       return {
-        ...(level !== NO_LEVEL && { status: levelName(t, level) }),
+        ...(level !== NO_LEVEL
+          ? { status: levelName(t, level) }
+          : underwater(rec.province) && { status: underwaterSince(rec.province) }),
         rows: [
           { key: 'province', value: link({ kind: 'province', id: rec.province }) },
           { key: 'founded', value: y(rec.founded) },

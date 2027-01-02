@@ -1,71 +1,91 @@
 // Grafo de movimiento entre provincias (docs/model.md §4.4; CSR) y adyacencias marítimas. Aristas
-// de tierra (frontera compartida, 4-conexa) y estrechos (agua de hasta `straitMaxCells` celdas
-// entre dos provincias). Costo de referencia en días de viaje (M7).
+// de tierra (frontera compartida, 4-conexa) y estrechos (hasta `straitMaxKm` de agua entre dos
+// costas). Costo de referencia en días de viaje (M7).
 import { PROVINCES } from './config';
-import { Water } from './hydrology';
+import { type Crossing, findCrossings } from './crossings';
 import { type Grid, wrapDx } from './raster';
 import { EdgeKind, type ProvinceGraph, type SeaGraph } from './world-static';
 
 const KEY = 65536;
 
-/** Pares (a, b) con a < b → cantidad de lados de celda compartidos (0 = estrecho). */
-function collectPairs(g: Grid, province: Uint16Array, water: Uint8Array): Map<number, number> {
+/** Pares (a, b) con a < b que comparten frontera → lados de celda compartidos. */
+function landBorders(g: Grid, province: Uint16Array): Map<number, number> {
   const { width, height } = g;
   const pairs = new Map<number, number>();
-  const add = (a: number, b: number, edges: number) => {
+  const add = (a: number, b: number) => {
     const key = a < b ? a * KEY + b : b * KEY + a;
-    pairs.set(key, (pairs.get(key) ?? 0) + edges);
+    pairs.set(key, (pairs.get(key) ?? 0) + 1);
   };
-  // Fronteras de tierra: pares derecha y abajo.
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
       const a = province[i] ?? 0;
       if (a === 0) continue;
       const right = province[y * width + ((x + 1) % width)] ?? 0;
-      if (right !== 0 && right !== a) add(a, right, 1);
+      if (right !== 0 && right !== a) add(a, right);
       if (y + 1 < height) {
         const down = province[i + width] ?? 0;
-        if (down !== 0 && down !== a) add(a, down, 1);
-      }
-    }
-  }
-  // Estrechos: rayos en las 4 direcciones sobre el agua.
-  const DX = [1, -1, 0, 0];
-  const DY = [0, 0, 1, -1];
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const a = province[y * width + x] ?? 0;
-      if (a === 0) continue;
-      for (let d = 0; d < 4; d++) {
-        for (let t = 1; t <= PROVINCES.straitMaxCells + 1; t++) {
-          const ny = y + (DY[d] ?? 0) * t;
-          if (ny < 0 || ny >= height) break;
-          const j = ny * width + ((((x + (DX[d] ?? 0) * t) % width) + width) % width);
-          if (water[j] === Water.land) {
-            const b = province[j] ?? 0;
-            if (t > 1 && b !== a && b !== 0) add(a, b, 0);
-            break;
-          }
-        }
+        if (down !== 0 && down !== a) add(a, down);
       }
     }
   }
   return pairs;
 }
 
-export function provinceGraph(
+export interface Links {
+  /** Fronteras de tierra: par (a·65536 + b, a < b) → lados de celda compartidos. */
+  readonly land: ReadonlyMap<number, number>;
+  readonly straits: readonly Crossing[];
+  /** ¿Se llega de una a la otra por tierra en un paso o dos? */
+  readonly near: (a: number, b: number) => boolean;
+}
+
+/**
+ * Qué provincias se comunican: por tierra, o por un estrecho de hasta `straitMaxKm`. Si hay una
+ * provincia que toca a las dos por tierra, el agua es una bahía y no abre un camino nuevo.
+ */
+export function provinceLinks(
   g: Grid,
   cellKm: number,
   province: Uint16Array,
-  water: Uint8Array,
+  shore: Int32Array,
+): Links {
+  const land = landBorders(g, province);
+  const touching = new Map<number, Set<number>>();
+  const note = (a: number, b: number) => {
+    const set = touching.get(a) ?? new Set<number>();
+    set.add(b);
+    touching.set(a, set);
+  };
+  for (const key of land.keys()) {
+    note(Math.floor(key / KEY), key % KEY);
+    note(key % KEY, Math.floor(key / KEY));
+  }
+  const near = (a: number, b: number) => {
+    const ofB = touching.get(b);
+    if (!ofB) return false;
+    if (ofB.has(a)) return true;
+    for (const q of touching.get(a) ?? []) if (ofB.has(q)) return true;
+    return false;
+  };
+  const straits = findCrossings(g, cellKm, province, shore, PROVINCES.straitMaxKm).filter(
+    ({ a, b }) => !near(a, b),
+  );
+  return { land, straits, near };
+}
+
+export function provinceGraph(
+  g: Grid,
+  cellKm: number,
+  links: Pick<Links, 'land' | 'straits'>,
   count: number,
   centroidX: Float32Array,
   centroidY: Float32Array,
   moveCost: Float32Array,
   ruggedness: Float32Array,
 ): ProvinceGraph {
-  const pairs = collectPairs(g, province, water);
+  const pairs = new Map(links.land);
+  for (const { a, b } of links.straits) pairs.set(a * KEY + b, 0);
   const degree = new Uint32Array(count + 2);
   const keys = [...pairs.keys()].sort((p, q) => p - q);
   for (const key of keys) {
@@ -135,6 +155,8 @@ export function seaGraph(
   seaZone: Uint16Array,
   provinceCount: number,
   zoneCount: number,
+  /** Lo mismo que `province` más las inundables, que ocupan celdas de mar. */
+  region: Uint16Array,
 ): SeaGraph {
   const { width, height } = g;
   const touches = new Set<number>();
@@ -151,6 +173,11 @@ export function seaGraph(
       zoneLinks.add(zj * KEY + zi);
     }
   };
+  // Las inundables: las zonas que las cubrieron.
+  for (let i = 0; i < region.length; i++) {
+    const z = seaZone[i] ?? 0;
+    if (z !== 0 && region[i] !== 0) touches.add((region[i] ?? 0) * KEY + z);
+  }
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
